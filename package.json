@@ -1,0 +1,11 @@
+{
+  "name": "protocolo-hermes",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "avatar": "node scripts/higgsfield-avatar.mjs",
+    "avatar:dry": "node scripts/higgsfield-avatar.mjs --dry-run",
+    "avatar:estimate": "node scripts/higgsfield-avatar.mjs --estimate"
+  }
+}
