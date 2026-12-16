@@ -19,11 +19,12 @@ import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.higgsfield.ai';
-const DEFAULT_OUT = 'media/clips/avatar';
+const DEFAULT_OUT = '~/EDIT-IA-PRO/videos'; // pasta onde o fluxo de edição do Mac busca os clipes
 const TERMINAL = new Set(['completed', 'failed', 'nsfw', 'canceled']);
 
 // ---------------------------------------------------------------------------
@@ -118,6 +119,12 @@ async function api(method, urlPath, body, extraHeaders = {}) {
   return json;
 }
 
+// Aceita "~/..." e caminhos relativos à raiz do repo.
+function expandHome(p) {
+  if (p === '~' || p.startsWith('~/')) return path.join(os.homedir(), p.slice(1));
+  return path.resolve(ROOT, p);
+}
+
 const isUrl = (s) => /^https?:\/\//i.test(s);
 
 async function uploadFile(p) {
@@ -204,7 +211,7 @@ function printSummary({ model, req, outDir, mode }) {
   console.log(`Resolução   : ${b.resolution}`);
   console.log(`Proporção   : ${b.aspect_ratio ?? '(segue a imagem)'}`);
   console.log(`Áudio gerado: ${b.generate_audio ? 'sim' : 'não'}`);
-  console.log(`Pasta saída : ${outDir}`);
+  console.log(`Pasta saída : ${outDir}${existsSync(outDir) ? '' : ' (será criada)'}`);
   console.log('Payload     :', JSON.stringify(b, null, 2));
 }
 
@@ -269,7 +276,7 @@ async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help) return help();
 
-  const outDir = path.resolve(ROOT, a.out || process.env.HIGGSFIELD_OUTPUT_DIR || DEFAULT_OUT);
+  const outDir = expandHome(a.out || process.env.HIGGSFIELD_OUTPUT_DIR || DEFAULT_OUT);
 
   if (a.resume) {
     const s = await poll(`requests/${a.resume}/status`);

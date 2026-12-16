@@ -10,7 +10,7 @@ Script: `scripts/higgsfield-avatar.mjs` (Node 18+, sem dependências). Ajuda: `n
 - API oficial: `https://api.higgsfield.ai`, docs em https://docs.higgsfield.ai/docs/llms.txt (conferidas em 2026-12-16).
 - Autenticação: `HIGGSFIELD_API_KEY` no `.env`, formato `KEY_ID:KEY_SECRET` (criada em console.higgsfield.ai).
   O `.env` está no `.gitignore`. Nunca commitar, imprimir ou pedir a chave no chat: o usuário cola ela no `.env` sozinho.
-- Saída: `HIGGSFIELD_OUTPUT_DIR` no `.env`, ou `--out`. Padrão: `media/clips/avatar/` (os MP4 e o `.json` de metadados ao lado ficam fora do git).
+- Saída: `HIGGSFIELD_OUTPUT_DIR` no `.env`, ou `--out`. Padrão: `~/EDIT-IA-PRO/videos` no Mac do usuário, a pasta onde o fluxo de edição dele busca os clipes. Ela é criada automaticamente se não existir. Cada MP4 vem com um `.json` de metadados ao lado.
 
 ### Modelos
 
