@@ -195,10 +195,22 @@ function buildRequest(a, model, images, audios) {
   return { workflow, endpoint: `${model.base}/${workflow}`, body };
 }
 
+// Quando a API não manda o total, só a tabela por segundo, calcula taxa × duração.
+// Só vale para o texto que declara exatamente essa fórmula; qualquer outro formato
+// (ex.: cobrança por token ou pela entrada) devolve null e a resposta crua é exibida.
+function costFromTable(desc, { resolution, duration }) {
+  if (typeof desc !== 'string') return null;
+  if (!/USD per video second/i.test(desc) || !/selected rate × output duration in seconds/i.test(desc)) return null;
+  const rate = desc.match(new RegExp(`\\b${resolution}:\\s*\\$(\\d+(?:\\.\\d+)?)`, 'i'));
+  return rate ? { usd: Number(rate[1]) * duration, rate: Number(rate[1]) } : null;
+}
+
 async function estimate(endpoint, body) {
   const r = await api('POST', `estimate/${endpoint}`, body);
   const usd = r.usd ?? r.cost_usd ?? r.price ?? r.amount;
-  return { usd: usd !== undefined ? Number(usd) : null, raw: r };
+  if (usd !== undefined) return { usd: Number(usd), raw: r };
+  const calc = costFromTable(r.pricing_description, body);
+  return { usd: calc?.usd ?? null, rate: calc?.rate, raw: r };
 }
 
 function printSummary({ model, req, outDir, mode }) {
@@ -301,7 +313,7 @@ async function main() {
   }
 
   const est = await estimate(req.endpoint, req.body);
-  const usdTxt = est.usd != null && !Number.isNaN(est.usd) ? `US$ ${est.usd.toFixed(3)}` : `(resposta: ${JSON.stringify(est.raw)})`;
+  const usdTxt = est.usd != null && !Number.isNaN(est.usd) ? `US$ ${est.usd.toFixed(4)}${est.rate ? ` (calculado: ${req.body.duration}s × US$ ${est.rate}/s em ${req.body.resolution})` : ''}` : `(resposta: ${JSON.stringify(est.raw)})`;
   console.log(`\nCusto estimado: ${usdTxt}`);
 
   if (mode === 'estimate') return;
