@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1b0d20;--bg2:#26122d;--card:#311a39;--ink:#f7eee8;--mute:#c9b6c4;--acc:#ff6b4a;--acc2:#ffd0c2;--ok:#7be0b0;--line:#4a2c52}
+:root{color-scheme:dark;--bg:#0d0d0f;--bg2:#17171a;--card:#202024;--ink:#f5f5f5;--mute:#b0b0b8;--acc:#ff2e4d;--acc2:#ffc2cb;--ok:#7be0b0;--line:#36363d;--on:#3a1820;--onacc:#ffffff;--glow:#ff2e4d40}
+/* Cor única (preto/vermelho) para o teste A/B medir só a copy. Paleta anterior: bg #1b0d20 bg2 #26122d card #311a39 acc #ff6b4a line #4a2c52 */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Syne,Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
@@ -27,20 +28,21 @@ p{margin:0 0 1em}
 .opts{display:grid;gap:12px;margin-top:18px}
 .opt{display:flex;gap:14px;align-items:center;width:100%;min-height:58px;padding:14px 18px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;font:600 17px/1.3 Inter,sans-serif;text-align:left;cursor:pointer}
 .opt:hover,.opt:focus-visible{border-color:var(--acc);outline:none}
-.opt.on{border-color:var(--acc);background:#45213f}
+.opt.on{border-color:var(--acc);background:var(--on)}
+.opt svg [fill="#ff6b4a"]{fill:var(--acc)}.opt svg [stroke="#ff6b4a"]{stroke:var(--acc)}.opt svg [stroke="#1b0d20"]{stroke:var(--bg)}
 .opt svg{flex:none;width:40px;height:40px}
 .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid2 .opt{flex-direction:column;text-align:center;justify-content:center;min-height:130px}
-.btn{display:block;width:100%;min-height:60px;margin-top:22px;padding:16px;border:0;border-radius:14px;background:var(--acc);color:#2a0c08;font:800 19px/1.2 Inter,sans-serif;cursor:pointer;text-align:center;text-decoration:none;box-shadow:0 8px 30px #ff6b4a40}
+.btn{display:block;width:100%;min-height:60px;margin-top:22px;padding:16px;border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font:800 19px/1.2 Inter,sans-serif;cursor:pointer;text-align:center;text-decoration:none;box-shadow:0 8px 30px var(--glow)}
 .btn:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 .btn[disabled]{opacity:.4;cursor:default;box-shadow:none}
 input[type=text]{width:100%;min-height:58px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px Inter,sans-serif}
 input:focus{outline:none;border-color:var(--acc)}
-.hero{background:var(--acc);color:#2a0c08;padding:34px 0 28px}
+.hero{background:var(--acc);color:var(--onacc);padding:34px 0 28px}
 .hero .wrap{padding-bottom:20px}
-.hero h1{color:#2a0c08}
+.hero h1{color:var(--onacc)}
 .hero p{font-size:18px}
-.pill{display:inline-block;background:#2a0c08;color:var(--acc2);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:700;margin-bottom:14px}
+.pill{display:inline-block;background:var(--onacc);color:var(--acc2);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:700;margin-bottom:14px}
 .fill{display:inline-block;background:#fff3a8;color:#3a2a00;border-radius:6px;padding:0 6px;font-weight:700;font-size:.9em}
 .info{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px}
 .info .big{font-family:Syne,sans-serif;font-size:26px;line-height:1.15;margin-bottom:12px}
@@ -70,48 +72,131 @@ summary{cursor:pointer;font-weight:700}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
 .dev{position:fixed;bottom:10px;right:10px;background:#000c;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;z-index:9}
 .dev button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-left:6px;cursor:pointer;font:600 13px Inter}
+.pill{background:#0d0d0f!important;color:#ffc2cb!important}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><b>Protocolo <span>Hermes</span></b><span class="step" id="stepTxt">Raio-X gratuito</span></header>
+<header class="top"><b>Protocolo <span>Hermes</span></b><span class="step" id="stepTxt">Teste gratuito</span></header>
 
 <main id="app"></main>
 
-<div class="dev" id="dev" hidden>Rascunho: <button id="skip" type="button">Pular o atraso da página</button></div>
+<div class="dev" id="dev" hidden>Rascunho: <button id="skip" type="button">Pular o atraso da página</button><br>Variação: <span id="vbtns"></span></div>
 
 <script>
 {
 const DELAY=356; // segundos até a revelação do preço na Mini-VSL (v20 ≈ 5:56). Ajustar ao vídeo final.
-const CHECKOUT='#checkout';
+const CHECKOUT='#checkout'; // link do checkout (Kiwify/Hotmart etc.). A variação vai junto em ?src= e ?utm_content=
+const PIXEL_ID='1908072566872786'; // ID do pixel do Meta (só números). Vazio = pixel desligado; os eventos aparecem no console.
+
+// ===== Teste A/B do funil inteiro (só copy; a cor é a mesma em todas) =====
+// Cada variação muda: nome do teste, nome do plano, abertura do quiz, tela educativa, resultado e página de vendas.
+// As perguntas são as mesmas em todas, pra comparar só a promessa. peso 0 desliga a variação.
+// Quem já caiu numa variação continua nela (fica salvo no navegador). Forçar uma variação: ?v=C
+const VAR={
+ A:{peso:1,nome:'Controle: Raio-X da Conquista + Plano de Palavras',
+  quiz:'Raio-X da Conquista',tag:'Raio-X gratuito',plano:'Plano de Palavras',
+  intro:'Responda 3 minutos de perguntas, descubra o que está travando você e receba o seu <b>Plano de Palavras personalizado</b>: o que dizer, do seu jeito, quando uma mulher bonita aparecer.',
+  ch:'Sabe por que você trava?',
+  h:'{n}, o seu {plano} está pronto',
+  p:'Foi por isso que eu criei o <b>Protocolo Hermes: Palavras Magnéticas</b>, o primeiro protocolo de sedução do Brasil guiado por inteligência artificial que ajuda um tímido que evita a virar um homem que atrai.',
+  c:['Quero meu acesso agora','Garantir meu Protocolo Hermes','Quero parar de travar agora'],
+  fh:'Lembra: não é aparência nem dinheiro.',
+  fp:'Você só precisa parar de fugir… e saber o que dizer. Porque quando isso acontecer, você não vai precisar tocar nela. Ela é quem vai te tocar.'},
+ B:{peso:1,nome:'Menos esforço: Mapa da Conversa + Roteiro de Conversa',
+  quiz:'Mapa da Conversa',tag:'Teste gratuito',plano:'Roteiro de Conversa',
+  intro:'Responda em 3 minutos e receba o seu <b>Roteiro de Conversa personalizado</b>: o que falar, pronto pra usar, quando uma mulher bonita aparecer. Sem cantada e sem decorar nada.',
+  ch:'Você não precisa de coragem. Precisa saber o que dizer.',
+  h:'Sem cantada. Sem livro. Sem curso. Só o código na sua IA.',
+  p:'{n}, o seu {plano} está pronto. O <b>Protocolo Hermes: Palavras Magnéticas</b> transforma a IA que você já usa no seu mestre particular de conquista: você ensaia antes de chegar nela, cola as mensagens e recebe o que falar, passo a passo. Ele nunca te julga e nunca te rejeita.',
+  c:['Quero meu acesso agora','Quero começar a treinar','Quero saber o que dizer'],
+  fh:'Lembra: você não precisa de dom nenhum.',
+  fp:'Precisa de alguém que te diga o que falar, na hora certa. Agora você tem. E quando isso acontecer, é ela quem vai te tocar.'},
+ C:{peso:1,oferta:1,nome:'Ciclo + oferta primeiro: Teste da Trava + Plano Anti-Branco',
+  quiz:'Teste da Trava',tag:'Teste gratuito',plano:'Plano Anti-Branco',
+  intro:'Descubra em 3 minutos o que faz você travar na frente de uma mulher bonita e receba o seu <b>Plano Anti-Branco personalizado</b>, pra nunca mais ficar sem saber o que dizer.',
+  ch:'O que te trava tem nome.',
+  h:'{n}, cada conversa que você puxa faz o medo encolher',
+  p:'Os psicólogos de Oxford mostraram: o medo diminui quando você para de evitar. O problema é dar branco na hora. O <b>Protocolo Hermes</b> resolve isso: uma IA que te diz o que falar, pra você quebrar a <b>Síndrome Sombria da Evitação</b> conversa por conversa.',
+  c:['Quero quebrar esse ciclo','Quero começar hoje','Quero parar de fugir agora'],
+  fh:'Lembra: cada fuga deixa a próxima mais difícil.',
+  fp:'E cada conversa deixa a próxima mais fácil. Você só precisa saber o que dizer na primeira. Daí em diante, é ela quem vai te tocar.'},
+ D:{peso:1,nome:'Homem comum: Teste da Atração + Mapa da Atração',
+  quiz:'Teste da Atração',tag:'Teste gratuito',plano:'Mapa da Atração',
+  intro:'Responda em 3 minutos e descubra por que não é aparência nem dinheiro que faz uma mulher bonita se interessar por você. No final, você recebe o seu <b>Mapa da Atração personalizado</b>.',
+  ch:'Não é altura, aparência nem dinheiro.',
+  h:'{n}, não é altura, aparência nem dinheiro',
+  p:'O Gabriel tem 1,63 m e numa festa ficou com 8 mulheres, enquanto o amigo de 1,93 m ficou com 3. A diferença foram as palavras. O <b>Protocolo Hermes</b> te dá essas palavras, direto na IA que você já usa.',
+  c:['Quero saber o que dizer','Quero o meu acesso','Quero ser esse cara'],
+  fh:'Lembra: é cara comum que sai com mulher linda.',
+  fp:'Não por ser galã nem rico, mas por saber o que dizer. Agora é a sua vez. Ela é quem vai te tocar.'},
+ E:{peso:1,nome:'Paradoxo: Teste do Paradoxo + Plano Magnético',
+  quiz:'Teste do Paradoxo',tag:'Teste gratuito',plano:'Plano Magnético',
+  intro:'Quem tenta seduzir não seduz. Responda em 3 minutos, descubra qual erro está afastando as mulheres de você e receba o seu <b>Plano Magnético personalizado</b>, baseado num princípio de Aristóteles.',
+  ch:'Quanto mais você tenta, mais ela se afasta. E mais você foge.',
+  h:'{n}, quem tenta seduzir não seduz. Quem domina as palavras, atrai.',
+  p:'Esse é o <b>Paradoxo de Aristóteles</b>, o mesmo princípio que os mentalistas usam pra prender uma plateia inteira sem encostar em ninguém. O <b>Protocolo Hermes</b> coloca isso na IA que você já usa e te diz exatamente o que falar.',
+  c:['Quero dominar as palavras','Quero o Protocolo Hermes','Quero que ela venha até mim'],
+  fh:'Lembra: ela não é convencida na insistência.',
+  fp:'Ela é movida pela emoção que as suas palavras despertam. Quando você domina isso, não precisa tocar nela. Ela é quem vai te tocar.'}
+};
+const pickV=()=>{
+ const q=(new URLSearchParams(location.search).get('v')||'').toUpperCase();
+ if(VAR[q]){try{localStorage.setItem('hermes_v',q)}catch(e){}return q}
+ let v;try{v=localStorage.getItem('hermes_v')}catch(e){}
+ if(v&&VAR[v]&&VAR[v].peso>0)return v;
+ const on=Object.keys(VAR).filter(k=>VAR[k].peso>0),tot=on.reduce((t,k)=>t+VAR[k].peso,0);
+ let x=Math.random()*tot;v=on.find(k=>(x-=VAR[k].peso)<0)||on[0];
+ try{localStorage.setItem('hermes_v',v)}catch(e){}return v};
+const V=pickV(),CV=VAR[V];
+document.title='Protocolo Hermes – '+CV.quiz;
+document.documentElement.dataset.v=V;
+// Pixel do Meta. Todo evento leva {variant:'A'..'E'} pra separar os resultados no Gerenciador de Eventos.
+if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq.disablePushState=true;fbq('init',PIXEL_ID);fbq('track','PageView',{variant:V})}
+const sent={};
+const px=(ev,custom,extra)=>{if(sent[ev])return;sent[ev]=1;const d={variant:V,content_name:'hermes-'+V,...extra};
+ if(window.fbq)fbq(custom?'trackCustom':'track',ev,d);else console.log('[pixel]',ev,d)};
+const ckUrl=()=>{const u=new URL(CHECKOUT,location.href);u.searchParams.set('src','hermes-'+V);u.searchParams.set('utm_content','hermes-'+V);return u.href};
 const ic={
  heart:'<svg viewBox="0 0 40 40"><path d="M20 34S5 25 5 14a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20z" fill="#ff6b4a"/><path d="M10 18h6l2-4 3 8 2-4h7" stroke="#1b0d20" stroke-width="2.5" fill="none"/></svg>',
  eye:'<svg viewBox="0 0 40 40"><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z" fill="none" stroke="#f7eee8" stroke-width="2.5"/><circle cx="27" cy="20" r="4" fill="#ff6b4a"/><path d="M30 8l4-3M33 12l5-1" stroke="#ff6b4a" stroke-width="2.5"/></svg>',
  blank:'<svg viewBox="0 0 40 40"><path d="M6 8h28v18H18l-8 7v-7H6z" fill="none" stroke="#f7eee8" stroke-width="2.5"/><circle cx="14" cy="17" r="2" fill="#ff6b4a"/><circle cx="20" cy="17" r="2" fill="#ff6b4a"/><circle cx="26" cy="17" r="2" fill="#ff6b4a"/></svg>',
  dead:'<svg viewBox="0 0 40 40"><path d="M6 8h28v18H18l-8 7v-7H6z" fill="none" stroke="#f7eee8" stroke-width="2.5"/><path d="M14 12l12 10M26 12L14 22" stroke="#ff6b4a" stroke-width="3"/></svg>'
 };
+// Perguntas: dor (situação, cena, frequência, sentimento) → custo → tentativas → desejo → compromisso (micro-sins crescentes).
+// Cada tela dispara um evento no pixel (Quiz01_intro, Quiz02_idade…) pra saber em que pergunta o lead saiu.
 const Q=[
- {t:'info',h:'Raio-X da Conquista',p:'Responda 2 minutos de perguntas, descubra o que está travando você e receba o seu <b>Plano de Palavras personalizado</b>: o que dizer, do seu jeito, quando uma mulher bonita aparecer.',x:'<p class="step">Já são <span class="fill">número real</span> homens que fizeram este Raio-X.</p>',b:'Começar meu Raio-X'},
+ {id:'intro',t:'info',h:'{quiz}',p:'{intro}',x:'<p class="step">Já são <span class="fill">número real</span> homens que fizeram este teste.</p>',b:'Começar agora'},
  {id:'idade',h:'Qual é a sua idade?',o:['18 a 24','25 a 34','35 a 44','45 ou mais']},
  {id:'sit',h:'Como está sua vida amorosa hoje?',o:['Solteiro há bastante tempo','Saí de um término recente','Saio às vezes, mas nada vai pra frente','Nunca tive o relacionamento que eu queria']},
  {id:'cena',h:'Uma mulher bonita passa perto de você. Qual cena parece mais com você?',g:1,o:[['heart','O coração dispara'],['eye','Eu desvio o olhar'],['blank','Chego perto e dá branco'],['dead','Falo, mas a conversa morre']]},
+ {id:'pensa',h:'E o que passa na sua cabeça nessa hora?',o:['“Ela vai me achar ridículo”','“Não sei o que dizer”','“Vou gaguejar ou falar besteira”','“Ela já deve ter alguém”']},
  {id:'tempo',h:'Há quanto tempo isso acontece com você?',o:['Desde sempre','Há alguns anos','Começou depois de uma rejeição','Há alguns meses']},
- {t:'info',h:'Sabe por que você trava?',p:'<div class="big">Toda vez que você foge, sente alívio. E o seu cérebro aprende: “fugir é o que me mantém seguro”.</div>Por isso cada fuga deixa a próxima mais difícil. Não é falta de beleza nem de dinheiro: é um ciclo. Eu chamo isso de <b>Síndrome Sombria da Evitação</b>. E ciclo se quebra.',b:'Faz sentido, continuar'},
+ {id:'ultima',h:'Quando foi a última vez que você deixou passar uma mulher que te interessou?',o:['Essa semana','Esse mês','Faz tempo, mas ainda lembro dela']},
  {id:'vezes',h:'Quantas vezes você já pensou “eu devia ter falado com ela”?',o:['Perdi a conta','Toda semana','Pelo menos uma vez por mês','Algumas vezes, e não esqueço nenhuma']},
- {id:'tentou',h:'O que você mais tentou pra resolver isso?',o:['Decorar cantada pronta','Vídeos e livros de sedução','Academia e roupa de marca pra melhorar a aparência','Beber pra criar coragem','Ainda não tentei nada de verdade']},
+ {id:'ciclo',t:'info',h:'{ch}',p:'<div class="big">Toda vez que você foge, sente alívio. E o seu cérebro aprende: “fugir é o que me mantém seguro”.</div>Por isso cada fuga deixa a próxima mais difícil. Não é falta de beleza nem de dinheiro: é um ciclo. Eu chamo isso de <b>Síndrome Sombria da Evitação</b>. E ciclo se quebra.',b:'Faz sentido, continuar'},
+ {id:'depois',h:'E depois que ela vai embora, como você se sente?',o:['Alívio na hora, arrependimento depois','Raiva de mim mesmo','Vergonha','Fico pensando nela o resto do dia']},
  {id:'afeta',h:'Onde mais essa trava pesa na sua vida?',o:['Na autoestima','No trabalho e em entrevistas','Com amigos e em festas','Nas mensagens: não sei o que responder']},
- {t:'proof',h:'Suas respostas são parecidas com as dele',b:'Continuar'},
- {id:'nome',h:'Como você se chama?',n:1,p:'Pra eu montar o seu plano no seu nome.'},
+ {id:'msg',h:'E quando a conversa vai pro WhatsApp ou Instagram, o que costuma acontecer?',o:['Ela some depois de algumas mensagens','Demoro horas pensando no que responder','Fico no vácuo','Nem chego a pegar o contato']},
+ {id:'tentou',h:'O que você mais tentou pra resolver isso?',o:['Decorar cantada pronta','Vídeos e livros de sedução','Academia e roupa de marca pra melhorar a aparência','Beber pra criar coragem','Ainda não tentei nada de verdade']},
+ {id:'falhou',h:'Por que você acha que não funcionou?',o:['Na hora H eu esqueço tudo','Parecia falso, não era eu','Muita teoria e pouca prática','Ainda não achei nada feito pra tímido']},
+ {id:'culpa',t:'info',h:'Não é culpa sua',p:'<div class="big">Ninguém nunca te ensinou o que dizer quando chega a hora.</div>Cantada pronta não funciona porque não é você falando. O seu <b>{plano}</b> é montado a partir das suas respostas, pra você falar do seu jeito.',b:'Continuar'},
+ {id:'proof',t:'proof',h:'Suas respostas são parecidas com as dele',b:'Continuar'},
+ {id:'nome',h:'Como você se chama?',n:1,p:'Pra eu montar o seu {plano} no seu nome.'},
+ {id:'deseja',h:'{n}, o que você mais quer que aconteça?',o:['Ela puxar assunto comigo','Ter confiança pra chegar em qualquer lugar','Namorar uma mulher que eu admiro','Sair com mais mulheres']},
+ {id:'imagina',h:'Como seria pra você puxar conversa sem dar branco… e ver ela sorrindo de volta?',o:['Mudaria minha vida','Eu finalmente pararia de fugir','Eu ia me sentir outro homem']},
  {id:'import',h:'{n}, o quão importante é pra você chegar numa mulher bonita sem travar?',o:['É prioridade agora','Muito importante','Importante, quero começar já']},
  {id:'prazo',h:'Em quanto tempo você quer sentir a diferença?',o:['Já nas primeiras conversas','Nos próximos 15 dias','Em até 30 dias']},
- {id:'imagina',h:'Como seria pra você puxar conversa sem dar branco… e ver ela sorrindo de volta?',o:['Mudaria minha vida','Eu finalmente pararia de fugir','Eu ia me sentir outro homem']},
+ {id:'tempodia',h:'Quanto tempo por dia você consegue dedicar pra treinar o que falar?',o:['5 minutos','10 minutos','15 minutos ou mais']},
  {id:'concorda',h:'Você concorda: quem sabe o que dizer não precisa ser galã nem rico pra despertar o interesse de uma mulher?',o:['Concordo totalmente','Concordo']},
+ {id:'comp',h:'{n}, se eu te entregar o seu {plano} agora, você se compromete a usar nas suas próximas conversas?',o:['Sim, eu me comprometo','Sim, quero começar hoje']},
 ];
 let S={i:0,a:{},phase:'quiz',t0:0};
 const app=document.getElementById('app'),stepTxt=document.getElementById('stepTxt');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nm=()=>esc(S.a.nome||'');
+const T=x=>String(x).replace(/\{(n|plano|quiz|intro|ch)\}/g,(_,k)=>k==='n'?nm():k==='intro'?T(CV.intro):k==='ch'?T(CV.ch):CV[k]);
 const save=()=>{};
 function go(push=true){window.claude?.hot?.snapshot?.(()=>S);if(push&&S.phase==='quiz'&&S.i>0){try{history.pushState({i:S.i},'','#p'+S.i)}catch(e){}}render();scrollTo(0,0)}
 addEventListener('popstate',e=>{if(S.phase!=='quiz')return;const i=e.state&&e.state.i;S.i=Number.isInteger(i)?i:0;go(false)});
@@ -119,15 +204,16 @@ function render(){
  if(S.phase==='load')return loading();
  if(S.phase==='diag')return diag();
  const q=Q[S.i],qs=Q.filter(x=>x.id).length,done=Q.slice(0,S.i).filter(x=>x.id).length;
- stepTxt.textContent='Raio-X gratuito';
- let h=`<div class="wrap">${S.i?'<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button>':''}<div class="step">${S.i?`Pergunta ${Math.min(done+1,qs)} de ${qs}`:'Leva 2 minutos'}</div><div class="bar"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`;
- const title=q.h.replace('{n}',nm());
- if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2><p>${q.p}</p>${q.x||''}</div><button class="btn" id="next">${q.b}</button>`}
+ stepTxt.textContent=CV.tag;
+ const qn=String(S.i+1).padStart(2,'0');px('Quiz'+qn+'_'+q.id,1,{tela:S.i+1,pergunta:q.id});
+ let h=`<div class="wrap">${S.i?'<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button>':''}<div class="step">${S.i?`Pergunta ${Math.min(done+1,qs)} de ${qs}`:'Leva 3 minutos'}</div><div class="bar"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`;
+ const title=T(q.h);
+ if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${q.x||''}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote"><span class="fill">Depoimento real: nome, idade, cidade, como travava antes e o resultado, em 1 ou 2 frases</span></div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
- else if(q.n){h+=`<h2>${title}</h2><p>${q.p}</p><input type="text" id="nome" autocomplete="given-name" value="${esc(S.a.nome||'')}" placeholder="Seu primeiro nome"><button class="btn" id="next" ${S.a.nome?'':'disabled'}>Continuar</button>`}
+ else if(q.n){h+=`<h2>${title}</h2><p>${T(q.p)}</p><input type="text" id="nome" autocomplete="given-name" value="${esc(S.a.nome||'')}" placeholder="Seu primeiro nome"><button class="btn" id="next" ${S.a.nome?'':'disabled'}>Continuar</button>`}
  else{
   const sel=S.a[q.id]||(q.m?[]:null);
-  h+=`<h2>${title}</h2>${q.m?'<p class="step">Pode marcar mais de uma.</p>':''}<div class="opts ${q.g?'grid2':''}">`+q.o.map((o,k)=>{const lab=Array.isArray(o)?o[1]:o,on=q.m?sel.includes(k):sel===k;return `<button class="opt${on?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?ic[o[0]]:''}<span>${lab}</span></button>`}).join('')+'</div>'+(q.m?`<button class="btn" id="next" ${sel.length?'':'disabled'}>Continuar</button>`:'');
+  h+=`<h2>${title}</h2>${q.m?'<p class="step">Pode marcar mais de uma.</p>':''}<div class="opts ${q.g?'grid2':''}">`+q.o.map((o,k)=>{const lab=T(Array.isArray(o)?o[1]:o),on=q.m?sel.includes(k):sel===k;return `<button class="opt${on?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?ic[o[0]]:''}<span>${lab}</span></button>`}).join('')+'</div>'+(q.m?`<button class="btn" id="next" ${sel.length?'':'disabled'}>Continuar</button>`:'');
  }
  app.innerHTML=h+'</div>';
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(q.m){const s=S.a[q.id]||[];S.a[q.id]=s.includes(k)?s.filter(x=>x!==k):[...s,k];render()}else{S.a[q.id]=k;b.classList.add('on');setTimeout(next,220)}});
@@ -135,24 +221,24 @@ function render(){
  const bk=document.getElementById('back');if(bk)bk.onclick=()=>history.back();
  const ni=document.getElementById('nome');if(ni){ni.oninput=()=>{S.a.nome=ni.value.trim();nx.disabled=!S.a.nome};ni.onkeydown=e=>{if(e.key==='Enter'&&S.a.nome)next()};ni.focus()}
 }
-function next(){if(S.i<Q.length-1){S.i++;go()}else{S.phase='load';go()}}
+function next(){if(S.i===0)px('QuizStart',1);if(S.i<Q.length-1){S.i++;go()}else{px('QuizComplete',1);S.phase='load';go()}}
 function loading(){
  stepTxt.textContent='Analisando';
- const L=['Analisando suas respostas','Identificando o seu nível de evitação','Comparando com homens de perfil parecido','Montando o seu Plano de Palavras'];
+ const L=['Analisando suas respostas','Identificando o seu nível de evitação','Comparando com homens de perfil parecido','Montando o seu '+CV.plano];
  app.innerHTML=`<div class="wrap"><h2>Estamos analisando suas respostas, ${nm()}…</h2><div class="bar"><i id="lb" style="width:0"></i></div><ul class="load">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
  const li=app.querySelectorAll('li'),lb=document.getElementById('lb');let k=0;
  const tk=setInterval(()=>{li[k].classList.add('done');k++;lb.style.width=k/L.length*100+'%';if(k===L.length){clearInterval(tk);setTimeout(()=>{S.phase='diag';S.t0=Date.now();go()},600)}},900);
 }
 function level(){let p=40;const c=S.a.cena;p+=[10,20,25,22][c]??0;p+=[20,14,18,8][S.a.vezes]??0;p+=S.a.tentou!=null?8:0;p+=[10,6,12,4][S.a.tempo]??0;return Math.min(p,94)}
 function diag(){
- stepTxt.textContent='Seu resultado';
+ stepTxt.textContent='Seu resultado';px('ResultView',1);
  const p=level(),lv=p>75?'alto':p>55?'moderado':'inicial';
  app.innerHTML=`
- <div class="hero"><div class="wrap"><span class="pill">Raio-X de ${nm()}</span>
+ <div class="hero"><div class="wrap"><span class="pill">${V==='A'?'Raio-X':'Resultado'} de ${nm()}</span>
  <h1>Pelas suas respostas, ficou clara uma coisa: o que te separa de uma mulher bonita não é aparência nem dinheiro.</h1>
- <p>Seu nível de evitação é <b>${lv}</b>. A boa notícia: isso se treina, e o seu Plano de Palavras já está pronto.</p>
+ <p>Seu nível de evitação é <b>${lv}</b>. A boa notícia: isso se treina, e o seu ${CV.plano} já está pronto.</p>
  <div class="gauge"><i id="gi" style="left:0"></i></div><div class="gl"><span>Leve</span><span>Moderado</span><span>Alto</span></div></div></div>
- <div class="wrap"><h2>Assista ao vídeo até o final pra liberar o seu Plano de Palavras</h2>
+ <div class="wrap"><h2>Assista ao vídeo até o final pra liberar o seu ${CV.plano}</h2>
  <div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>Insira aqui o player (vturb) com o vídeo da v20. Ele entra logo depois do resultado, como pede a aula.</div></div>
  <p class="note" id="wait">O seu plano aparece aqui embaixo durante o vídeo.</p></div>
  <div id="sales" hidden></div>`;
@@ -160,13 +246,21 @@ function diag(){
  tick();
 }
 let tmr;
-function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el)return;if(Date.now()-S.t0>=DELAY*1000||S.skip){if(el.hidden){el.innerHTML=salesHTML();el.hidden=false;document.getElementById('wait').hidden=true}}else tmr=setTimeout(tick,1000)}
+function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el)return;if(Date.now()-S.t0>=DELAY*1000||S.skip){if(el.hidden){el.innerHTML=salesHTML();el.hidden=false;document.getElementById('wait').hidden=true;px('SalesVisible',1);el.querySelectorAll('a.btn').forEach(a=>a.addEventListener('click',()=>px('InitiateCheckout')))}}else tmr=setTimeout(tick,1000)}
 function salesHTML(){
- const cta=t=>`<a class="btn" href="${CHECKOUT}">${t}</a>`;
+ const cta=t=>`<a class="btn" href="${esc(ckUrl())}">${t}</a>`;
+ const offer=` <section class="price"><div class="wrap"><h2>Quanto custa</h2>
+  <p>Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o Hermes é um código, ele pode ser replicado. Por isso:</p>
+  <div class="now"><span class="fill">R$ XX,XX</span></div>
+  <p>Menos do que aquele perfume importado de R$ 1.000 que nunca fez ela chegar em você.</p>
+  ${cta(CV.c[1])}<p class="note">Pagamento único. Acesso imediato.</p></div></section>
+ <section class="alt"><div class="wrap"><h2>Garantia incondicional de 30 dias</h2><p>Se nas suas primeiras conversas você não sentir a diferença… se o branco continuar vindo… é só pedir, e eu devolvo cem por cento do seu dinheiro.</p></div></section>
+`;
  return `<div class="sales">
- <section><div class="wrap"><h2>${nm()}, o seu Plano de Palavras está pronto</h2>
- <p>Foi por isso que eu criei o <b>Protocolo Hermes: Palavras Magnéticas</b>, o primeiro protocolo de sedução do Brasil guiado por inteligência artificial que ajuda um tímido que evita a virar um homem que atrai.</p>
- ${cta('Quero meu acesso agora')}</div></section>
+ <section><div class="wrap"><h2>${T(CV.h)}</h2>
+ <p>${T(CV.p)}</p>
+ ${cta(CV.c[0])}</div></section>
+ ${CV.oferta?offer:''}
  <section class="alt"><div class="wrap wide"><h2>O que você recebe</h2><div class="cols">
   <div class="box"><h3>O código Hermes</h3><p>Uma pasta simples que você coloca no ChatGPT, no Gemini ou na IA que já usa. Ela vira o seu mestre particular de conquista, 24 horas por dia.</p></div>
   <div class="box"><h3>Treino sem rejeição</h3><p>Você ensaia o que vai falar antes de chegar nela. A IA nunca te julga e nunca te rejeita.</p></div>
@@ -188,22 +282,19 @@ function salesHTML(){
  <section class="alt"><div class="wrap"><h2>Quem já usou</h2>
   <div class="box"><span class="fill">Depoimento real 1: curto, específico e emocional, com nome, idade e cidade</span></div><br>
   <div class="box"><span class="fill">Depoimento real 2: de alguém com perfil diferente do primeiro</span></div></div></section>
- <section class="price"><div class="wrap"><h2>Quanto custa</h2>
-  <p>Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o Hermes é um código, ele pode ser replicado. Por isso:</p>
-  <div class="now"><span class="fill">R$ XX,XX</span></div>
-  <p>Menos do que aquele perfume importado de R$ 1.000 que nunca fez ela chegar em você.</p>
-  ${cta('Garantir meu Protocolo Hermes')}<p class="note">Pagamento único. Acesso imediato.</p></div></section>
- <section class="alt"><div class="wrap"><h2>Garantia incondicional de 30 dias</h2><p>Se nas suas primeiras conversas você não sentir a diferença… se o branco continuar vindo… é só pedir, e eu devolvo cem por cento do seu dinheiro.</p></div></section>
+ ${CV.oferta?'':offer}
  <section><div class="wrap"><h2>Perguntas frequentes</h2>
   <details><summary>Preciso pagar alguma IA?</summary><p>Não. O código funciona na versão gratuita do ChatGPT ou do Gemini. <span class="fill">confirmar</span></p></details>
   <details><summary>Funciona se eu for muito tímido?</summary><p>Foi feito pra isso. Você treina com a IA antes, sem risco de rejeição, e só depois vai pra conversa real.</p></details>
   <details><summary>Como recebo o acesso?</summary><p>Logo depois do pagamento, no seu e-mail. <span class="fill">confirmar o canal</span></p></details>
   <details><summary>E se eu não gostar?</summary><p>Você tem 30 dias de garantia incondicional. É só pedir o reembolso.</p></details>
  </div></section>
- <section class="alt"><div class="wrap"><h2>Lembra: não é aparência nem dinheiro.</h2><p>Você só precisa parar de fugir… e saber o que dizer. Porque quando isso acontecer, você não vai precisar tocar nela. Ela é quem vai te tocar.</p>${cta('Quero parar de travar agora')}</div></section>
+ <section class="alt"><div class="wrap"><h2>${CV.fh}</h2><p>${CV.fp}</p>${cta(CV.c[2])}</div></section>
  </div>`;
 }
 if(location.hash==='#rascunho')document.getElementById('dev').hidden=false;
+document.getElementById('vbtns').innerHTML=Object.keys(VAR).map(k=>`<button type="button" data-v="${k}"${k===V?' style="border-color:var(--acc)"':''}>${k}</button>`).join('');
+document.querySelectorAll('#vbtns button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('hermes_v',b.dataset.v)}catch(e){}location.href=location.pathname+'?v='+b.dataset.v+'#rascunho'});
 document.getElementById('skip').onclick=()=>{S.skip=1;if(S.phase!=='diag'){S.phase='diag';S.t0=Date.now();if(!S.a.nome)S.a.nome='Visitante'}go()};
 const start=d=>{if(d&&d.a)S=d;render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
