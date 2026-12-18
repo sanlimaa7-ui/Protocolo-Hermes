@@ -79,8 +79,8 @@ h2.sm{font-size:20px;text-align:center}
 .chartbox{margin-top:14px;background:#000;border:1px solid var(--line);border-radius:14px;padding:12px}
 .res{background:#000;min-height:100vh}.res h1{font-size:clamp(28px,6vw,40px)}
 .meter{background:#0a0a0a;border:2px solid var(--acc);border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 0 40px #ff2e4d33}
-.mtop{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:var(--mute)}
-.mtop b{font:800 56px/1 Syne,sans-serif;color:var(--acc)}
+.mtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;color:var(--mute)}
+.mtop b{flex:none;font:800 clamp(40px,13vw,56px)/1 Syne,sans-serif;color:var(--acc)}
 .mbar{position:relative;height:22px;border-radius:99px;background:#2a0a10;margin:16px 0 8px;overflow:visible}
 .mbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a9b,#ff2e4d 55%,#c4001f);transition:width 1.4s ease-out}
 .mbar em{position:absolute;top:-8px;width:6px;height:38px;background:#fff;border-radius:3px;transition:left 1.4s ease-out}
@@ -221,6 +221,8 @@ const Q=[
  {id:'comp',h:'{n}, se eu te entregar o seu {plano} agora, você se compromete a usar nas suas próximas conversas?',o:[['🤝','Sim, eu me comprometo'],['🚀','Sim, quero começar hoje']]},
 ];
 let S={i:0,a:{},phase:'quiz',t0:0};
+// Trava contra toque duplo: depois de um toque, ignora os próximos por um instante (senão pula tela).
+let lock=0;const free=ms=>{const n=Date.now();if(n<lock)return false;lock=n+ms;return true};
 const app=document.getElementById('app'),stepTxt=document.getElementById('stepTxt');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nm=()=>esc(S.a.nome||'');
@@ -257,10 +259,10 @@ function render(){
  else if(q.n){h+=`<h2>${title}</h2><p>${T(q.p)}</p><input type="text" id="nome" autocomplete="given-name" value="${esc(S.a.nome||'')}" placeholder="Seu primeiro nome"><button class="btn" id="next" ${S.a.nome?'':'disabled'}>Continuar</button>`}
  else{h+=`<h2>${title}</h2>${q.p?`<p class="step">${T(q.p)}</p>`:''}${opts()}`}
  app.innerHTML=h+'</div>';
- app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.a[q.id]=+b.dataset.k;b.classList.add('on');setTimeout(next,220)});
- const nx=document.getElementById('next');if(nx)nx.onclick=next;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!free(500))return;S.a[q.id]=+b.dataset.k;b.classList.add('on');setTimeout(next,220)});
+ const nx=document.getElementById('next');if(nx)nx.onclick=()=>{if(free(350))next()};
  const bk=document.getElementById('back');if(bk)bk.onclick=()=>history.back();
- const ni=document.getElementById('nome');if(ni){ni.oninput=()=>{S.a.nome=ni.value.trim();nx.disabled=!S.a.nome};ni.onkeydown=e=>{if(e.key==='Enter'&&S.a.nome)next()};ni.focus()}
+ const ni=document.getElementById('nome');if(ni){ni.oninput=()=>{S.a.nome=ni.value.trim();nx.disabled=!S.a.nome};ni.onkeydown=e=>{if(e.key==='Enter'&&S.a.nome&&free(350))next()};ni.focus()}
 }
 function next(){if(S.i===0)px('QuizStart',1);if(S.i<Q.length-1){S.i++;go()}else{px('QuizComplete',1);S.phase='load';go()}}
 const nextPhase=()=>{S.phase=PH[PH.indexOf(S.phase)+1];if(S.phase==='vsl')S.t0=Date.now();go()};
@@ -284,7 +286,7 @@ function result(){
   <div class="mbar"><i id="mi" style="width:0"></i><em id="mk" style="left:0"></em></div>
   <div class="ml"><span>Leve</span><span>Moderado</span><span>Alto</span><span>Muito alto</span></div>
   <div class="mlv">${lvName(p)}</div></div>
- <div class="alert"><b>⚠ Alerta de bloqueio</b><p>Você acha que ${esc(ins)} é o que te atrapalha. Mas pelas suas respostas o que te trava é a <b>Síndrome Sombria da Evitação</b>: cada vez que você foge, o seu cérebro aprende que fugir é seguro, e a próxima conversa fica ainda mais difícil.</p></div>
+ <div class="alert"><b>⚠ Alerta de bloqueio</b><p>${S.a.inseguro===4?'Você acertou: o que te atrapalha é não saber o que falar. E pelas suas respostas, o que faz dar branco na hora é a':`Você acha que ${esc(ins)} é o que te atrapalha. Mas pelas suas respostas o que te trava é a`} <b>Síndrome Sombria da Evitação</b>: cada vez que você foge, o seu cérebro aprende que fugir é seguro, e a próxima conversa fica ainda mais difícil.</p></div>
  <div class="rows">
   <div><span>Na hora H</span><b>${esc(lab('cena','Trava'))}</b></div>
   <div><span>O que passa na cabeça</span><b>${esc(lab('pensa','Não sei o que dizer'))}</b></div>
@@ -293,7 +295,7 @@ function result(){
  <p>A boa notícia: evitação não é personalidade. É um ciclo, e ciclo se quebra.</p>
  <button class="btn" id="next">Ver como quebrar esse ciclo →</button></div></div>`;
  requestAnimationFrame(()=>setTimeout(()=>{if(!document.getElementById('mi'))return;document.getElementById('mi').style.width=p+'%';document.getElementById('mk').style.left=`calc(${p}% - 3px)`;let v=0;const t=setInterval(()=>{const mv=document.getElementById('mv');if(!mv)return clearInterval(t);v=Math.min(p,v+2);mv.textContent=v+'%';if(v>=p)clearInterval(t)},20)},150));
- document.getElementById('next').onclick=nextPhase;
+ document.getElementById('next').onclick=()=>{if(free(350))nextPhase()};
 }
 function plan(){
  stepTxt.textContent='Seu plano';px('PlanView',1);
@@ -303,7 +305,7 @@ function plan(){
  <div class="goal"><span class="vh">Seu objetivo</span><p><small>Nível de evitação</small><b>Baixo</b></p><p><small>Na hora H</small><b>Sabe o que falar</b></p><p><small>Nas mensagens</small><b>Ela continua a conversa</b></p></div></div>
  <div class="info"><p><b>Foco do seu plano:</b> ${esc(lab('objetivo','Chegar numa mulher sem travar'))}, quebrando o ciclo da evitação conversa por conversa.</p><p>Pelas suas respostas, você deve sentir a diferença até <b>${dt(15)}</b>.</p></div>
  <button class="btn" id="next">Liberar o meu ${CV.plano} →</button></div>`;
- document.getElementById('next').onclick=nextPhase;
+ document.getElementById('next').onclick=()=>{if(free(350))nextPhase()};
 }
 function vsl(){
  stepTxt.textContent='Seu plano';px('VSLView',1);
