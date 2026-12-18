@@ -164,3 +164,7 @@ media/clips/**/*.json
 # Configuração pessoal do Claude Code nesta máquina (caminhos do seu computador)
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Textos da VSL: ficam só no computador, nunca vão para o GitHub
+/VSL Texto/
+/roteiros/
