@@ -111,7 +111,7 @@ h2.sm{font-size:20px;text-align:center}
 
 <script>
 {
-const DELAY=356; // segundos até a revelação do preço na Mini-VSL (v20 ≈ 5:56). Ajustar ao vídeo final.
+const DELAY=360; // segundos até a revelação do preço na Mini-VSL (estimativa da v21 ≈ 6:00). Ajustar ao vídeo final.
 const CHECKOUT='#checkout'; // link do checkout (Kiwify/Hotmart etc.). A variação vai junto em ?src= e ?utm_content=
 const DEPOIMENTO=''; // depoimento REAL da tela "Suas respostas são parecidas com as dele" (nome, idade, cidade, antes e depois). Vazio = a tela não aparece.
 const PIXEL_ID='1908072566872786'; // ID do pixel do Meta (só números). Vazio = pixel desligado; os eventos aparecem no console.
@@ -228,8 +228,10 @@ const Q=[
  {id:'evolucao',t:'chart',h:'O que acontece quando você para de fugir',p:'Cada conversa que você puxa mostra pro seu cérebro que não tinha perigo nenhum. E o medo, que parecia gigante, começa a diminuir.',b:'Continuar'},
  {id:'prazo',h:'Em quanto tempo você quer sentir a diferença?',o:[['⚡','Já nas primeiras conversas'],['📆','Nos próximos 15 dias'],['🗓️','Em até 30 dias']]},
  {id:'tempodia',h:'Quanto você está disposto a se dedicar por dia pra mudar isso?',o:[['⚡','5 minutos: preciso de algo simples'],['⏱️','15 minutos'],['🕐','30 minutos ou mais'],['🔥','O que for preciso, cansei de viver assim']]},
+ {id:'hoje',h:'Se existisse uma forma de resolver isso hoje, você resolveria?',o:[['🚀','Sim, hoje mesmo'],['✊','Sim, cansei de fugir'],['🙏','Sim, é tudo o que eu quero']]},
  {id:'concorda',h:'Você concorda: quem sabe o que dizer não precisa ser galã nem rico pra despertar o interesse de uma mulher?',o:[['💯','Concordo totalmente'],['👍','Concordo']]},
- {id:'comp',h:'{n}, se existisse uma forma de resolver isso hoje, você resolveria?',o:[['🚀','Sim, hoje mesmo'],['✊','Sim, cansei de fugir'],['🙏','Sim, é tudo o que eu quero']]},
+ // Última pergunta = compromisso: a VSL v21 abre com "Obrigado por responder as perguntas… e por se comprometer com o seu plano". Não trocar sem trocar o vídeo.
+ {id:'comp',h:'{n}, se eu te entregar o seu {plano} agora, você se compromete a usar nas suas próximas conversas?',o:[['🤝','Sim, eu me comprometo'],['🚀','Sim, quero começar hoje']]},
 ];
 // Tipo da pessoa, conforme a cena que ela escolheu (aparece na tela "O seu tipo é", no resultado e no plano).
 const TIPO=[['Travado pelo Nervosismo','Você até quer falar. Mas o coração dispara, o corpo trava e o momento passa.'],
@@ -331,7 +333,7 @@ function plan(){
 function vsl(){
  stepTxt.textContent='Seu plano';px('VSLView',1);
  app.innerHTML=`<div class="wrap"><h1 class="c">O seu ${CV.plano} está <span class="hl">pronto!</span></h1>
- <p class="c">Assista ao vídeo abaixo até o final e veja exatamente como ele funciona.</p>
+ <p class="c">Assista ao vídeo abaixo até o final pra liberar o seu plano.</p>
  <div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>Insira aqui o player (vturb) com o vídeo final.</div></div>
  <p class="note" id="wait">O seu plano aparece aqui embaixo durante o vídeo.</p></div>
  <div id="sales" hidden></div>`;
