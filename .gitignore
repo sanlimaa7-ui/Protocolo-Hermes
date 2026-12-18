@@ -155,3 +155,12 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Clipes gerados pela Higgsfield (binários grandes, ficam só local)
+media/clips/**/*.mp4
+media/clips/**/*.mov
+media/clips/**/*.json
+
+# Configuração pessoal do Claude Code nesta máquina (caminhos do seu computador)
+.claude/settings.local.json
+CLAUDE.local.md
