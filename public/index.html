@@ -22,6 +22,8 @@ p{margin:0 0 1em}
 .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 22px}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
 .step{font-size:14px;color:var(--mute)}
+.back{background:none;border:0;color:var(--mute);font:600 15px Inter,sans-serif;padding:10px 0;min-height:44px;cursor:pointer}
+.back:hover,.back:focus-visible{color:var(--ink);outline:none}
 .opts{display:grid;gap:12px;margin-top:18px}
 .opt{display:flex;gap:14px;align-items:center;width:100%;min-height:58px;padding:14px 18px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;font:600 17px/1.3 Inter,sans-serif;text-align:left;cursor:pointer}
 .opt:hover,.opt:focus-visible{border-color:var(--acc);outline:none}
@@ -97,8 +99,8 @@ const Q=[
  {id:'tempo',h:'Há quanto tempo isso acontece com você?',o:['Desde sempre','Há alguns anos','Começou depois de uma rejeição','Há alguns meses']},
  {t:'info',h:'Você sabia?',p:'<div class="big">Toda vez que você evita, sente alívio. E o seu cérebro aprende: “fugir é o que me mantém seguro”.</div>Na psicologia isso tem nome: reforço negativo. Cada fuga alivia o medo na hora… e deixa ele maior na próxima vez. Eu chamo isso de <b>Síndrome Sombria da Evitação</b>.',b:'Faz sentido, continuar'},
  {id:'vezes',h:'Quantas vezes você já pensou “eu devia ter falado com ela”?',o:['Perdi a conta','Toda semana','Pelo menos uma vez por mês','Algumas vezes, e não esqueço nenhuma']},
- {id:'tentou',h:'O que você já tentou pra resolver isso?',m:1,o:['Decorar cantada pronta','Vídeos e livros de sedução','Academia e roupa de marca pra melhorar a aparência','Beber pra criar coragem','Ainda não tentei nada de verdade']},
- {id:'afeta',h:'Onde mais essa trava aparece na sua vida?',m:1,o:['Na autoestima','No trabalho e em entrevistas','Com amigos e em festas','Nas mensagens: não sei o que responder']},
+ {id:'tentou',h:'O que você mais tentou pra resolver isso?',o:['Decorar cantada pronta','Vídeos e livros de sedução','Academia e roupa de marca pra melhorar a aparência','Beber pra criar coragem','Ainda não tentei nada de verdade']},
+ {id:'afeta',h:'Onde mais essa trava pesa na sua vida?',o:['Na autoestima','No trabalho e em entrevistas','Com amigos e em festas','Nas mensagens: não sei o que responder']},
  {t:'proof',h:'Suas respostas são parecidas com as dele',b:'Continuar'},
  {id:'nome',h:'Como você se chama?',n:1,p:'Pra eu montar o seu plano no seu nome.'},
  {id:'import',h:'{n}, o quão importante é pra você chegar numa mulher bonita sem travar?',o:['É prioridade agora','Muito importante','Importante, quero começar já']},
@@ -117,7 +119,7 @@ function render(){
  if(S.phase==='diag')return diag();
  const q=Q[S.i],qs=Q.filter(x=>x.id).length,done=Q.slice(0,S.i).filter(x=>x.id).length;
  stepTxt.textContent='Diagnóstico gratuito';
- let h=`<div class="wrap"><div class="step">${S.i?`Pergunta ${Math.min(done+1,qs)} de ${qs}`:'Leva 2 minutos'}</div><div class="bar"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`;
+ let h=`<div class="wrap">${S.i?'<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button>':''}<div class="step">${S.i?`Pergunta ${Math.min(done+1,qs)} de ${qs}`:'Leva 2 minutos'}</div><div class="bar"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`;
  const title=q.h.replace('{n}',nm());
  if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2><p>${q.p}</p>${q.x||''}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote"><span class="fill">Depoimento real: nome, idade, cidade, como travava antes e o resultado, em 1 ou 2 frases</span></div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
@@ -129,6 +131,7 @@ function render(){
  app.innerHTML=h+'</div>';
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(q.m){const s=S.a[q.id]||[];S.a[q.id]=s.includes(k)?s.filter(x=>x!==k):[...s,k];render()}else{S.a[q.id]=k;b.classList.add('on');setTimeout(next,220)}});
  const nx=document.getElementById('next');if(nx)nx.onclick=next;
+ const bk=document.getElementById('back');if(bk)bk.onclick=()=>{S.i--;go()};
  const ni=document.getElementById('nome');if(ni){ni.oninput=()=>{S.a.nome=ni.value.trim();nx.disabled=!S.a.nome};ni.onkeydown=e=>{if(e.key==='Enter'&&S.a.nome)next()};ni.focus()}
 }
 function next(){if(S.i<Q.length-1){S.i++;go()}else{S.phase='load';go()}}
@@ -139,7 +142,7 @@ function loading(){
  const li=app.querySelectorAll('li'),lb=document.getElementById('lb');let k=0;
  const tk=setInterval(()=>{li[k].classList.add('done');k++;lb.style.width=k/L.length*100+'%';if(k===L.length){clearInterval(tk);setTimeout(()=>{S.phase='diag';S.t0=Date.now();go()},600)}},900);
 }
-function level(){let p=40;const c=S.a.cena;p+=[10,20,25,22][c]??0;p+=[20,14,18,8][S.a.vezes]??0;p+=Math.min((S.a.tentou||[]).length,4)*4;p+=[10,6,12,4][S.a.tempo]??0;return Math.min(p,94)}
+function level(){let p=40;const c=S.a.cena;p+=[10,20,25,22][c]??0;p+=[20,14,18,8][S.a.vezes]??0;p+=S.a.tentou!=null?8:0;p+=[10,6,12,4][S.a.tempo]??0;return Math.min(p,94)}
 function diag(){
  stepTxt.textContent='Seu diagnóstico';
  const p=level(),lv=p>75?'alto':p>55?'moderado':'inicial';
