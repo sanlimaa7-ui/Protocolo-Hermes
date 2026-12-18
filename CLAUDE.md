@@ -64,6 +64,8 @@ O fluxo é escolhido pelas entradas (ou por `--workflow`):
 - `--image` (foto do avatar) → `image-to-video` (no Seedance 2.5 a proporção segue a imagem)
 - `--audio` (fala em WAV/MP3), com ou sem `--image` → `reference-to-video` (avatar falando o áudio)
 
+Arquivos locais em `--image`/`--audio` são enviados pelo upload oficial (`/files/generate-upload-url`) a partir do modo `--estimate`. Genjutsu não está no script: na API ele é vídeo-para-vídeo (troca de movimento/estilo), não gera avatar.
+
 ### Modos
 
 | Comando | O que faz | Custa? |
