@@ -113,7 +113,8 @@ const app=document.getElementById('app'),stepTxt=document.getElementById('stepTx
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nm=()=>esc(S.a.nome||'');
 const save=()=>{};
-function go(){window.claude?.hot?.snapshot?.(()=>S);render();scrollTo(0,0)}
+function go(push=true){window.claude?.hot?.snapshot?.(()=>S);if(push&&S.phase==='quiz'&&S.i>0){try{history.pushState({i:S.i},'','#p'+S.i)}catch(e){}}render();scrollTo(0,0)}
+addEventListener('popstate',e=>{if(S.phase!=='quiz')return;const i=e.state&&e.state.i;S.i=Number.isInteger(i)?i:0;go(false)});
 function render(){
  if(S.phase==='load')return loading();
  if(S.phase==='diag')return diag();
@@ -131,7 +132,7 @@ function render(){
  app.innerHTML=h+'</div>';
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(q.m){const s=S.a[q.id]||[];S.a[q.id]=s.includes(k)?s.filter(x=>x!==k):[...s,k];render()}else{S.a[q.id]=k;b.classList.add('on');setTimeout(next,220)}});
  const nx=document.getElementById('next');if(nx)nx.onclick=next;
- const bk=document.getElementById('back');if(bk)bk.onclick=()=>{S.i--;go()};
+ const bk=document.getElementById('back');if(bk)bk.onclick=()=>history.back();
  const ni=document.getElementById('nome');if(ni){ni.oninput=()=>{S.a.nome=ni.value.trim();nx.disabled=!S.a.nome};ni.onkeydown=e=>{if(e.key==='Enter'&&S.a.nome)next()};ni.focus()}
 }
 function next(){if(S.i<Q.length-1){S.i++;go()}else{S.phase='load';go()}}
