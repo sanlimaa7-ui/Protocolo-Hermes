@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Protocolo Hermes – Diagnóstico da Evitação</title>
-<meta name="claude:search" content="Funil de vendas com quiz para o Protocolo Hermes: o visitante responde um diagnóstico gratuito em etapas, vê uma tela de análise, recebe um diagnóstico personalizado e assiste à Mini-VSL, abaixo da qual a página de vendas aparece com atraso. Visual escuro em ameixa com destaque coral, botões grandes e barra de progresso, no estilo de quizzes de low ticket.">
+<title>Protocolo Hermes – Raio-X da Conquista</title>
+<meta name="claude:search" content="Funil de vendas com quiz para o Protocolo Hermes: o visitante responde um teste gratuito em etapas (o Raio-X da Conquista), vê uma tela de análise, recebe um resultado personalizado e assiste à Mini-VSL, abaixo da qual a página de vendas aparece com atraso. Visual escuro em ameixa com destaque coral, botões grandes e barra de progresso, no estilo de quizzes de low ticket.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -75,7 +75,7 @@ summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header class="top"><b>Protocolo <span>Hermes</span></b><span class="step" id="stepTxt">Diagnóstico gratuito</span></header>
+<header class="top"><b>Protocolo <span>Hermes</span></b><span class="step" id="stepTxt">Raio-X gratuito</span></header>
 
 <main id="app"></main>
 
@@ -92,12 +92,12 @@ const ic={
  dead:'<svg viewBox="0 0 40 40"><path d="M6 8h28v18H18l-8 7v-7H6z" fill="none" stroke="#f7eee8" stroke-width="2.5"/><path d="M14 12l12 10M26 12L14 22" stroke="#ff6b4a" stroke-width="3"/></svg>'
 };
 const Q=[
- {t:'info',h:'Diagnóstico da Evitação',p:'Responda 2 minutos de perguntas e receba o seu <b>Plano de Palavras personalizado</b>: o que dizer, do seu jeito, quando uma mulher bonita aparecer.',x:'<p class="step">Já são <span class="fill">número real</span> homens que fizeram este diagnóstico.</p>',b:'Começar meu diagnóstico'},
+ {t:'info',h:'Raio-X da Conquista',p:'Responda 2 minutos de perguntas, descubra o que está travando você e receba o seu <b>Plano de Palavras personalizado</b>: o que dizer, do seu jeito, quando uma mulher bonita aparecer.',x:'<p class="step">Já são <span class="fill">número real</span> homens que fizeram este Raio-X.</p>',b:'Começar meu Raio-X'},
  {id:'idade',h:'Qual é a sua idade?',o:['18 a 24','25 a 34','35 a 44','45 ou mais']},
  {id:'sit',h:'Como está sua vida amorosa hoje?',o:['Solteiro há bastante tempo','Saí de um término recente','Saio às vezes, mas nada vai pra frente','Nunca tive o relacionamento que eu queria']},
  {id:'cena',h:'Uma mulher bonita passa perto de você. Qual cena parece mais com você?',g:1,o:[['heart','O coração dispara'],['eye','Eu desvio o olhar'],['blank','Chego perto e dá branco'],['dead','Falo, mas a conversa morre']]},
  {id:'tempo',h:'Há quanto tempo isso acontece com você?',o:['Desde sempre','Há alguns anos','Começou depois de uma rejeição','Há alguns meses']},
- {t:'info',h:'Você sabia?',p:'<div class="big">Toda vez que você evita, sente alívio. E o seu cérebro aprende: “fugir é o que me mantém seguro”.</div>Na psicologia isso tem nome: reforço negativo. Cada fuga alivia o medo na hora… e deixa ele maior na próxima vez. Eu chamo isso de <b>Síndrome Sombria da Evitação</b>.',b:'Faz sentido, continuar'},
+ {t:'info',h:'Sabe por que você trava?',p:'<div class="big">Toda vez que você foge, sente alívio. E o seu cérebro aprende: “fugir é o que me mantém seguro”.</div>Por isso cada fuga deixa a próxima mais difícil. Não é falta de beleza nem de dinheiro: é um ciclo. Eu chamo isso de <b>Síndrome Sombria da Evitação</b>. E ciclo se quebra.',b:'Faz sentido, continuar'},
  {id:'vezes',h:'Quantas vezes você já pensou “eu devia ter falado com ela”?',o:['Perdi a conta','Toda semana','Pelo menos uma vez por mês','Algumas vezes, e não esqueço nenhuma']},
  {id:'tentou',h:'O que você mais tentou pra resolver isso?',o:['Decorar cantada pronta','Vídeos e livros de sedução','Academia e roupa de marca pra melhorar a aparência','Beber pra criar coragem','Ainda não tentei nada de verdade']},
  {id:'afeta',h:'Onde mais essa trava pesa na sua vida?',o:['Na autoestima','No trabalho e em entrevistas','Com amigos e em festas','Nas mensagens: não sei o que responder']},
@@ -119,7 +119,7 @@ function render(){
  if(S.phase==='load')return loading();
  if(S.phase==='diag')return diag();
  const q=Q[S.i],qs=Q.filter(x=>x.id).length,done=Q.slice(0,S.i).filter(x=>x.id).length;
- stepTxt.textContent='Diagnóstico gratuito';
+ stepTxt.textContent='Raio-X gratuito';
  let h=`<div class="wrap">${S.i?'<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button>':''}<div class="step">${S.i?`Pergunta ${Math.min(done+1,qs)} de ${qs}`:'Leva 2 minutos'}</div><div class="bar"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`;
  const title=q.h.replace('{n}',nm());
  if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2><p>${q.p}</p>${q.x||''}</div><button class="btn" id="next">${q.b}</button>`}
@@ -145,15 +145,15 @@ function loading(){
 }
 function level(){let p=40;const c=S.a.cena;p+=[10,20,25,22][c]??0;p+=[20,14,18,8][S.a.vezes]??0;p+=S.a.tentou!=null?8:0;p+=[10,6,12,4][S.a.tempo]??0;return Math.min(p,94)}
 function diag(){
- stepTxt.textContent='Seu diagnóstico';
+ stepTxt.textContent='Seu resultado';
  const p=level(),lv=p>75?'alto':p>55?'moderado':'inicial';
  app.innerHTML=`
- <div class="hero"><div class="wrap"><span class="pill">Diagnóstico de ${nm()}</span>
+ <div class="hero"><div class="wrap"><span class="pill">Raio-X de ${nm()}</span>
  <h1>Pelas suas respostas, ficou clara uma coisa: o que te separa de uma mulher bonita não é aparência nem dinheiro.</h1>
- <p>Seu nível de <b>Síndrome Sombria da Evitação</b> é <b>${lv}</b>. A boa notícia: ele é reversível, e o seu Plano de Palavras já está pronto.</p>
+ <p>Seu nível de evitação é <b>${lv}</b>. A boa notícia: isso se treina, e o seu Plano de Palavras já está pronto.</p>
  <div class="gauge"><i id="gi" style="left:0"></i></div><div class="gl"><span>Leve</span><span>Moderado</span><span>Alto</span></div></div></div>
  <div class="wrap"><h2>Assista ao vídeo até o final pra liberar o seu Plano de Palavras</h2>
- <div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>Insira aqui o player (vturb) com o vídeo da v20. Ele entra logo depois do diagnóstico, como pede a aula.</div></div>
+ <div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>Insira aqui o player (vturb) com o vídeo da v20. Ele entra logo depois do resultado, como pede a aula.</div></div>
  <p class="note" id="wait">O seu plano aparece aqui embaixo durante o vídeo.</p></div>
  <div id="sales" hidden></div>`;
  requestAnimationFrame(()=>setTimeout(()=>document.getElementById('gi').style.left=`calc(${p}% - 3px)`,100));
