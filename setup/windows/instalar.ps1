@@ -74,10 +74,17 @@ if (Test-Path (Join-Path $Projeto '.git')) {
   Ok 'repositório clonado'
 }
 $envFile = Join-Path $Projeto '.env'
-if (-not (Test-Path $envFile)) {
-  Copy-Item (Join-Path $Projeto '.env.example') $envFile
+$envExemplo = Join-Path $Projeto '.env.example'
+if (Test-Path $envFile) {
+  Ok '.env já existe (não foi alterado)'
+} elseif (Test-Path $envExemplo) {
+  Copy-Item $envExemplo $envFile
   Ok '.env criado a partir do .env.example (cole suas chaves nele)'
-} else { Ok '.env já existe (não foi alterado)' }
+} else {
+  $modelo = "# Cole suas chaves aqui. Este arquivo NUNCA vai para o git.`nHIGGSFIELD_API_KEY=`nHIGGSFIELD_OUTPUT_DIR=`nELEVENLABS_API_KEY=`n"
+  [IO.File]::WriteAllText($envFile, $modelo, (New-Object System.Text.UTF8Encoding $false))
+  Ok '.env criado com as chaves em branco (cole suas chaves nele)'
+}
 
 # 5. Pasta EDIT-IA-PRO -----------------------------------------------------------
 Passo "Pasta de edição em $EditIaPro"
@@ -86,6 +93,7 @@ else { Aviso 'EDIT-IA-PRO ainda não foi copiada do Mac. Criei a pasta vazia; co
 New-Item -ItemType Directory -Force (Join-Path $EditIaPro 'videos') | Out-Null
 
 # Libera a EDIT-IA-PRO para o Claude e carrega as skills que estiverem nela.
+New-Item -ItemType Directory -Force (Join-Path $Projeto '.claude') | Out-Null
 $local = Join-Path $Projeto '.claude\settings.local.json'
 $caminho = ($EditIaPro -replace '\\', '/')
 $json = "{`n  `"permissions`": {`n    `"additionalDirectories`": [`"$caminho`"]`n  }`n}`n"
