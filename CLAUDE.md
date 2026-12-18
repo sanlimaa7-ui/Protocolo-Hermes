@@ -14,6 +14,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Site do funil (quiz + resultado + VSL + vendas) | `public/index.html`, publicado em https://protocolohermes.vercel.app |
 | Deploy | Automático: todo push no `main` do GitHub sobe na Vercel. Cada branch/PR ganha um preview |
 | Script de avatar da Higgsfield | `scripts/higgsfield-avatar.mjs` (seção abaixo) |
+| Script de locução da ElevenLabs | `scripts/elevenlabs-tts.mjs` (seção abaixo) |
 | Chaves de API | `.env` na raiz (nunca vai para o Git). Modelo em `.env.example` |
 | Pasta de edição de vídeo (skills, APIs, clipes) | `~/EDIT-IA-PRO` (Mac: `/Users/<você>/EDIT-IA-PRO`, Windows: `C:\Users\<você>\EDIT-IA-PRO`). Fica fora do repo e é liberada pelo `.claude/settings.local.json` |
 | Clipes gerados | `~/EDIT-IA-PRO/videos` |
@@ -78,6 +79,48 @@ Arquivos locais em `--image`/`--audio` são enviados pelo upload oficial (`/file
 
 Antes de qualquer `--run --yes`: rodar `--estimate` com os mesmos parâmetros, mostrar modelo, duração, resolução, proporção e custo em USD, e esperar o "ok". Um "ok" vale para uma geração. Se um parâmetro mudar, estimar e pedir de novo.
 Falhas e conteúdo `nsfw` não são cobrados. Os arquivos ficam na Higgsfield só por 7 dias; a cópia local é a que vale.
+
+## Integração ElevenLabs (locução)
+
+Script: `scripts/elevenlabs-tts.mjs` (Node 18+; `pausas` e `cortar` precisam de ffmpeg/ffprobe). Ajuda: `--help`.
+
+- API oficial: `https://api.elevenlabs.io`, docs em https://elevenlabs.io/docs/llms.txt (conferidas em 2026-12-16).
+- Autenticação: `ELEVENLABS_API_KEY` no `.env`. Mesmas regras da chave da Higgsfield: nunca ler, imprimir, commitar ou pedir no chat.
+- Opcionais no `.env`: `ELEVENLABS_VOICE_ID` (voz padrão) e `ELEVENLABS_OUTPUT_DIR` (padrão `~/EDIT-IA-PRO/videos/audio`).
+- Modelos: `eleven_multilingual_v2` (padrão, versão final) e `eleven_flash_v2_5` (`--modelo flash`, testes; 50% mais barato por caractere).
+
+| Comando | O que faz | Custa? |
+|---|---|---|
+| `saldo` | Créditos usados e restantes | Não |
+| `vozes` | Vozes da conta, as de português primeiro (`--busca`) | Não |
+| `vozes --biblioteca` | Vozes da comunidade em português (`--limite`, `--busca`) | Não |
+| `gerar` (sem `--yes`) | Mostra modelo, voz, caracteres e pasta. Sem rede | Não |
+| `gerar ... --yes` | Gera o MP3 + `.json` de metadados | **SIM, créditos** |
+| `pausas --in` | Lista as pausas do áudio, para escolher os cortes | Não (local) |
+| `cortar --in --inicio --fim` | Salva o trecho em WAV ao lado do original | Não (local) |
+
+**Regra de créditos:** antes de `gerar --yes`, mostrar ao usuário modelo, voz, número de caracteres e saldo, e esperar o "ok" daquela geração.
+
+## Fluxo completo: locução → trechos → avatar
+
+1. **Saldo e voz:** `node scripts/elevenlabs-tts.mjs saldo` e `vozes`. O usuário escolhe a voz.
+2. **Locução:** testar com `--modelo flash`; gerar a final com o padrão.
+   ```bash
+   node scripts/elevenlabs-tts.mjs gerar --voz <voice_id> --arquivo roteiro.txt --nome vsl-gancho
+   # depois do "ok": mesmo comando com --yes
+   ```
+3. **Recorte:** `pausas --in <mp3>` e depois `cortar`, sempre no meio de uma pausa. Trechos curtos (uma ou duas frases; no máximo 30 s, o limite de um clipe).
+   ```bash
+   node scripts/elevenlabs-tts.mjs cortar --in ~/EDIT-IA-PRO/videos/audio/<arquivo>.mp3 --inicio 0 --fim 6.4 --nome vsl-gancho-01
+   ```
+4. **Avatar:** passar o WAV no `--audio`, com o `--duration` que o `cortar` sugeriu, seguindo a regra de custo da Higgsfield (estimar → "ok" → `--yes`).
+   ```bash
+   node scripts/higgsfield-avatar.mjs --estimate --model wan3 --image avatar.png \
+     --audio ~/EDIT-IA-PRO/videos/audio/vsl-gancho-01.wav --prompt "..." --duration 7 --aspect 9:16 --name vsl-gancho-01
+   ```
+5. **Entrega:** clipes MP4 em `~/EDIT-IA-PRO/videos`, locuções e trechos em `~/EDIT-IA-PRO/videos/audio`.
+
+Ainda não testado na prática: a sincronia labial do `reference-to-video` com o áudio enviado, e os limites de áudio de entrada da Higgsfield (não encontrados na documentação). Validar com um clipe curto no `wan3` antes de produzir em lote.
 
 ## Comandos úteis (Windows ou Mac)
 
