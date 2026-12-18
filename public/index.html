@@ -5,16 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Protocolo Hermes – Raio-X da Conquista</title>
 <meta name="claude:search" content="Funil de vendas com quiz para o Protocolo Hermes: o visitante responde um teste gratuito em etapas (o Raio-X da Conquista), vê uma tela de análise, recebe um resultado personalizado e assiste à Mini-VSL, abaixo da qual a página de vendas aparece com atraso. Visual escuro em ameixa com destaque coral, botões grandes e barra de progresso, no estilo de quizzes de low ticket.">
-<script>/* aplica a cor da variação antes de pintar a página; o sorteio de verdade fica no script do fim */try{var v=(new URLSearchParams(location.search).get('v')||localStorage.getItem('hermes_v')||'').toUpperCase();if(/^[A-E]$/.test(v))document.documentElement.dataset.v=v}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1b0d20;--bg2:#26122d;--card:#311a39;--ink:#f7eee8;--mute:#c9b6c4;--acc:#ff6b4a;--acc2:#ffd0c2;--ok:#7be0b0;--line:#4a2c52;--on:#45213f;--onacc:#2a0c08;--glow:#ff6b4a40}
-/* Teste A/B: cada variação troca só as cores (aqui) e a copy da página de vendas (no script, em VAR). */
-html[data-v=E]{--bg:#0b1230;--bg2:#121b40;--card:#18234f;--ink:#f3f1ea;--mute:#b4bad3;--acc:#f2c14e;--acc2:#fbe6a8;--line:#2a3870;--on:#26346b;--onacc:#1d1600;--glow:#f2c14e40}
-html[data-v=C]{--bg:#081c1a;--bg2:#0e2725;--card:#143331;--ink:#ecf6f2;--mute:#a9c7bf;--acc:#3fe0b5;--acc2:#b9f5e3;--ok:#ffd166;--line:#24504a;--on:#1c4a44;--onacc:#03241c;--glow:#3fe0b540}
-html[data-v=D]{--bg:#0d0d0f;--bg2:#17171a;--card:#202024;--ink:#f5f5f5;--mute:#b0b0b8;--acc:#ff2e4d;--acc2:#ffc2cb;--line:#36363d;--on:#3a1820;--onacc:#ffffff;--glow:#ff2e4d40}
-html[data-v=B]{--bg:#0e1116;--bg2:#151a22;--card:#1c2330;--ink:#eef3fb;--mute:#a7b3c6;--acc:#4da3ff;--acc2:#c7e1ff;--line:#2c3746;--on:#1d3350;--onacc:#03162c;--glow:#4da3ff40}
+:root{color-scheme:dark;--bg:#0d0d0f;--bg2:#17171a;--card:#202024;--ink:#f5f5f5;--mute:#b0b0b8;--acc:#ff2e4d;--acc2:#ffc2cb;--ok:#7be0b0;--line:#36363d;--on:#3a1820;--onacc:#ffffff;--glow:#ff2e4d40}
+/* Cor única (preto/vermelho) para o teste A/B medir só a copy. Paleta anterior: bg #1b0d20 bg2 #26122d card #311a39 acc #ff6b4a line #4a2c52 */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Syne,Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
@@ -77,7 +72,7 @@ summary{cursor:pointer;font-weight:700}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
 .dev{position:fixed;bottom:10px;right:10px;background:#000c;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;z-index:9}
 .dev button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-left:6px;cursor:pointer;font:600 13px Inter}
-html[data-v=D] .pill{background:#0d0d0f;color:#ffc2cb}
+.pill{background:#0d0d0f!important;color:#ffc2cb!important}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -95,35 +90,35 @@ const DELAY=356; // segundos até a revelação do preço na Mini-VSL (v20 ≈ 5
 const CHECKOUT='#checkout'; // link do checkout (Kiwify/Hotmart etc.). A variação vai junto em ?src= e ?utm_content=
 const PIXEL_ID=''; // ID do pixel do Meta (só números). Vazio = pixel desligado; os eventos aparecem no console.
 
-// ===== Teste A/B da página de vendas =====
+// ===== Teste A/B da página de vendas (só copy; a cor é a mesma em todas) =====
 // peso 0 desliga a variação. Quem já caiu numa variação continua nela (fica salvo no navegador).
 // Forçar uma variação: protocolohermes.vercel.app/?v=C
 const VAR={
- A:{peso:1,nome:'Controle (ameixa/coral, Palavras Magnéticas)',
+ A:{peso:1,nome:'Controle (Palavras Magnéticas)',
   h:'{n}, o seu Plano de Palavras está pronto',
   p:'Foi por isso que eu criei o <b>Protocolo Hermes: Palavras Magnéticas</b>, o primeiro protocolo de sedução do Brasil guiado por inteligência artificial que ajuda um tímido que evita a virar um homem que atrai.',
   c:['Quero meu acesso agora','Garantir meu Protocolo Hermes','Quero parar de travar agora'],
   fh:'Lembra: não é aparência nem dinheiro.',
   fp:'Você só precisa parar de fugir… e saber o que dizer. Porque quando isso acontecer, você não vai precisar tocar nela. Ela é quem vai te tocar.'},
- B:{peso:1,nome:'Menos esforço (grafite/azul, só o código na sua IA)',
+ B:{peso:1,nome:'Menos esforço (só o código na sua IA)',
   h:'Sem cantada. Sem livro. Sem curso. Só o código na sua IA.',
   p:'{n}, o seu Plano de Palavras está pronto. O <b>Protocolo Hermes: Palavras Magnéticas</b> transforma a IA que você já usa no seu mestre particular de conquista: você ensaia antes de chegar nela, cola as mensagens e recebe o que falar, passo a passo. Ele nunca te julga e nunca te rejeita.',
   c:['Quero meu acesso agora','Quero começar a treinar','Quero saber o que dizer'],
   fh:'Lembra: você não precisa de dom nenhum.',
   fp:'Precisa de alguém que te diga o que falar, na hora certa. Agora você tem. E quando isso acontecer, é ela quem vai te tocar.'},
- C:{peso:1,oferta:1,nome:'Oferta primeiro + Ciclo (verde-escuro/menta, preço e garantia logo após o topo)',
+ C:{peso:1,oferta:1,nome:'Oferta primeiro + Ciclo (preço e garantia logo após o topo)',
   h:'{n}, cada conversa que você puxa faz o medo encolher',
   p:'Os psicólogos de Oxford mostraram: o medo diminui quando você para de evitar. O problema é dar branco na hora. O <b>Protocolo Hermes</b> resolve isso: uma IA que te diz o que falar, pra você quebrar a <b>Síndrome Sombria da Evitação</b> conversa por conversa.',
   c:['Quero quebrar esse ciclo','Quero começar hoje','Quero parar de fugir agora'],
   fh:'Lembra: cada fuga deixa a próxima mais difícil.',
   fp:'E cada conversa deixa a próxima mais fácil. Você só precisa saber o que dizer na primeira. Daí em diante, é ela quem vai te tocar.'},
- D:{peso:1,nome:'Homem comum (preto/vermelho, 1,63 m, sem aparência nem dinheiro)',
+ D:{peso:1,nome:'Homem comum (1,63 m, sem aparência nem dinheiro)',
   h:'{n}, não é altura, aparência nem dinheiro',
   p:'O Gabriel tem 1,63 m e numa festa ficou com 8 mulheres, enquanto o amigo de 1,93 m ficou com 3. A diferença foram as palavras. O <b>Protocolo Hermes</b> te dá essas palavras, direto na IA que você já usa.',
   c:['Quero saber o que dizer','Quero o meu acesso','Quero ser esse cara']
   ,fh:'Lembra: é cara comum que sai com mulher linda.',
   fp:'Não por ser galã nem rico, mas por saber o que dizer. Agora é a sua vez. Ela é quem vai te tocar.'},
- E:{peso:1,nome:'Paradoxo (azul-noite/dourado, Aristóteles e mentalistas)',
+ E:{peso:1,nome:'Paradoxo (Aristóteles e mentalistas)',
   h:'{n}, quem tenta seduzir não seduz. Quem domina as palavras, atrai.',
   p:'Esse é o <b>Paradoxo de Aristóteles</b>, o mesmo princípio que os mentalistas usam pra prender uma plateia inteira sem encostar em ninguém. O <b>Protocolo Hermes</b> coloca isso na IA que você já usa e te diz exatamente o que falar.',
   c:['Quero dominar as palavras','Quero o Protocolo Hermes','Quero que ela venha até mim'],
