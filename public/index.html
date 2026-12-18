@@ -84,7 +84,20 @@ summary{cursor:pointer;font-weight:700}
 <script>
 {
 const DELAY=356; // segundos até a revelação do preço na Mini-VSL (v20 ≈ 5:56). Ajustar ao vídeo final.
-const CHECKOUT='#checkout';
+const CHECKOUT='#checkout'; // trocar pelo link do checkout
+const PIXEL_ID=''; // colar aqui o ID do Pixel da Meta; vazio = nenhum evento é enviado
+// Teste A/B da página de vendas. A = controle; B = promessa de menos esforço no topo; C = oferta e garantia logo no topo + destaque verde.
+// Cada visitante recebe uma variação fixa (guardada no navegador). Para forçar: ?v=A, ?v=B ou ?v=C no endereço.
+const VARS={A:{},B:{},C:{acc:'#7be0b0'}};
+let V=null;try{V=new URLSearchParams(location.search).get('v')||localStorage.getItem('hermes_v')}catch(e){}
+if(!VARS[V])V='ABC'[Math.floor(Math.random()*3)];
+try{localStorage.setItem('hermes_v',V)}catch(e){}
+document.documentElement.dataset.v=V;
+if(VARS[V].acc)document.documentElement.style.setProperty('--acc',VARS[V].acc);
+if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',PIXEL_ID);fbq('track','PageView',{variant:V})}
+const sent={};
+const ev=(name,std)=>{if(sent[name])return;sent[name]=1;try{if(window.fbq)std?fbq('track',name,{variant:V,content_name:'hermes-'+V}):fbq('trackCustom',name,{variant:V})}catch(e){}};
+const checkoutURL=()=>/^https?:/.test(CHECKOUT)?CHECKOUT+(CHECKOUT.includes('?')?'&':'?')+'utm_content=hermes-'+V:CHECKOUT;
 const ic={
  heart:'<svg viewBox="0 0 40 40"><path d="M20 34S5 25 5 14a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20z" fill="#ff6b4a"/><path d="M10 18h6l2-4 3 8 2-4h7" stroke="#1b0d20" stroke-width="2.5" fill="none"/></svg>',
  eye:'<svg viewBox="0 0 40 40"><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z" fill="none" stroke="#f7eee8" stroke-width="2.5"/><circle cx="27" cy="20" r="4" fill="#ff6b4a"/><path d="M30 8l4-3M33 12l5-1" stroke="#ff6b4a" stroke-width="2.5"/></svg>',
@@ -135,7 +148,7 @@ function render(){
  const bk=document.getElementById('back');if(bk)bk.onclick=()=>history.back();
  const ni=document.getElementById('nome');if(ni){ni.oninput=()=>{S.a.nome=ni.value.trim();nx.disabled=!S.a.nome};ni.onkeydown=e=>{if(e.key==='Enter'&&S.a.nome)next()};ni.focus()}
 }
-function next(){if(S.i<Q.length-1){S.i++;go()}else{S.phase='load';go()}}
+function next(){if(S.i===0)ev('QuizStart');if(S.i<Q.length-1){S.i++;go()}else{ev('QuizComplete');S.phase='load';go()}}
 function loading(){
  stepTxt.textContent='Analisando';
  const L=['Analisando suas respostas','Identificando o seu nível de evitação','Comparando com homens de perfil parecido','Montando o seu Plano de Palavras'];
@@ -145,7 +158,7 @@ function loading(){
 }
 function level(){let p=40;const c=S.a.cena;p+=[10,20,25,22][c]??0;p+=[20,14,18,8][S.a.vezes]??0;p+=S.a.tentou!=null?8:0;p+=[10,6,12,4][S.a.tempo]??0;return Math.min(p,94)}
 function diag(){
- stepTxt.textContent='Seu resultado';
+ stepTxt.textContent='Seu resultado';ev('ResultView');
  const p=level(),lv=p>75?'alto':p>55?'moderado':'inicial';
  app.innerHTML=`
  <div class="hero"><div class="wrap"><span class="pill">Raio-X de ${nm()}</span>
@@ -160,14 +173,15 @@ function diag(){
  tick();
 }
 let tmr;
-function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el)return;if(Date.now()-S.t0>=DELAY*1000||S.skip){if(el.hidden){el.innerHTML=salesHTML();el.hidden=false;document.getElementById('wait').hidden=true}}else tmr=setTimeout(tick,1000)}
+function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el)return;if(Date.now()-S.t0>=DELAY*1000||S.skip){if(el.hidden){el.innerHTML=salesHTML();el.hidden=false;ev('SalesVisible');el.querySelectorAll('a.btn').forEach(a=>a.addEventListener('click',()=>ev('InitiateCheckout',1)));document.getElementById('wait').hidden=true}}else tmr=setTimeout(tick,1000)}
 function salesHTML(){
- const cta=t=>`<a class="btn" href="${CHECKOUT}">${t}</a>`;
- return `<div class="sales">
- <section><div class="wrap"><h2>${nm()}, o seu Plano de Palavras está pronto</h2>
+ const cta=t=>`<a class="btn" href="${checkoutURL()}">${t}</a>`;
+ const intro=V==='B'?`<section><div class="wrap"><h2>Sem cantada. Sem livro. Sem curso. Só o código na sua IA.</h2>
+ <p>${nm()}, o seu Plano de Palavras está pronto. O <b>Protocolo Hermes: Palavras Magnéticas</b> transforma a IA que você já usa no seu mestre particular de conquista: ela te diz o que falar, passo a passo, e você sente a diferença já nas primeiras conversas.</p>
+ ${cta('Quero meu acesso agora')}</div></section>`:`<section><div class="wrap"><h2>${nm()}, o seu Plano de Palavras está pronto</h2>
  <p>Foi por isso que eu criei o <b>Protocolo Hermes: Palavras Magnéticas</b>, o primeiro protocolo de sedução do Brasil guiado por inteligência artificial que ajuda um tímido que evita a virar um homem que atrai.</p>
- ${cta('Quero meu acesso agora')}</div></section>
- <section class="alt"><div class="wrap wide"><h2>O que você recebe</h2><div class="cols">
+ ${cta('Quero meu acesso agora')}</div></section>`;
+ const P=[];P.push(`<section class="alt"><div class="wrap wide"><h2>O que você recebe</h2><div class="cols">
   <div class="box"><h3>O código Hermes</h3><p>Uma pasta simples que você coloca no ChatGPT, no Gemini ou na IA que já usa. Ela vira o seu mestre particular de conquista, 24 horas por dia.</p></div>
   <div class="box"><h3>Treino sem rejeição</h3><p>Você ensaia o que vai falar antes de chegar nela. A IA nunca te julga e nunca te rejeita.</p></div>
   <div class="box"><h3>Ajuda nas mensagens</h3><p>Não sabe o que responder? Cola a conversa e recebe o caminho, passo a passo.</p></div>
@@ -188,22 +202,25 @@ function salesHTML(){
  <section class="alt"><div class="wrap"><h2>Quem já usou</h2>
   <div class="box"><span class="fill">Depoimento real 1: curto, específico e emocional, com nome, idade e cidade</span></div><br>
   <div class="box"><span class="fill">Depoimento real 2: de alguém com perfil diferente do primeiro</span></div></div></section>
- <section class="price"><div class="wrap"><h2>Quanto custa</h2>
+`);
+ const OFFER=`<section class="price"><div class="wrap"><h2>Quanto custa</h2>
   <p>Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o Hermes é um código, ele pode ser replicado. Por isso:</p>
   <div class="now"><span class="fill">R$ XX,XX</span></div>
   <p>Menos do que aquele perfume importado de R$ 1.000 que nunca fez ela chegar em você.</p>
   ${cta('Garantir meu Protocolo Hermes')}<p class="note">Pagamento único. Acesso imediato.</p></div></section>
  <section class="alt"><div class="wrap"><h2>Garantia incondicional de 30 dias</h2><p>Se nas suas primeiras conversas você não sentir a diferença… se o branco continuar vindo… é só pedir, e eu devolvo cem por cento do seu dinheiro.</p></div></section>
- <section><div class="wrap"><h2>Perguntas frequentes</h2>
+`;
+ const END=`<section><div class="wrap"><h2>Perguntas frequentes</h2>
   <details><summary>Preciso pagar alguma IA?</summary><p>Não. O código funciona na versão gratuita do ChatGPT ou do Gemini. <span class="fill">confirmar</span></p></details>
   <details><summary>Funciona se eu for muito tímido?</summary><p>Foi feito pra isso. Você treina com a IA antes, sem risco de rejeição, e só depois vai pra conversa real.</p></details>
   <details><summary>Como recebo o acesso?</summary><p>Logo depois do pagamento, no seu e-mail. <span class="fill">confirmar o canal</span></p></details>
   <details><summary>E se eu não gostar?</summary><p>Você tem 30 dias de garantia incondicional. É só pedir o reembolso.</p></details>
  </div></section>
  <section class="alt"><div class="wrap"><h2>Lembra: não é aparência nem dinheiro.</h2><p>Você só precisa parar de fugir… e saber o que dizer. Porque quando isso acontecer, você não vai precisar tocar nela. Ela é quem vai te tocar.</p>${cta('Quero parar de travar agora')}</div></section>
- </div>`;
+`;
+ return '<div class="sales">'+intro+(V==='C'?OFFER+P.join(''):P.join('')+OFFER)+END+'</div>';
 }
-if(location.hash==='#rascunho')document.getElementById('dev').hidden=false;
+if(location.hash==='#rascunho'){document.getElementById('dev').hidden=false;document.getElementById('dev').insertAdjacentText('afterbegin','Variação '+V+' · ')}
 document.getElementById('skip').onclick=()=>{S.skip=1;if(S.phase!=='diag'){S.phase='diag';S.t0=Date.now();if(!S.a.nome)S.a.nome='Visitante'}go()};
 const start=d=>{if(d&&d.a)S=d;render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
