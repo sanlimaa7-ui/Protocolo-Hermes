@@ -18,7 +18,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Chaves de API | `.env` na raiz (nunca vai para o Git). Modelo em `.env.example` |
 | Pasta de edição de vídeo (skills, APIs, clipes) | `~/EDIT-IA-PRO` (Mac: `/Users/<você>/EDIT-IA-PRO`, Windows: `C:\Users\<você>\EDIT-IA-PRO`). Fica fora do repo e é liberada pelo `.claude/settings.local.json` |
 | Clipes gerados | `~/EDIT-IA-PRO/videos` |
-| Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); v23 (fechamento novo, 3 preços) aguardando o "ok" do San |
+| Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); v26 é a atual (fechamento novo, 3 preços, revelação perto de 6:05, escassez pelo preço promocional, sem vagas), aguardando o "ok" final do San |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
 
 ## As 6 etapas do funil e como o Claude opera cada uma
