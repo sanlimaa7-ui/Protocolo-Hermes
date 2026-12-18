@@ -1,0 +1,87 @@
+# Protocolo Hermes
+
+Funil de Direct Response low ticket: anúncio no Meta → quiz "Raio-X da Conquista" → página de resultado → página da VSL → checkout.
+Os vídeos são 100% IA (Higgsfield + voz) com motion design em código.
+O usuário (San) escreve em português: responda sempre em português, em frases curtas e diretas.
+
+Este arquivo é lido em toda conversa do Claude Code aberta nesta pasta (VS Code, terminal ou app).
+Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL, variação vencedora), atualize aqui.
+
+## Onde está cada coisa
+
+| O quê | Onde |
+|---|---|
+| Site do funil (quiz + resultado + VSL + vendas) | `public/index.html`, publicado em https://protocolohermes.vercel.app |
+| Deploy | Automático: todo push no `main` do GitHub sobe na Vercel. Cada branch/PR ganha um preview |
+| Script de avatar da Higgsfield | `scripts/higgsfield-avatar.mjs` (seção abaixo) |
+| Chaves de API | `.env` na raiz (nunca vai para o Git). Modelo em `.env.example` |
+| Pasta de edição de vídeo (skills, APIs, clipes) | `~/EDIT-IA-PRO` (Mac: `/Users/<você>/EDIT-IA-PRO`, Windows: `C:\Users\<você>\EDIT-IA-PRO`). Fica fora do repo e é liberada pelo `.claude/settings.local.json` |
+| Clipes gerados | `~/EDIT-IA-PRO/videos` |
+| Roteiros da Mini-VSL | Arquivos do projeto no claude.ai (`mini-vsl/`). Versão vigente em 2026-12-18: v21 |
+| Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
+
+## As 6 etapas do funil e como o Claude opera cada uma
+
+1. **Páginas e testes A/B.** Editar `public/index.html`. As 5 variações de copy ficam no objeto `VAR` (peso 0 desliga uma variação). `?v=X` força uma variação, `#rascunho` pula o atraso e mostra o seletor. Toda mudança vai num branch com PR: o preview da Vercel serve para o San testar antes do merge.
+2. **VSL.** Roteiro aprovado → narração (ElevenLabs) → clipes de avatar (Higgsfield) → motion design em código → montagem com ffmpeg. Saída em `~/EDIT-IA-PRO`. Depois de gravar o áudio, ajustar `DELAY` em `public/index.html` para o segundo exato da revelação do preço.
+3. **Criativos de anúncio.** Mesmo pipeline da VSL, em 9:16 e 4:5, com ganchos curtos. Subir com o conector da Meta (`ads_creative_upload_media`).
+4. **Campanhas no Meta Ads.** Pelo conector oficial da Meta (aparece no `/mcp` como `claude.ai Meta Ads`). Conta: **SANAPSE EDUC (1372609094017983)**. Tudo é criado **PAUSADO**.
+5. **Análise.** Conector da Meta (insights e pixel) + eventos do pixel por variação. Responder sempre com: gasto, CPM, CTR, custo por QuizStart, taxa quiz→checkout, InitiateCheckout e compra por variação, e em que tela do quiz o lead sai (eventos `QuizNN_id`).
+6. **Escala.** Sugerir aumento/corte de orçamento com base nos números. O San aprova cada mudança de verba.
+
+## Rastreamento
+
+- Pixel do Meta: **1908072566872786** (no topo do script de `public/index.html`). Não usar o GTM: o GTM do portfólio é de outro negócio.
+- Eventos com parâmetro `variant`: PageView, QuizStart, QuizNN_id (um por tela), QuizComplete, ResultView, SalesVisible, InitiateCheckout. O checkout recebe `src` e `utm_content=hermes-X`.
+- Pendente: link do checkout (`const CHECKOUT`) e o evento de compra, que vem da plataforma de checkout.
+
+## REGRAS OBRIGATÓRIAS (o San definiu, não negociar)
+
+1. **Higgsfield:** nunca gerar nada pago sem antes mostrar **modelo, duração, resolução, proporção e custo estimado em USD** e receber "ok" para aquela geração. Detalhes na seção da Higgsfield.
+2. **Meta Ads:** nunca ativar campanha, conjunto ou anúncio, nunca aumentar orçamento e nunca gastar verba sem "ok" explícito do San para aquela ação. Criar sempre pausado.
+3. **Contas da Meta:** o login também enxerga contas de outros negócios. Só mexer na SANAPSE EDUC.
+4. **Chaves:** nunca imprimir, commitar ou pedir chave de API no chat. O San cola as chaves no `.env` sozinho.
+5. **Roteiros:** nunca sobrescrever versões anteriores da Mini-VSL; cada mudança vira uma versão nova (vN). Não mexer no trecho de Aristóteles nem no dos mentalistas sem pedido.
+6. **Git:** nunca dar push direto no `main`. Branch + PR, e o San faz o merge.
+
+## Integração Higgsfield (clipes de avatar)
+
+Script: `scripts/higgsfield-avatar.mjs` (Node 18+, sem dependências). Ajuda: `node scripts/higgsfield-avatar.mjs --help`.
+
+- API oficial: `https://api.higgsfield.ai`, docs em https://docs.higgsfield.ai/docs/llms.txt (conferidas em 2026-12-16).
+- Autenticação: `HIGGSFIELD_API_KEY` no `.env`, formato `KEY_ID:KEY_SECRET` (criada em console.higgsfield.ai).
+- Saída: `HIGGSFIELD_OUTPUT_DIR` no `.env`, ou `--out`. Padrão: `~/EDIT-IA-PRO/videos` (funciona no Mac e no Windows). A pasta é criada se não existir. Cada MP4 vem com um `.json` de metadados ao lado.
+
+### Modelos
+
+| `--model` | Endpoint base | Uso | Duração | Resolução padrão |
+|---|---|---|---|---|
+| `wan3` (padrão) | `alibaba/wan-3.0/<fluxo>` | Testes e rascunhos, econômico | 2–30 s | 480p |
+| `seedance25` | `bytedance/seedance-2.5/<fluxo>` | Versão final, qualidade máxima | 4–30 s | 1080p |
+
+O fluxo é escolhido pelas entradas (ou por `--workflow`):
+- só `--prompt` → `text-to-video`
+- `--image` (foto do avatar) → `image-to-video` (no Seedance 2.5 a proporção segue a imagem)
+- `--audio` (fala em WAV/MP3), com ou sem `--image` → `reference-to-video` (avatar falando o áudio)
+
+### Modos
+
+| Comando | O que faz | Custa? |
+|---|---|---|
+| `--dry-run` (padrão) | Mostra endpoint, payload e pasta. Sem rede. | Não |
+| `--estimate` | Pede o custo oficial em USD (`POST /estimate/<endpoint>`) | Não gera vídeo |
+| `--run` | Mostra a estimativa e para | Não gera vídeo |
+| `--run --yes` | Gera, espera, baixa o MP4 para a pasta de saída | **SIM, pago** |
+| `--resume <request_id>` | Retoma um request que já foi enviado e baixa | Já foi cobrado |
+
+Antes de qualquer `--run --yes`: rodar `--estimate` com os mesmos parâmetros, mostrar modelo, duração, resolução, proporção e custo em USD, e esperar o "ok". Um "ok" vale para uma geração. Se um parâmetro mudar, estimar e pedir de novo.
+Falhas e conteúdo `nsfw` não são cobrados. Os arquivos ficam na Higgsfield só por 7 dias; a cópia local é a que vale.
+
+## Comandos úteis (Windows ou Mac)
+
+```bash
+npm run avatar:dry -- --prompt "..." --duration 6 --aspect 9:16   # teste sem custo
+npm run avatar:estimate -- --prompt "..." --duration 6             # custo em USD
+npx vercel ls                                                      # deploys (precisa de login na Vercel)
+ffmpeg -version                                                    # conferir o ffmpeg
+```
