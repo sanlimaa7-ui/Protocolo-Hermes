@@ -40,7 +40,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 
 ## VTurb (vídeo e teste A/B de preço)
 
-- Conexão: servidor MCP oficial `https://mcp.vturb.com/mcp`, login pelo navegador, sem chave. Em outro PC: `claude mcp add --scope user --transport http vturb https://mcp.vturb.com/mcp` e depois `/mcp`. Docs: https://docs.vturb.com/llms.txt
+- Conexão: servidor MCP oficial `https://mcp.vturb.com/mcp`, como conector personalizado no claude.ai (Configurações → Conectores), sem chave; vale em qualquer PC. Não usar `claude mcp add`: o login pelo terminal dá 403, porque o site do VTurb recusa o retorno para localhost (testado em 2026-12-18). Docs: https://docs.vturb.com/llms.txt
 - Teste: R$ 37,90 × R$ 47,90 × R$ 57,90, um vídeo por preço, um único código de teste A/B na página (`EMBED`). O VTurb sorteia o vídeo e a página mostra o preço e o checkout dele (`OFERTAS`).
 - Decidir pela **receita por visualização**, não só pela conversão. Para empatar com 100 vendas a 37,90, bastam 80 a 47,90 ou 66 a 57,90.
 - Iniciar um teste não tem volta (só dá para apagar, e apagar perde os resultados). Pedir "ok" do San antes de iniciar, apagar ou mudar a divisão do tráfego.
