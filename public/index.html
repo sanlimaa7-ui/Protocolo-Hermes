@@ -107,12 +107,22 @@ h2.sm{font-size:20px;text-align:center}
 
 <main id="app"></main>
 
-<div class="dev" id="dev" hidden>Rascunho: <button id="skip" type="button">Pular o atraso da página</button><br>Variação: <span id="vbtns"></span></div>
+<div class="dev" id="dev" hidden>Rascunho: <button id="skip" type="button">Pular o atraso da página</button><br>Variação: <span id="vbtns"></span><br>Preço: <span id="pbtns"></span></div>
 
 <script>
 {
-const DELAY=356; // segundos até a revelação do preço na Mini-VSL (v20 ≈ 5:56). Ajustar ao vídeo final.
-const CHECKOUT='#checkout'; // link do checkout (Kiwify/Hotmart etc.). A variação vai junto em ?src= e ?utm_content=
+// ===== Vídeo (VTurb) e teste A/B de preço =====
+// O VTurb sorteia um dos vídeos e avisa a página qual foi. A página então mostra o preço, o checkout e o momento daquele vídeo.
+// EMBED: copiar do código do TESTE A/B no VTurb (id="vid-…" e src="https://scripts.converteai.net/…/player.js"). Vazio = sem vídeo ainda.
+const EMBED={id:'',src:''};
+// video = ID de cada vídeo no VTurb (o que aparece no endereço da página de edição dele, não o do teste).
+// delay = segundo do vídeo em que o preço é falado (estimativa da v23 ≈ 6:31; ajustar ao áudio final).
+const OFERTAS={
+ p37:{preco:'37,90',video:'',checkout:'',delay:391},
+ p47:{preco:'47,90',video:'',checkout:'',delay:391},
+ p57:{preco:'57,90',video:'',checkout:'',delay:391}
+};
+const OFERTA_PADRAO='p47'; // usada só enquanto não há vídeo, ou se o player for bloqueado no navegador da pessoa
 const DEPOIMENTO=''; // depoimento REAL da tela "Suas respostas são parecidas com as dele" (nome, idade, cidade, antes e depois). Vazio = a tela não aparece.
 const PIXEL_ID='1908072566872786'; // ID do pixel do Meta (só números). Vazio = pixel desligado; os eventos aparecem no console.
 
@@ -186,7 +196,11 @@ if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callM
 const sent={};
 const px=(ev,custom,extra)=>{if(sent[ev])return;sent[ev]=1;const d={variant:V,content_name:'hermes-'+V,...extra};
  if(window.fbq)fbq(custom?'trackCustom':'track',ev,d);else console.log('[pixel]',ev,d)};
-const ckUrl=()=>{const u=new URL(CHECKOUT,location.href);u.searchParams.set('src','hermes-'+V);u.searchParams.set('utm_content','hermes-'+V);return u.href};
+let player=null;const of=()=>OFERTAS[S.of]||OFERTAS[OFERTA_PADRAO],ofId=()=>OFERTAS[S.of]?S.of:OFERTA_PADRAO;
+const ofPx=()=>({preco:of().preco,value:+of().preco.replace(',','.'),currency:'BRL'});
+// Link do checkout: a variação e o preço vão em utm_content (hermes-A-p47). O VTurb acrescenta o código que liga a venda ao vídeo.
+const ckUrl=()=>{const t='hermes-'+V+'-'+ofId(),u=new URL(of().checkout||'#checkout',location.href);u.searchParams.set('utm_content',t);if(!player)u.searchParams.set('src',t);
+ try{return player&&player.urlUpdater(u.href)||u.href}catch(e){return u.href}};
 const ic={
  heart:'<svg viewBox="0 0 40 40"><path d="M20 34S5 25 5 14a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20z" fill="#ff6b4a"/><path d="M10 18h6l2-4 3 8 2-4h7" stroke="#1b0d20" stroke-width="2.5" fill="none"/></svg>',
  eye:'<svg viewBox="0 0 40 40"><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z" fill="none" stroke="#f7eee8" stroke-width="2.5"/><circle cx="27" cy="20" r="4" fill="#ff6b4a"/><path d="M30 8l4-3M33 12l5-1" stroke="#ff6b4a" stroke-width="2.5"/></svg>',
@@ -228,8 +242,10 @@ const Q=[
  {id:'evolucao',t:'chart',h:'O que acontece quando você para de fugir',p:'Cada conversa que você puxa mostra pro seu cérebro que não tinha perigo nenhum. E o medo, que parecia gigante, começa a diminuir.',b:'Continuar'},
  {id:'prazo',h:'Em quanto tempo você quer sentir a diferença?',o:[['⚡','Já nas primeiras conversas'],['📆','Nos próximos 15 dias'],['🗓️','Em até 30 dias']]},
  {id:'tempodia',h:'Quanto você está disposto a se dedicar por dia pra mudar isso?',o:[['⚡','5 minutos: preciso de algo simples'],['⏱️','15 minutos'],['🕐','30 minutos ou mais'],['🔥','O que for preciso, cansei de viver assim']]},
+ {id:'hoje',h:'Se existisse uma forma de resolver isso hoje, você resolveria?',o:[['🚀','Sim, hoje mesmo'],['✊','Sim, cansei de fugir'],['🙏','Sim, é tudo o que eu quero']]},
  {id:'concorda',h:'Você concorda: quem sabe o que dizer não precisa ser galã nem rico pra despertar o interesse de uma mulher?',o:[['💯','Concordo totalmente'],['👍','Concordo']]},
- {id:'comp',h:'{n}, se existisse uma forma de resolver isso hoje, você resolveria?',o:[['🚀','Sim, hoje mesmo'],['✊','Sim, cansei de fugir'],['🙏','Sim, é tudo o que eu quero']]},
+ // Última pergunta = compromisso: fecha o teste com um "sim" e a VSL abre com "Meus parabéns! Você chegou ao final do seu teste".
+ {id:'comp',h:'{n}, se eu te entregar o seu {plano} agora, você se compromete a usar nas suas próximas conversas?',o:[['🤝','Sim, eu me comprometo'],['🚀','Sim, quero começar hoje']]},
 ];
 // Tipo da pessoa, conforme a cena que ela escolheu (aparece na tela "O seu tipo é", no resultado e no plano).
 const TIPO=[['Travado pelo Nervosismo','Você até quer falar. Mas o coração dispara, o corpo trava e o momento passa.'],
@@ -324,29 +340,37 @@ function plan(){
  app.innerHTML=`<div class="wrap"><h2>${nm()}, o seu ${CV.plano} está <span class="hl">quase</span> pronto!</h2>
  <div class="vsbox"><div><span class="vh">Agora</span><p><small>Nível de evitação</small><b>${p}%</b></p><p><small>Na hora H</small><b>${esc(lab('cena','Trava'))}</b></p><p><small>Nas mensagens</small><b>${esc(lab('msg','A conversa morre'))}</b></p></div>
  <div class="goal"><span class="vh">Seu objetivo</span><p><small>Nível de evitação</small><b>Baixo</b></p><p><small>Na hora H</small><b>Sabe o que falar</b></p><p><small>Nas mensagens</small><b>Ela continua a conversa</b></p></div></div>
- <div class="info"><p><b>Foco do seu plano:</b> ${esc(lab('objetivo','Chegar numa mulher sem travar'))}, quebrando o ciclo da evitação conversa por conversa.</p><p>Pelas suas respostas, você pode começar a sentir a diferença até <b>${dt(S.a.prazo===2?30:15)}</b>.</p><p>Assista ao vídeo a seguir pra liberar o seu plano personalizado.</p></div>
+ <div class="info"><p><b>Foco do seu plano:</b> ${esc(lab('objetivo','Chegar numa mulher sem travar'))}, quebrando o ciclo da evitação conversa por conversa.</p><p>Pelas suas respostas, você pode começar a sentir a diferença até <b>${dt(15)}</b>.</p><p>Assista ao vídeo a seguir pra liberar o seu plano personalizado.</p></div>
  <button class="btn" id="next">Liberar o meu ${CV.plano} →</button></div>`;
  document.getElementById('next').onclick=()=>{if(free(350))nextPhase()};
 }
 function vsl(){
  stepTxt.textContent='Seu plano';px('VSLView',1);
  app.innerHTML=`<div class="wrap"><h1 class="c">O seu ${CV.plano} está <span class="hl">pronto!</span></h1>
- <p class="c">Assista ao vídeo abaixo até o final e veja exatamente como ele funciona.</p>
- <div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>Insira aqui o player (vturb) com o vídeo final.</div></div>
+ <p class="c">Assista ao vídeo abaixo até o final pra liberar o seu plano.</p>
+ ${EMBED.src?`<vturb-smartplayer id="${EMBED.id}" style="display:block;margin:0 auto;width:100%"></vturb-smartplayer>`:'<div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>O vídeo do VTurb entra aqui.</div></div>'}
  <p class="note" id="wait">O seu plano aparece aqui embaixo durante o vídeo.</p></div>
  <div id="sales" hidden></div>`;
+ if(EMBED.src&&!document.getElementById('vt')){const e=document.createElement('script');e.id='vt';e.async=true;e.src=EMBED.src;document.head.appendChild(e)}
  tick();
 }
+// O player avisa qual vídeo foi sorteado e em que segundo está.
+document.addEventListener('player:ready',e=>{if(player)return;const d=e.detail||{},id=d.config&&d.config.id,k=Object.keys(OFERTAS).find(x=>OFERTAS[x].video&&OFERTAS[x].video===id);
+ player=d.player||e.target;if(k)S.of=k;else{console.warn('Vídeo sem preço cadastrado em OFERTAS:',id);px('VideoSemOferta',1,{video:String(id)})}
+ player.addEventListener('video:timeupdate',t=>{if(t.detail&&t.detail.time>=of().delay)reveal()})});
 let tmr;
-function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el)return;if(Date.now()-S.t0>=DELAY*1000||S.skip){if(el.hidden){el.innerHTML=salesHTML();el.hidden=false;document.getElementById('wait').hidden=true;px('SalesVisible',1);el.querySelectorAll('a.btn').forEach(a=>a.addEventListener('click',()=>px('InitiateCheckout')))}}else tmr=setTimeout(tick,1000)}
+function reveal(){const el=document.getElementById('sales');if(!el||!el.hidden)return;clearTimeout(tmr);el.hidden=false;document.getElementById('wait').hidden=true;px('SalesVisible',1,ofPx());drawSales()}
+function drawSales(){const el=document.getElementById('sales');if(!el||el.hidden)return;el.innerHTML=salesHTML();el.querySelectorAll('a.btn').forEach(a=>a.addEventListener('click',()=>{a.href=ckUrl();px('InitiateCheckout',0,ofPx())}))}
+// Sem vídeo, ou com o player bloqueado (20 s sem resposta), o preço aparece pelo relógio.
+function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el||!el.hidden)return;const t=Date.now()-S.t0,relogio=!EMBED.src||(!player&&t>20000);if(S.skip||(relogio&&t>=of().delay*1000))reveal();else tmr=setTimeout(tick,1000)}
 function salesHTML(){
  const cta=t=>`<a class="btn" href="${esc(ckUrl())}">${t}</a>`;
  const offer=` <section class="price"><div class="wrap"><h2>Quanto custa</h2>
   <p>Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o Hermes é um código, ele pode ser replicado. Por isso:</p>
-  <div class="now"><span class="fill">R$ XX,XX</span></div>
-  <p>Menos do que aquele perfume importado de R$ 1.000 que nunca fez ela chegar em você.</p>
-  ${cta(CV.c[1])}<p class="note">Pagamento único. Acesso imediato.</p></div></section>
- <section class="alt"><div class="wrap"><h2>Garantia incondicional de 30 dias</h2><p>Se nas suas primeiras conversas você não sentir a diferença… se o branco continuar vindo… é só pedir, e eu devolvo cem por cento do seu dinheiro.</p></div></section>
+  <div class="now">R$ ${of().preco}</div>
+  <p>Menos do que uma noite no bar tomando coragem em copo. Só que a coragem do copo acaba no dia seguinte, e saber o que dizer fica com você.</p>
+  ${cta(CV.c[1])}<p class="note">Pagamento único, sem mensalidade. Acesso imediato.</p></div></section>
+ <section class="alt"><div class="wrap"><h2>Garantia incondicional de 30 dias</h2><p>Se nas suas primeiras conversas você não sentir a diferença… se o branco continuar vindo… é só pedir, e eu devolvo cada centavo do seu dinheiro. Ou funciona pra você, ou sai de graça.</p></div></section>
 `;
  return `<div class="sales">
  <section><div class="wrap"><h2>${T(CV.h)}</h2>
@@ -387,6 +411,8 @@ function salesHTML(){
 if(location.hash==='#rascunho')document.getElementById('dev').hidden=false;
 document.getElementById('vbtns').innerHTML=Object.keys(VAR).map(k=>`<button type="button" data-v="${k}"${k===V?' style="border-color:var(--acc)"':''}>${k}</button>`).join('');
 document.querySelectorAll('#vbtns button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('hermes_v',b.dataset.v)}catch(e){}location.href=location.pathname+'?v='+b.dataset.v+'#rascunho'});
+document.getElementById('pbtns').innerHTML=Object.keys(OFERTAS).map(k=>`<button type="button" data-p="${k}">R$ ${OFERTAS[k].preco}</button>`).join('');
+document.querySelectorAll('#pbtns button').forEach(b=>b.onclick=()=>{S.of=b.dataset.p;drawSales()});
 document.getElementById('skip').onclick=()=>{S.skip=1;if(S.phase!=='vsl'){S.phase='vsl';S.t0=Date.now();if(!S.a.nome)S.a.nome='Visitante'}go()};
 const start=d=>{if(d&&d.a)S=d;render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

@@ -18,13 +18,13 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Chaves de API | `.env` na raiz (nunca vai para o Git). Modelo em `.env.example` |
 | Pasta de edição de vídeo (skills, APIs, clipes) | `~/EDIT-IA-PRO` (Mac: `/Users/<você>/EDIT-IA-PRO`, Windows: `C:\Users\<você>\EDIT-IA-PRO`). Fica fora do repo e é liberada pelo `.claude/settings.local.json` |
 | Clipes gerados | `~/EDIT-IA-PRO/videos` |
-| Roteiros da Mini-VSL | Arquivos do projeto no claude.ai (`mini-vsl/`). Versão vigente em 2026-12-18: v21 |
+| Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); v23 (fechamento novo, 3 preços) aguardando o "ok" do San |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
 
 ## As 6 etapas do funil e como o Claude opera cada uma
 
 1. **Páginas e testes A/B.** Editar `public/index.html`. As 5 variações de copy ficam no objeto `VAR` (peso 0 desliga uma variação). `?v=X` força uma variação, `#rascunho` pula o atraso e mostra o seletor. Toda mudança vai num branch com PR: o preview da Vercel serve para o San testar antes do merge.
-2. **VSL.** Roteiro aprovado → narração (ElevenLabs) → clipes de avatar (Higgsfield) → motion design em código → montagem com ffmpeg. Saída em `~/EDIT-IA-PRO`. Depois de gravar o áudio, ajustar `DELAY` em `public/index.html` para o segundo exato da revelação do preço.
+2. **VSL.** Roteiro aprovado → narração (ElevenLabs) → clipes de avatar (Higgsfield) → motion design em código → montagem com ffmpeg. Saída em `~/EDIT-IA-PRO`. São 3 vídeos iguais, um por preço: gravar a narração uma vez e refazer só as 4 falas com preço. Depois do áudio, ajustar o `delay` de cada preço em `OFERTAS` (`public/index.html`).
 3. **Criativos de anúncio.** Mesmo pipeline da VSL, em 9:16 e 4:5, com ganchos curtos. Subir com o conector da Meta (`ads_creative_upload_media`).
 4. **Campanhas no Meta Ads.** Pelo conector oficial da Meta (aparece no `/mcp` como `claude.ai Meta Ads`). Conta: **SANAPSE EDUC (1372609094017983)**. Tudo é criado **PAUSADO**.
 5. **Análise.** Conector da Meta (insights e pixel) + eventos do pixel por variação. Responder sempre com: gasto, CPM, CTR, custo por QuizStart, taxa quiz→checkout, InitiateCheckout e compra por variação, e em que tela do quiz o lead sai (eventos `QuizNN_id`).
@@ -33,8 +33,17 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 ## Rastreamento
 
 - Pixel do Meta: **1908072566872786** (no topo do script de `public/index.html`). Não usar o GTM: o GTM do portfólio é de outro negócio.
-- Eventos com parâmetro `variant`: PageView, QuizStart, QuizNN_id (um por tela), QuizComplete, ResultView, SalesVisible, InitiateCheckout. O checkout recebe `src` e `utm_content=hermes-X`.
-- Pendente: link do checkout (`const CHECKOUT`) e o evento de compra, que vem da plataforma de checkout.
+- Eventos com parâmetro `variant`: PageView, QuizStart, QuizNN_id (um por tela), QuizComplete, ResultView, SalesVisible, InitiateCheckout.
+- SalesVisible e InitiateCheckout levam também `preco`, `value` e `currency`. O checkout recebe `utm_content=hermes-X-pNN` (variação + preço).
+- `VideoSemOferta` no pixel = o VTurb tocou um vídeo que não está em `OFERTAS` (corrigir na hora).
+- Pendente: os 3 links de checkout (`OFERTAS`) e o evento de compra, que vem da plataforma de checkout.
+
+## VTurb (vídeo e teste A/B de preço)
+
+- Conexão: servidor MCP oficial `https://mcp.vturb.com/mcp`, como conector personalizado no claude.ai (Configurações → Conectores), sem chave; vale em qualquer PC. Não usar `claude mcp add`: o login pelo terminal dá 403, porque o site do VTurb recusa o retorno para localhost (testado em 2026-12-18). Docs: https://docs.vturb.com/llms.txt
+- Teste: R$ 37,90 × R$ 47,90 × R$ 57,90, um vídeo por preço, um único código de teste A/B na página (`EMBED`). O VTurb sorteia o vídeo e a página mostra o preço e o checkout dele (`OFERTAS`).
+- Decidir pela **receita por visualização**, não só pela conversão. Para empatar com 100 vendas a 37,90, bastam 80 a 47,90 ou 66 a 57,90.
+- Iniciar um teste não tem volta (só dá para apagar, e apagar perde os resultados). Pedir "ok" do San antes de iniciar, apagar ou mudar a divisão do tráfego.
 
 ## REGRAS OBRIGATÓRIAS (o San definiu, não negociar)
 
