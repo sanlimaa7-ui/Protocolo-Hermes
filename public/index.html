@@ -326,7 +326,7 @@ function plan(){
  app.innerHTML=`<div class="wrap"><h2>${nm()}, o seu ${CV.plano} está <span class="hl">quase</span> pronto!</h2>
  <div class="vsbox"><div><span class="vh">Agora</span><p><small>Nível de evitação</small><b>${p}%</b></p><p><small>Na hora H</small><b>${esc(lab('cena','Trava'))}</b></p><p><small>Nas mensagens</small><b>${esc(lab('msg','A conversa morre'))}</b></p></div>
  <div class="goal"><span class="vh">Seu objetivo</span><p><small>Nível de evitação</small><b>Baixo</b></p><p><small>Na hora H</small><b>Sabe o que falar</b></p><p><small>Nas mensagens</small><b>Ela continua a conversa</b></p></div></div>
- <div class="info"><p><b>Foco do seu plano:</b> ${esc(lab('objetivo','Chegar numa mulher sem travar'))}, quebrando o ciclo da evitação conversa por conversa.</p><p>Pelas suas respostas, você pode começar a sentir a diferença até <b>${dt(S.a.prazo===2?30:15)}</b>.</p><p>Assista ao vídeo a seguir pra liberar o seu plano personalizado.</p></div>
+ <div class="info"><p><b>Foco do seu plano:</b> ${esc(lab('objetivo','Chegar numa mulher sem travar'))}, quebrando o ciclo da evitação conversa por conversa.</p><p>Pelas suas respostas, você pode começar a sentir a diferença até <b>${dt(15)}</b>.</p><p>Assista ao vídeo a seguir pra liberar o seu plano personalizado.</p></div>
  <button class="btn" id="next">Liberar o meu ${CV.plano} →</button></div>`;
  document.getElementById('next').onclick=()=>{if(free(350))nextPhase()};
 }
