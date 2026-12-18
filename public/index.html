@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Protocolo Hermes – Raio-X da Conquista</title>
+<title>Raio-X da Conquista – Palavras Magnéticas</title>
 <meta name="claude:search" content="Funil de vendas com quiz para o Protocolo Hermes: o visitante responde um teste gratuito em etapas (o Raio-X da Conquista), vê uma tela de análise, recebe um resultado personalizado e assiste à Mini-VSL, abaixo da qual a página de vendas aparece com atraso. Visual escuro em ameixa com destaque coral, botões grandes e barra de progresso, no estilo de quizzes de low ticket.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -17,9 +17,11 @@ h1{font-size:clamp(30px,6vw,48px)}h2{font-size:clamp(26px,4.6vw,38px)}h3{font-si
 p{margin:0 0 1em}
 .wrap{max-width:640px;margin:0 auto;padding:20px 18px 60px}
 .wide{max-width:1000px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700}
-.top b{font-family:Syne,sans-serif;font-size:20px;letter-spacing:.5px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;white-space:nowrap;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700}
+.top b{font-family:Syne,sans-serif;font-size:20px;letter-spacing:.3px}
 .top b span{color:var(--acc)}
+.top .step{font-size:14px}
+@media(max-width:479px){.top{justify-content:center}.top .step{display:none}.top b{font-size:4.3vw}}
 .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 22px}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
 .step{font-size:14px;color:var(--mute)}
@@ -27,7 +29,8 @@ p{margin:0 0 1em}
 .back:hover,.back:focus-visible{color:var(--ink);outline:none}
 .opts{display:grid;gap:12px;margin-top:18px}
 .opt{display:flex;gap:14px;align-items:center;width:100%;min-height:58px;padding:14px 18px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;font:600 17px/1.3 Inter,sans-serif;text-align:left;cursor:pointer}
-.opt:hover,.opt:focus-visible{border-color:var(--acc);outline:none}
+.opt:focus-visible{border-color:var(--acc);outline:none}
+@media(hover:hover) and (pointer:fine){.moved .opt:hover{border-color:var(--acc)}}
 .opt.on{border-color:var(--acc);background:var(--on)}
 .opt svg [fill="#ff6b4a"]{fill:var(--acc)}.opt svg [stroke="#ff6b4a"]{stroke:var(--acc)}.opt svg [stroke="#1b0d20"]{stroke:var(--bg)}
 .opt svg{flex:none;width:40px;height:40px}
@@ -100,7 +103,7 @@ h2.sm{font-size:20px;text-align:center}
 </style>
 </head>
 <body>
-<header class="top"><b>Protocolo <span>Hermes</span></b><span class="step" id="stepTxt">Teste gratuito</span></header>
+<header class="top"><b id="topo">Palavras <span>Magnéticas</span></b><span class="step" id="stepTxt">Teste gratuito</span></header>
 
 <main id="app"></main>
 
@@ -110,10 +113,11 @@ h2.sm{font-size:20px;text-align:center}
 {
 const DELAY=356; // segundos até a revelação do preço na Mini-VSL (v20 ≈ 5:56). Ajustar ao vídeo final.
 const CHECKOUT='#checkout'; // link do checkout (Kiwify/Hotmart etc.). A variação vai junto em ?src= e ?utm_content=
+const DEPOIMENTO=''; // depoimento REAL da tela "Suas respostas são parecidas com as dele" (nome, idade, cidade, antes e depois). Vazio = a tela não aparece.
 const PIXEL_ID='1908072566872786'; // ID do pixel do Meta (só números). Vazio = pixel desligado; os eventos aparecem no console.
 
 // ===== Teste A/B do funil inteiro (só copy; a cor é a mesma em todas) =====
-// Cada variação muda: nome do teste, nome do plano, abertura do quiz, tela educativa, resultado e página de vendas.
+// Cada variação muda: nome no topo (só a E), nome do teste, nome do plano, abertura do quiz, tela educativa, resultado e página de vendas.
 // As perguntas são as mesmas em todas, pra comparar só a promessa. peso 0 desliga a variação.
 // Quem já caiu numa variação continua nela (fica salvo no navegador). Forçar uma variação: ?v=C
 const VAR={
@@ -154,7 +158,7 @@ const VAR={
   fh:'Lembra: é cara comum que sai com mulher linda.',
   fp:'Não por ser galã nem rico, mas por saber o que dizer. Agora é a sua vez. Ela é quem vai te tocar.'},
  E:{peso:1,nome:'Paradoxo: Teste do Paradoxo + Plano Magnético',
-  quiz:'Teste do Paradoxo',tag:'Teste gratuito',plano:'Plano Magnético',
+  topo:['Paradoxo de','Aristóteles'],quiz:'Teste do Paradoxo',tag:'Teste gratuito',plano:'Plano Magnético',
   intro:'Quem tenta seduzir não seduz. Responda em 3 minutos, descubra qual erro está afastando as mulheres de você e receba o seu <b>Plano Magnético personalizado</b>, baseado num princípio de Aristóteles.',
   ch:'Quanto mais você tenta, mais ela se afasta. E mais você foge.',
   h:'{n}, quem tenta seduzir não seduz. Quem domina as palavras, atrai.',
@@ -172,7 +176,10 @@ const pickV=()=>{
  let x=Math.random()*tot;v=on.find(k=>(x-=VAR[k].peso)<0)||on[0];
  try{localStorage.setItem('hermes_v',v)}catch(e){}return v};
 const V=pickV(),CV=VAR[V];
-document.title='Protocolo Hermes – '+CV.quiz;
+// Nome no topo da página: ['primeira parte','parte em vermelho']. Cada variação pode ter o seu em topo:[…]
+const TOPO=CV.topo||['Palavras','Magnéticas'];
+document.getElementById('topo').innerHTML=TOPO[0]+' <span>'+TOPO[1]+'</span>';
+document.title=CV.quiz+' – '+TOPO.join(' ');
 document.documentElement.dataset.v=V;
 // Pixel do Meta. Todo evento leva {variant:'A'..'E'} pra separar os resultados no Gerenciador de Eventos.
 if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq.disablePushState=true;fbq('init',PIXEL_ID);fbq('track','PageView',{variant:V})}
@@ -193,33 +200,43 @@ const ic={
 const Q=[
  {id:'idade',t:'start',h:'{quiz}',p:'{intro}',o:[['🧑','18 a 24 anos'],['👨','25 a 34 anos'],['🧔','35 a 44 anos'],['👴','45 anos ou mais']]},
  {id:'sit',h:'Como está sua vida amorosa hoje?',o:[['🕰️','Solteiro há bastante tempo'],['💔','Saí de um término recente'],['🔁','Saio às vezes, mas nada vai pra frente'],['😔','Nunca tive o relacionamento que eu queria']]},
- {id:'objetivo',h:'Qual é o seu maior objetivo hoje?',g:1,o:[['❤️','Encontrar um grande amor'],['🔥','Sair com mais mulheres'],['👑','Subir o nível das mulheres com quem eu saio'],['🗣️','Aprender a chegar numa mulher sem travar']]},
- {id:'descreve',h:'Com sinceridade: como você se descreve hoje?',p:'Ninguém vai ver suas respostas.',g:1,o:[['🦴','Magro demais'],['🍔','Acima do peso'],['📏','Baixinho'],['😐','Comum: nem feio, nem bonito'],['🙈','Me acho feio']]},
+ {id:'objetivo',h:'Qual é o seu maior objetivo hoje?',g:1,o:[['❤️','Encontrar um grande amor'],['🔥','Ficar com mais mulheres'],['👑','Subir o nível das mulheres com quem eu fico'],['🗣️','Aprender a chegar numa mulher sem travar']]},
+ {id:'quantas',h:'Com quantas mulheres você já ficou na vida?',p:'Responda sem vergonha: ninguém vai ver.',o:[['😶','Nenhuma até hoje'],['🤏','Poucas, dá pra contar nos dedos'],['😕','Algumas, mas quase nunca as que eu queria'],['🔁','Várias, mas nenhuma que eu queria de verdade']]},
+ {id:'espelho',h:'Com sinceridade: o que você vê quando se olha no espelho?',p:'Ninguém vai ver suas respostas.',g:1,o:[['😐','Um cara comum: nem feio, nem bonito'],['🫥','Um cara legal que ninguém percebe'],['🔧','Alguém que eu queria mudar'],['🙈','Prefiro nem olhar']]},
  {id:'inseguro',h:'O que mais te deixa inseguro na frente de uma mulher bonita?',g:1,o:[['📏','Minha altura'],['⚖️','Meu corpo ou meu peso'],['💸','Meu dinheiro ou meu status'],['🪞','Minha aparência'],['🤐','Não saber o que falar']]},
- {id:'mito',t:'info',h:'Não é altura, corpo nem dinheiro',p:'<div class="big">O Gabriel tem 1,63 m. Numa festa, ele ficou com 8 mulheres. O amigo dele, de 1,93 m, ficou com 3.</div>A diferença não foi a aparência. Foram as palavras. E usar as palavras corretas é coisa que se aprende.',b:'Quero entender'},
+ {id:'mito',t:'info',h:()=>['Não é a sua altura','Não é o seu corpo','Não é o seu dinheiro','Não é a sua aparência','Você acertou: são as palavras'][S.a.inseguro]??'Não é altura, corpo nem dinheiro',p:'<div class="big">O Gabriel tem 1,63 m. Numa festa, ele ficou com 8 mulheres. O amigo dele, de 1,93 m, ficou com 3.</div>A diferença não foi a aparência. Foram as palavras. E usar as palavras corretas é coisa que se aprende.',b:'Quero entender'},
  {id:'cena',h:'Uma mulher bonita passa perto de você. Qual cena parece mais com você?',g:1,o:[['heart','O coração dispara'],['eye','Eu desvio o olhar'],['blank','Chego perto e dá branco'],['dead','Falo, mas a conversa morre']]},
  {id:'pensa',h:'E o que passa na sua cabeça nessa hora?',o:[['😳','“Ela vai me achar ridículo”'],['🤯','“Não sei o que dizer”'],['😬','“Vou gaguejar ou falar besteira”'],['🙅','“Ela é demais pra mim”']]},
  {id:'medo',h:'De 0 a 10, qual é o seu medo de chegar numa mulher pessoalmente?',o:[['😰','9 a 10: travo só de pensar'],['😟','7 a 8: muito medo'],['😐','4 a 6: depende do dia'],['🙂','0 a 3: pouco medo']]},
- {id:'quantas',h:'Com quantas mulheres você já ficou na vida?',p:'Ninguém vai ver suas respostas.',o:[['0️⃣','Nenhuma'],['🤏','1 a 3'],['✋','4 a 10'],['🔟','Mais de 10, mas nunca as que eu queria']]},
- {id:'insta',h:'Você já seguiu mulheres no Instagram que nunca te seguiram de volta?',o:[['📱','Sim, várias vezes'],['😤','Sim, e isso me incomoda'],['🚫','Nem tento mais']]},
+ {id:'tipo',t:'info',h:()=>'O seu tipo é: <span class="hl">'+tipo()[0]+'</span>',p:()=>'<div class="big">'+tipo()[1]+'</div>Isso não é o seu jeito de ser, e tem como mudar. O seu <b>{plano}</b> vai ser montado pra esse tipo.',b:'Continuar'},
+ {id:'desde',h:'Há quanto tempo você convive com isso?',o:[['🎒','Desde a época da escola'],['🕰️','Há mais de 5 anos'],['📅','De 1 a 5 anos'],['💔','Piorou depois de um término']]},
+ {id:'insta',h:'Você já seguiu uma mulher no Instagram… e ela nunca te seguiu de volta?',o:[['💔','Sim, e isso me deixa mal'],['🫥','Sim, já me acostumei a ser ignorado'],['👀','Sim, e fico vendo os stories sem coragem de responder'],['🙈','Eu nem sigo: já sei que ela não vai seguir']]},
  {id:'msg',h:'E quando a conversa vai pro WhatsApp ou Instagram, o que costuma acontecer?',o:[['👻','Ela some depois de algumas mensagens'],['⏳','Demoro horas pensando no que responder'],['📵','Fico no vácuo'],['🤷','Nem chego a pegar o contato']]},
- {id:'ciclo',t:'info',h:'{ch}',p:'<div class="big">Toda vez que você foge, sente alívio. E o seu cérebro aprende: “fugir é o que me mantém seguro”.</div>Por isso cada fuga deixa a próxima mais difícil. Não é falta de beleza nem de dinheiro: é um ciclo. Eu chamo isso de <b>Síndrome Sombria da Evitação</b>. E ciclo se quebra.',b:'Faz sentido, continuar'},
  {id:'vezes',h:'Quantas vezes você já pensou “eu devia ter falado com ela”?',o:[['♾️','Perdi a conta'],['📅','Toda semana'],['🗓️','Pelo menos uma vez por mês'],['🧠','Algumas vezes, e não esqueço nenhuma']]},
+ {id:'perdeu',h:'Você já viu uma mulher que você queria ficar com outro cara… porque você não falou nada?',o:[['💔','Sim, e dói até hoje'],['🔁','Sim, mais de uma vez'],['😞','Sim, e o cara nem era melhor que eu'],['🙈','Eu nem fico pra ver, vou embora antes']]},
+ {id:'ciclo',t:'info',h:'{ch}',p:'<div class="big">Toda vez que você foge, sente alívio. E o seu cérebro aprende: “fugir é o que me mantém seguro”.</div>Por isso cada fuga deixa a próxima mais difícil. Não é falta de beleza nem de dinheiro: é um ciclo. Eu chamo isso de <b>Síndrome Sombria da Evitação</b>. E ciclo se quebra.',b:'Faz sentido, continuar'},
  {id:'desejado',h:'Quando foi a última vez que você se sentiu desejado por uma mulher?',o:[['🙂','Faz menos de 1 ano'],['⌛','De 1 a 3 anos atrás'],['🥀','Mais de 3 anos'],['❓','Nem me lembro']]},
- {id:'tentou',h:'O que você mais tentou pra resolver isso?',o:[['📝','Decorar cantada pronta'],['📚','Vídeos e livros de sedução'],['🏋️','Academia e roupa de marca'],['🍺','Beber pra criar coragem'],['🤷','Ainda não tentei nada de verdade']]},
- {id:'falhou',h:'Por que você acha que não funcionou?',o:[['🫥','Na hora H eu esqueço tudo'],['🎭','Parecia falso, não era eu'],['📖','Muita teoria e pouca prática'],['🐢','Nada era feito pra quem é tímido']]},
+ {id:'futuro',h:'Se nada mudar, como você se vê daqui a 5 anos?',o:[['🪑','Sozinho, vendo os outros com quem eu queria estar'],['😶','Com alguém só por medo de ficar sozinho'],['🔁','Com os mesmos arrependimentos de hoje'],['😣','Não quero nem imaginar']]},
+ {id:'tentou',h:'O que você mais tentou pra resolver isso?',o:[['📝','Decorar cantada pronta'],['📚','Vídeos e livros de sedução'],['🏋️','Academia e roupa de marca'],['🍺','Beber pra criar coragem'],['🚶','Nada: eu simplesmente evito']]},
+ {id:'falhou',se:()=>S.a.tentou!==4,h:'Por que você acha que não funcionou?',o:[['🫥','Na hora H eu esqueço tudo'],['🎭','Parecia falso, não era eu'],['📖','Muita teoria e pouca prática'],['🐢','Nada era feito pra quem é tímido']]},
+ {id:'paradoxo',h:'Você já percebeu que, quanto mais você tenta impressionar uma mulher, mais ela se afasta?',o:[['😔','Sim, sempre acontece comigo'],['🤔','Sim, e nunca entendi por quê'],['💡','Nunca tinha pensado nisso, mas faz sentido']]},
  {id:'culpa',t:'info',h:'Não é culpa sua',p:'<div class="big">Te venderam academia, roupa, perfume e cantada. Ninguém te ensinou o que dizer quando chega a hora.</div>Como você vai impressionar uma mulher se não consegue nem puxar conversa? O seu <b>{plano}</b> começa pela raiz: as palavras certas, do seu jeito.',b:'Continuar'},
- {id:'proof',t:'proof',h:'Suas respostas são parecidas com as dele',b:'Continuar'},
+ {id:'proof',t:'proof',se:()=>!!DEPOIMENTO,h:'Suas respostas são parecidas com as dele',b:'Continuar'},
  {id:'nome',h:'Como você se chama?',n:1,p:'Pra eu montar o seu {plano} no seu nome.'},
  {id:'deseja',h:'{n}, o que você mais quer sentir?',g:1,o:[['💬','Ver ela puxando assunto comigo'],['🦁','Confiança pra chegar em qualquer lugar'],['🥂','Orgulho de estar com uma mulher que eu admiro'],['👀','Parar de me sentir invisível']]},
- {id:'imagina',h:'Se você resolvesse isso hoje, como seria a sua vida?',o:[['🌟','Mudaria minha vida'],['🚪','Eu finalmente pararia de fugir'],['💪','Eu ia me sentir outro homem']]},
- {id:'evolucao',t:'chart',h:'É assim que a sua evolução se parece',p:'Pelas suas respostas, você está entre os homens com mais chance de destravar rápido.',b:'Continuar'},
+ {id:'imagina',h:'Se você resolvesse isso hoje, o que mudaria na sua vida?',o:[['🦁','Eu chegaria em qualquer mulher sem travar'],['🫂','Eu pararia de me sentir sozinho'],['💪','Eu ia me sentir outro homem'],['🌟','Tudo: isso me machuca há anos']]},
+ {id:'evolucao',t:'chart',h:'O que acontece quando você para de fugir',p:'Cada conversa que você puxa mostra pro seu cérebro que não tinha perigo nenhum. E o medo, que parecia gigante, começa a diminuir.',b:'Continuar'},
  {id:'prazo',h:'Em quanto tempo você quer sentir a diferença?',o:[['⚡','Já nas primeiras conversas'],['📆','Nos próximos 15 dias'],['🗓️','Em até 30 dias']]},
- {id:'tempodia',h:'Quanto tempo por dia você consegue dedicar pra treinar o que falar?',o:[['⏱️','5 minutos'],['⏰','10 minutos'],['🕒','15 minutos ou mais']]},
- {id:'confiante',h:'Quão confiante você está em puxar conversa com uma mulher bonita até {data}?',o:[['🚀','Muito, eu sei que consigo'],['✅','Estou disposto a tentar algo novo'],['💪','Não tenho certeza, mas quero tentar']]},
+ {id:'tempodia',h:'Quanto você está disposto a se dedicar por dia pra mudar isso?',o:[['⚡','5 minutos: preciso de algo simples'],['⏱️','15 minutos'],['🕐','30 minutos ou mais'],['🔥','O que for preciso, cansei de viver assim']]},
  {id:'concorda',h:'Você concorda: quem sabe o que dizer não precisa ser galã nem rico pra despertar o interesse de uma mulher?',o:[['💯','Concordo totalmente'],['👍','Concordo']]},
- {id:'comp',h:'{n}, se eu te entregar o seu {plano} agora, você se compromete a usar nas suas próximas conversas?',o:[['🤝','Sim, eu me comprometo'],['🚀','Sim, quero começar hoje']]},
+ {id:'comp',h:'{n}, se existisse uma forma de resolver isso hoje, você resolveria?',o:[['🚀','Sim, hoje mesmo'],['✊','Sim, cansei de fugir'],['🙏','Sim, é tudo o que eu quero']]},
 ];
+// Tipo da pessoa, conforme a cena que ela escolheu (aparece na tela "O seu tipo é", no resultado e no plano).
+const TIPO=[['Travado pelo Nervosismo','Você até quer falar. Mas o coração dispara, o corpo trava e o momento passa.'],
+ ['Invisível por Medo','Você desvia o olhar antes de ela te notar. E aí fica parecendo que ela nunca te vê.'],
+ ['Travado pelo Branco','Coragem você até tem. O que falta é a primeira frase, bem na hora em que ela está na sua frente.'],
+ ['Travado no Meio do Papo','Começar você consegue. O problema é o que vem depois: o assunto acaba e ela esfria.']];
+const tipo=()=>TIPO[S.a.cena]??TIPO[2];
 let S={i:0,a:{},phase:'quiz',t0:0};
 // Trava contra toque duplo: depois de um toque, ignora os próximos por um instante (senão pula tela).
 let lock=0;const free=ms=>{const n=Date.now();if(n<lock)return false;lock=n+ms;return true};
@@ -227,7 +244,7 @@ const app=document.getElementById('app'),stepTxt=document.getElementById('stepTx
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nm=()=>esc(S.a.nome||'');
 const dt=d=>{const x=new Date(Date.now()+d*864e5);return x.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})};
-const T=x=>String(x).replace(/\{(n|plano|quiz|intro|ch|data)\}/g,(_,k)=>k==='n'?nm():k==='intro'?T(CV.intro):k==='ch'?T(CV.ch):k==='data'?dt(15):CV[k]);
+const T=x=>String(typeof x==='function'?x():x).replace(/\{(n|plano|quiz|intro|ch|data)\}/g,(_,k)=>k==='n'?nm():k==='intro'?T(CV.intro):k==='ch'?T(CV.ch):k==='data'?dt(15):CV[k]);
 const lab=(id,fb)=>{const q=Q.find(x=>x.id===id),k=S.a[id];if(!q||k==null)return fb;const o=q.o[k];const t=(Array.isArray(o)?o[1]:o).replace(/[“”]/g,'').replace(/^\d[^:]*:\s/,'');return t[0].toUpperCase()+t.slice(1)};
 const save=()=>{};
 const PH=['load','result','plan','vsl'];
@@ -241,21 +258,25 @@ const chart=()=>`<div class="chartbox"><svg viewBox="0 0 320 170" role="img" ari
  <text x="20" y="164" fill="var(--mute)" font-size="12">VOCÊ HOJE</text>
  <text x="296" y="16" fill="var(--acc)" font-size="12" font-weight="700" text-anchor="end">COM O ${esc(CV.plano.toUpperCase())}</text>
  <text x="296" y="124" fill="#9a9aa3" font-size="12" text-anchor="end">SEM MUDAR NADA</text></svg></div>`;
+// A opção nova nasce embaixo do dedo/mouse parado: sem isto ela aparece com a borda vermelha, como se já estivesse marcada.
+let mx,my;addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||(e.clientX===mx&&e.clientY===my))return;mx=e.clientX;my=e.clientY;document.body.classList.add('moved')});
+addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY});
 function render(){
+ document.body.classList.remove('moved');
  if(S.phase==='load')return loading();
  if(S.phase==='result')return result();
  if(S.phase==='plan')return plan();
  if(S.phase==='vsl')return vsl();
- const q=Q[S.i],qs=Q.filter(x=>!x.t||x.t==='start').length,done=Q.slice(0,S.i).filter(x=>!x.t||x.t==='start').length;
+ const q=Q[S.i];
  stepTxt.textContent=CV.tag;
  const qn=String(S.i+1).padStart(2,'0');px('Quiz'+qn+'_'+q.id,1,{tela:S.i+1,pergunta:q.id});
- let h=`<div class="wrap">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="step">Pergunta ${Math.min(done+1,qs)} de ${qs}</div><div class="bar"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
+ let h=`<div class="wrap">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="bar" role="progressbar" aria-label="Progresso do teste"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
  const title=T(q.h);
  const opts=()=>`<div class="opts ${q.g?'grid2':''}">`+q.o.map((o,k)=>{const l=T(Array.isArray(o)?o[1]:o);return `<button class="opt${S.a[q.id]===k?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?(ic[o[0]]||`<span class="emo" aria-hidden="true">${o[0]}</span>`):''}<span>${l}</span></button>`}).join('')+'</div>';
  if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1><p>${T(q.p)}</p></div><h2 class="sm">Selecione sua idade para começar 👇</h2>${opts()}<p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
  else if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${q.x||''}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='chart'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${chart()}</div><button class="btn" id="next">${q.b}</button>`}
- else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote"><span class="fill">Depoimento real: nome, idade, cidade, como travava antes e o resultado, em 1 ou 2 frases</span></div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
+ else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote">${DEPOIMENTO}</div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
  else if(q.n){h+=`<h2>${title}</h2><p>${T(q.p)}</p><input type="text" id="nome" autocomplete="given-name" value="${esc(S.a.nome||'')}" placeholder="Seu primeiro nome"><button class="btn" id="next" ${S.a.nome?'':'disabled'}>Continuar</button>`}
  else{h+=`<h2>${title}</h2>${q.p?`<p class="step">${T(q.p)}</p>`:''}${opts()}`}
  app.innerHTML=h+'</div>';
@@ -264,24 +285,24 @@ function render(){
  const bk=document.getElementById('back');if(bk)bk.onclick=()=>history.back();
  const ni=document.getElementById('nome');if(ni){ni.oninput=()=>{S.a.nome=ni.value.trim();nx.disabled=!S.a.nome};ni.onkeydown=e=>{if(e.key==='Enter'&&S.a.nome&&free(350))next()};ni.focus()}
 }
-function next(){if(S.i===0)px('QuizStart',1);if(S.i<Q.length-1){S.i++;go()}else{px('QuizComplete',1);S.phase='load';go()}}
+function next(){if(S.i===0)px('QuizStart',1);let j=S.i+1;while(j<Q.length&&Q[j].se&&!Q[j].se())j++;if(j<Q.length){S.i=j;go()}else{px('QuizComplete',1);S.phase='load';go()}}
 const nextPhase=()=>{S.phase=PH[PH.indexOf(S.phase)+1];if(S.phase==='vsl')S.t0=Date.now();go()};
 function loading(){
  stepTxt.textContent='Analisando';
- const L=['Analisando suas respostas','Medindo o seu nível de evitação','Comparando com homens de perfil parecido','Montando o seu '+CV.plano];
+ const L=['Analisando suas respostas','Medindo o seu nível de evitação','Identificando o que mais trava você','Montando o seu '+CV.plano];
  app.innerHTML=`<div class="wrap"><h2>Aguarde, ${nm()}. Estamos analisando suas respostas…</h2><div class="pct" id="pct">0%</div><div class="bar"><i id="lb" style="width:0"></i></div><ul class="load">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
  const li=app.querySelectorAll('li'),lb=document.getElementById('lb'),pc=document.getElementById('pct');let k=0;
  const tk=setInterval(()=>{li[k].classList.add('done');k++;const v=Math.round(k/L.length*100);lb.style.width=v+'%';pc.textContent=v+'%';if(k===L.length){clearInterval(tk);setTimeout(nextPhase,600)}},1000);
 }
 // Nível de evitação: sempre entre 62% e 94% (moderado-alto a muito alto), como pede o funil.
-function level(){const a=S.a;let p=58;p+=[14,10,6,2][a.medo]??6;p+=[4,8,9,7][a.cena]??5;p+=[8,6,4,2][a.vezes]??4;p+=[2,4,6,8][a.desejado]??4;p+=[6,4,2,1][a.quantas]??3;return Math.max(62,Math.min(94,p))}
+function level(){const a=S.a;let p=58;p+=[14,10,6,2][a.medo]??6;p+=[4,8,9,7][a.cena]??5;p+=[8,6,4,2][a.vezes]??4;p+=[2,4,6,8][a.desejado]??4;p+=[6,6,5,4][a.perdeu]??3;return Math.max(62,Math.min(94,p))}
 const lvName=p=>p>=85?'MUITO ALTO':p>=72?'ALTO':'MODERADO-ALTO';
 function result(){
  stepTxt.textContent='Seu resultado';px('ResultView',1);
  const p=level(),ins=['a sua altura','o seu corpo ou o seu peso','o seu dinheiro ou o seu status','a sua aparência','não saber o que falar'][S.a.inseguro]??'a sua aparência';
  app.innerHTML=`<div class="res"><div class="wrap">
  <span class="pill">${V==='A'?'Raio-X':'Resultado'} de ${nm()}</span>
- <h1>Seu resultado está pronto</h1>
+ <h1>Parabéns, ${nm()}: você concluiu o seu teste</h1><p>O seu tipo é <b>${tipo()[0]}</b>. E o seu nível de evitação está te afastando do que você mais quer: <b>${esc(lab('objetivo','Chegar numa mulher sem travar').replace(/^./,c=>c.toLowerCase()))}</b>.</p>
  <div class="meter"><div class="mtop"><span>Nível de evitação</span><b id="mv">0%</b></div>
   <div class="mbar"><i id="mi" style="width:0"></i><em id="mk" style="left:0"></em></div>
   <div class="ml"><span>Leve</span><span>Moderado</span><span>Alto</span><span>Muito alto</span></div>
@@ -303,7 +324,7 @@ function plan(){
  app.innerHTML=`<div class="wrap"><h2>${nm()}, o seu ${CV.plano} está <span class="hl">quase</span> pronto!</h2>
  <div class="vsbox"><div><span class="vh">Agora</span><p><small>Nível de evitação</small><b>${p}%</b></p><p><small>Na hora H</small><b>${esc(lab('cena','Trava'))}</b></p><p><small>Nas mensagens</small><b>${esc(lab('msg','A conversa morre'))}</b></p></div>
  <div class="goal"><span class="vh">Seu objetivo</span><p><small>Nível de evitação</small><b>Baixo</b></p><p><small>Na hora H</small><b>Sabe o que falar</b></p><p><small>Nas mensagens</small><b>Ela continua a conversa</b></p></div></div>
- <div class="info"><p><b>Foco do seu plano:</b> ${esc(lab('objetivo','Chegar numa mulher sem travar'))}, quebrando o ciclo da evitação conversa por conversa.</p><p>Pelas suas respostas, você deve sentir a diferença até <b>${dt(15)}</b>.</p></div>
+ <div class="info"><p><b>Foco do seu plano:</b> ${esc(lab('objetivo','Chegar numa mulher sem travar'))}, quebrando o ciclo da evitação conversa por conversa.</p><p>Pelas suas respostas, você pode começar a sentir a diferença até <b>${dt(S.a.prazo===2?30:15)}</b>.</p><p>Assista ao vídeo a seguir pra liberar o seu plano personalizado.</p></div>
  <button class="btn" id="next">Liberar o meu ${CV.plano} →</button></div>`;
  document.getElementById('next').onclick=()=>{if(free(350))nextPhase()};
 }
@@ -311,7 +332,7 @@ function vsl(){
  stepTxt.textContent='Seu plano';px('VSLView',1);
  app.innerHTML=`<div class="wrap"><h1 class="c">O seu ${CV.plano} está <span class="hl">pronto!</span></h1>
  <p class="c">Assista ao vídeo abaixo até o final e veja exatamente como ele funciona.</p>
- <div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>Insira aqui o player (vturb) com o vídeo da v21.</div></div>
+ <div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>Insira aqui o player (vturb) com o vídeo final.</div></div>
  <p class="note" id="wait">O seu plano aparece aqui embaixo durante o vídeo.</p></div>
  <div id="sales" hidden></div>`;
  tick();
