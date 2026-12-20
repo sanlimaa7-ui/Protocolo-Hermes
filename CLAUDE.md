@@ -18,7 +18,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Chaves de API | `.env` na raiz (nunca vai para o Git). Modelo em `.env.example` |
 | Pasta de edição de vídeo (skills, APIs, clipes) | `~/EDIT-IA-PRO` (Mac: `/Users/<você>/EDIT-IA-PRO`, Windows: `C:\Users\<você>\EDIT-IA-PRO`). Fica fora do repo e é liberada pelo `.claude/settings.local.json` |
 | Clipes gerados | `~/EDIT-IA-PRO/videos` |
-| Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); a v27 foi gravada e montada (3 preços, escassez pelo preço promocional, sem vagas). Em 2026-12-19: **v30 é a atual** (produto: "Protocolo Hermes: o Gabarito das Abordagens Invertidas"), 12 falas novas para o San gravar e inserir no áudio da v27; revelação do preço perto de 6:20 |
+| Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); a v27 foi gravada e montada (3 preços, escassez pelo preço promocional, sem vagas). Em 2026-12-19: **v34 é a atual** (produto: "Protocolo Hermes: o Gabarito das Abordagens Invertidas"), 14 falas novas para o San gravar e inserir no áudio da v27; revelação do preço perto de 6:40 |
 | Bônus do Hermes (3 PDFs) | `VSL Texto/Bonus/` neste PC (não vai para o Git). Fonte: `fonte/montar.py`. Não podem entregar o conteúdo dos order bumps (Retórica Proibida, Mensagens Magnéticas, Noite a Dois) |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
 
