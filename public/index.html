@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Raio-X da Conquista – Palavras Magnéticas</title>
+<title>Raio-X da Conquista – Abordagens Invertidas</title>
 <meta name="claude:search" content="Funil de vendas com quiz para o Protocolo Hermes: o visitante responde um teste gratuito em etapas (o Raio-X da Conquista), vê uma tela de análise, recebe um resultado personalizado e assiste à Mini-VSL, abaixo da qual a página de vendas aparece com atraso. Visual escuro em ameixa com destaque coral, botões grandes e barra de progresso, no estilo de quizzes de low ticket.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -103,7 +103,7 @@ h2.sm{font-size:20px;text-align:center}
 </style>
 </head>
 <body>
-<header class="top"><b id="topo">Palavras <span>Magnéticas</span></b><span class="step" id="stepTxt">Teste gratuito</span></header>
+<header class="top"><b id="topo">Abordagens <span>Invertidas</span></b><span class="step" id="stepTxt">Teste gratuito</span></header>
 
 <main id="app"></main>
 
@@ -126,56 +126,31 @@ const OFERTA_PADRAO='p47'; // usada só enquanto não há vídeo, ou se o player
 const DEPOIMENTO='“Nunca fui um cara feio e já tinha um dinheiro considerável. Mas ficava indignado quando via homens mais feios do que eu com mulheres mais bonitas. Com o Protocolo, o meu nervosismo simplesmente sumiu.”<br><b>Luciano, 43 anos</b>'; // depoimento REAL (resumo do que está na página de vendas). Vazio = a tela não aparece.
 const PIXEL_ID='1908072566872786'; // ID do pixel do Meta (só números). Vazio = pixel desligado; os eventos aparecem no console.
 
-// ===== Teste A/B do funil inteiro (só copy; a cor é a mesma em todas) =====
-// Cada variação muda: nome no topo (só a E), nome do teste, nome do plano, abertura do quiz, tela educativa, resultado e página de vendas.
-// As perguntas são as mesmas em todas, pra comparar só a promessa. peso 0 desliga a variação.
-// Quem já caiu numa variação continua nela (fica salvo no navegador). Forçar uma variação: ?v=C
+// ===== Funil único + teste A/B só da primeira página =====
+// Desde 22/12 o funil inteiro é um só: o do Paradoxo de Aristóteles (era a variação E), o que casa com a VSL.
+// O teste A/B mexe só na HEADLINE da primeira tela (o resto é 100% igual), como ensinam na aula de low ticket:
+// headline é o primeiro teste, depois imagem, depois o texto do botão. Decidir pela venda, não pelo clique na tela 1.
+// peso 0 desliga a variação. Quem já caiu numa variação continua nela (fica salvo no navegador). Forçar: ?v=C
+const BASE={
+ topo:['Paradoxo de','Aristóteles'],quiz:'Teste do Paradoxo',tag:'Teste gratuito',plano:'Plano Invertido',
+ intro:'Responda em 3 minutos e receba o seu <b>Plano Invertido personalizado</b>: o que dizer, do seu jeito, quando uma mulher bonita aparecer.',
+ ch:'Quanto mais você tenta, mais ela se afasta. E mais você foge.',
+ h:'{n}, quem tenta seduzir não seduz. Quem domina as palavras, atrai.',
+ p:'Esse é o <b>Paradoxo de Aristóteles</b>, o mesmo princípio que os mentalistas usam pra prender uma plateia inteira sem encostar em ninguém. O <b>Protocolo Hermes: o Gabarito das Abordagens Invertidas</b> coloca isso na IA que você já usa e te diz exatamente o que falar.',
+ c:['Quero dominar as palavras','Quero o Protocolo Hermes','Quero que ela venha até mim'],
+ fh:'Lembra: ela não é convencida na insistência.',
+ fp:'Ela é movida pela emoção que as suas palavras despertam. Quando você domina isso, não precisa tocar nela. Ela é quem vai te tocar.'};
 const VAR={
- A:{peso:1,nome:'Controle: Raio-X da Conquista + Plano de Palavras',
-  quiz:'Raio-X da Conquista',tag:'Raio-X gratuito',plano:'Plano de Palavras',
-  intro:'Responda 3 minutos de perguntas, descubra o que está travando você e receba o seu <b>Plano de Palavras personalizado</b>: o que dizer, do seu jeito, quando uma mulher bonita aparecer.',
-  ch:'Sabe por que você trava?',
-  h:'{n}, o seu {plano} está pronto',
-  p:'Foi por isso que eu criei o <b>Protocolo Hermes: Palavras Magnéticas</b>, o primeiro protocolo de sedução do Brasil guiado por inteligência artificial que ajuda um tímido que evita a virar um homem que atrai.',
-  c:['Quero meu acesso agora','Garantir meu Protocolo Hermes','Quero parar de travar agora'],
-  fh:'Lembra: não é aparência nem dinheiro.',
-  fp:'Você só precisa parar de fugir… e saber o que dizer. Porque quando isso acontecer, você não vai precisar tocar nela. Ela é quem vai te tocar.'},
- B:{peso:1,nome:'Menos esforço: Mapa da Conversa + Roteiro de Conversa',
-  quiz:'Mapa da Conversa',tag:'Teste gratuito',plano:'Roteiro de Conversa',
-  intro:'Responda em 3 minutos e receba o seu <b>Roteiro de Conversa personalizado</b>: o que falar, pronto pra usar, quando uma mulher bonita aparecer. Sem cantada e sem decorar nada.',
-  ch:'Você não precisa de coragem. Precisa saber o que dizer.',
-  h:'Sem cantada. Sem livro. Sem curso. Só o código na sua IA.',
-  p:'{n}, o seu {plano} está pronto. O <b>Protocolo Hermes: Palavras Magnéticas</b> transforma a IA que você já usa no seu mestre particular de conquista: você ensaia antes de chegar nela e recebe o que falar, passo a passo. Ele nunca te julga e nunca te rejeita.',
-  c:['Quero meu acesso agora','Quero começar a treinar','Quero saber o que dizer'],
-  fh:'Lembra: você não precisa de dom nenhum.',
-  fp:'Precisa de alguém que te diga o que falar, na hora certa. Agora você tem. E quando isso acontecer, é ela quem vai te tocar.'},
- C:{peso:1,oferta:1,nome:'Ciclo + oferta primeiro: Teste da Trava + Plano Anti-Branco',
-  quiz:'Teste da Trava',tag:'Teste gratuito',plano:'Plano Anti-Branco',
-  intro:'Descubra em 3 minutos o que faz você travar na frente de uma mulher bonita e receba o seu <b>Plano Anti-Branco personalizado</b>, pra nunca mais ficar sem saber o que dizer.',
-  ch:'O que te trava tem nome.',
-  h:'{n}, cada conversa que você puxa faz o medo encolher',
-  p:'Os psicólogos de Oxford mostraram: o medo diminui quando você para de evitar. O problema é dar branco na hora. O <b>Protocolo Hermes</b> resolve isso: uma IA que te diz o que falar, pra você quebrar a <b>Síndrome Sombria da Evitação</b> conversa por conversa.',
-  c:['Quero quebrar esse ciclo','Quero começar hoje','Quero parar de fugir agora'],
-  fh:'Lembra: cada fuga deixa a próxima mais difícil.',
-  fp:'E cada conversa deixa a próxima mais fácil. Você só precisa saber o que dizer na primeira. Daí em diante, é ela quem vai te tocar.'},
- D:{peso:1,nome:'Homem comum: Teste da Atração + Mapa da Atração',
-  quiz:'Teste da Atração',tag:'Teste gratuito',plano:'Mapa da Atração',
-  intro:'Responda em 3 minutos e descubra por que não é aparência nem dinheiro que faz uma mulher bonita se interessar por você. No final, você recebe o seu <b>Mapa da Atração personalizado</b>.',
-  ch:'Não é altura, aparência nem dinheiro.',
-  h:'{n}, não é altura, aparência nem dinheiro',
-  p:'O Gabriel tem 1,63 m e numa festa ficou com 8 mulheres, enquanto o amigo de 1,93 m ficou com 3. A diferença foram as palavras. O <b>Protocolo Hermes</b> te dá essas palavras, direto na IA que você já usa.',
-  c:['Quero saber o que dizer','Quero o meu acesso','Quero ser esse cara'],
-  fh:'Lembra: é cara comum que sai com mulher linda.',
-  fp:'Não por ser galã nem rico, mas por saber o que dizer. Agora é a sua vez. Ela é quem vai te tocar.'},
- E:{peso:1,nome:'Paradoxo: Teste do Paradoxo + Plano Magnético',
-  topo:['Paradoxo de','Aristóteles'],quiz:'Teste do Paradoxo',tag:'Teste gratuito',plano:'Plano Magnético',
-  intro:'Quem tenta seduzir não seduz. Responda em 3 minutos, descubra qual erro está afastando as mulheres de você e receba o seu <b>Plano Magnético personalizado</b>, baseado num princípio de Aristóteles.',
-  ch:'Quanto mais você tenta, mais ela se afasta. E mais você foge.',
-  h:'{n}, quem tenta seduzir não seduz. Quem domina as palavras, atrai.',
-  p:'Esse é o <b>Paradoxo de Aristóteles</b>, o mesmo princípio que os mentalistas usam pra prender uma plateia inteira sem encostar em ninguém. O <b>Protocolo Hermes</b> coloca isso na IA que você já usa e te diz exatamente o que falar.',
-  c:['Quero dominar as palavras','Quero o Protocolo Hermes','Quero que ela venha até mim'],
-  fh:'Lembra: ela não é convencida na insistência.',
-  fp:'Ela é movida pela emoção que as suas palavras despertam. Quando você domina isso, não precisa tocar nela. Ela é quem vai te tocar.'}
+ A:{peso:1,nome:'Benefício direto + prazo',
+  h1:'Pare de dar branco na frente de mulher bonita: sinta a diferença em 15 dias com a <span class="hl">Abordagem Invertida</span>'},
+ B:{peso:1,nome:'Diagnóstico',
+  h1:'Descubra em 3 minutos por que você trava na frente de uma mulher bonita (e o que dizer no lugar)'},
+ C:{peso:1,nome:'Paradoxo e curiosidade',
+  h1:'Quem tenta seduzir não seduz. Descubra o <span class="hl">Paradoxo de Aristóteles</span> que faz ela se interessar por você'},
+ D:{peso:1,nome:'Homem comum: não é aparência nem dinheiro',
+  h1:'Não é altura, aparência nem dinheiro: descubra o que faz uma mulher bonita se interessar por você'},
+ E:{peso:1,nome:'Papéis invertidos',
+  h1:'Pare de correr atrás: com a <span class="hl">Abordagem Invertida</span>, é ela quem tenta provar o valor dela pra você'}
 };
 const pickV=()=>{
  const q=(new URLSearchParams(location.search).get('v')||'').toUpperCase();
@@ -185,9 +160,9 @@ const pickV=()=>{
  const on=Object.keys(VAR).filter(k=>VAR[k].peso>0),tot=on.reduce((t,k)=>t+VAR[k].peso,0);
  let x=Math.random()*tot;v=on.find(k=>(x-=VAR[k].peso)<0)||on[0];
  try{localStorage.setItem('hermes_v',v)}catch(e){}return v};
-const V=pickV(),CV=VAR[V];
-// Nome no topo da página: ['primeira parte','parte em vermelho']. Cada variação pode ter o seu em topo:[…]
-const TOPO=CV.topo||['Palavras','Magnéticas'];
+const V=pickV(),CV={...BASE,...VAR[V]};
+// Nome no topo da página: ['primeira parte','parte em vermelho'] (em BASE.topo)
+const TOPO=CV.topo||['Abordagens','Invertidas'];
 document.getElementById('topo').innerHTML=TOPO[0]+' <span>'+TOPO[1]+'</span>';
 document.title=CV.quiz+' – '+TOPO.join(' ');
 document.documentElement.dataset.v=V;
@@ -212,13 +187,13 @@ const ic={
 // Depois do quiz: análise → RESULTADO (nível de evitação) → plano quase pronto (agora x objetivo) → página do vídeo.
 // Cada tela dispara um evento no pixel (Quiz01_idade, Quiz02_sit…) pra saber em que pergunta o lead saiu.
 const Q=[
- {id:'idade',t:'start',h:'{quiz}',p:'{intro}',o:[['🧑','18 a 24 anos'],['👨','25 a 34 anos'],['🧔','35 a 44 anos'],['👴','45 anos ou mais']]},
+ {id:'idade',t:'start',h:()=>CV.h1,p:'{intro}',o:[['🧑','18 a 24 anos'],['👨','25 a 34 anos'],['🧔','35 a 44 anos'],['👴','45 anos ou mais']]},
  {id:'sit',h:'Como está sua vida amorosa hoje?',o:[['🕰️','Solteiro há bastante tempo'],['💔','Saí de um término recente'],['🔁','Saio às vezes, mas nada vai pra frente'],['😔','Nunca tive o relacionamento que eu queria']]},
  {id:'objetivo',h:'Qual é o seu maior objetivo hoje?',g:1,o:[['❤️','Encontrar um grande amor'],['🔥','Ficar com mais mulheres'],['👑','Subir o nível das mulheres com quem eu fico'],['🗣️','Aprender a chegar numa mulher sem travar']]},
  {id:'quantas',h:'Com quantas mulheres você já ficou na vida?',p:'Responda sem vergonha: ninguém vai ver.',o:[['😶','Nenhuma até hoje'],['🤏','Poucas, dá pra contar nos dedos'],['😕','Algumas, mas quase nunca as que eu queria'],['🔁','Várias, mas nenhuma que eu queria de verdade']]},
  {id:'espelho',h:'Com sinceridade: o que você vê quando se olha no espelho?',p:'Ninguém vai ver suas respostas.',g:1,o:[['😐','Um cara comum: nem feio, nem bonito'],['🫥','Um cara legal que ninguém percebe'],['🔧','Alguém que eu queria mudar'],['🙈','Prefiro nem olhar']]},
  {id:'inseguro',h:'O que mais te deixa inseguro na frente de uma mulher bonita?',g:1,o:[['📏','Minha altura'],['⚖️','Meu corpo ou meu peso'],['💸','Meu dinheiro ou meu status'],['🪞','Minha aparência'],['🤐','Não saber o que falar']]},
- {id:'mito',t:'info',h:()=>['Não é a sua altura','Não é o seu corpo','Não é o seu dinheiro','Não é a sua aparência','Você acertou: são as palavras'][S.a.inseguro]??'Não é altura, corpo nem dinheiro',p:'<div class="big">O Gabriel tem 1,63 m. Numa festa, ele ficou com 8 mulheres. O amigo dele, de 1,93 m, ficou com 3.</div>A diferença não foi a aparência. Foram as palavras. E usar as palavras corretas é coisa que se aprende.',b:'Quero entender'},
+ {id:'mito',t:'info',h:()=>['Não é a sua altura','Não é o seu corpo','Não é o seu dinheiro','Não é a sua aparência','Você acertou: é a abordagem'][S.a.inseguro]??'Não é altura, corpo nem dinheiro',p:'<div class="big">O Gabriel tem 1,63 m. Numa festa, ele ficou com 8 mulheres. O amigo dele, de 1,93 m, ficou com 3.</div>A diferença não foi a aparência. Foi a abordagem. O amigo chegava tentando impressionar, e o Gabriel fazia o contrário. E isso é coisa que se aprende.',b:'Quero entender'},
  {id:'cena',h:'Uma mulher bonita passa perto de você. Qual cena parece mais com você?',g:1,o:[['heart','O coração dispara'],['eye','Eu desvio o olhar'],['blank','Chego perto e dá branco'],['dead','Falo, mas a conversa morre']]},
  {id:'pensa',h:'E o que passa na sua cabeça nessa hora?',o:[['😳','“Ela vai me achar ridículo”'],['🤯','“Não sei o que dizer”'],['😬','“Vou gaguejar ou falar besteira”'],['🙅','“Ela é demais pra mim”']]},
  {id:'medo',h:'De 0 a 10, qual é o seu medo de chegar numa mulher pessoalmente?',o:[['😰','9 a 10: travo só de pensar'],['😟','7 a 8: muito medo'],['😐','4 a 6: depende do dia'],['🙂','0 a 3: pouco medo']]},
@@ -289,7 +264,7 @@ function render(){
  let h=`<div class="wrap">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="bar" role="progressbar" aria-label="Progresso do teste"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
  const title=T(q.h);
  const opts=()=>`<div class="opts ${q.g?'grid2':''}">`+q.o.map((o,k)=>{const l=T(Array.isArray(o)?o[1]:o);return `<button class="opt${S.a[q.id]===k?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?(ic[o[0]]||`<span class="emo" aria-hidden="true">${o[0]}</span>`):''}<span>${l}</span></button>`}).join('')+'</div>';
- if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1><p>${T(q.p)}</p></div><h2 class="sm">Selecione sua idade para começar 👇</h2>${opts()}<p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
+ if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1><p>${T(q.p)}</p></div><h2 class="sm">Escolha sua idade pra montar o seu Plano Invertido 👇</h2>${opts()}<p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
  else if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${q.x||''}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='chart'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${chart()}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote">${DEPOIMENTO}</div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
@@ -366,7 +341,7 @@ function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!
 function salesHTML(){
  const cta=t=>`<a class="btn" href="${esc(ckUrl())}">${t}</a>`;
  const offer=` <section class="price"><div class="wrap"><h2>Quanto custa</h2>
-  <p>Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o Hermes é um código, ele pode ser replicado. Por isso, você leva tudo, o código completo e os 3 bônus, por:</p>
+  <p>Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o Gabarito virou um código, ele pode ser replicado. Por isso, você leva tudo, o Gabarito completo em código e os 3 bônus, por:</p>
   <div class="now">R$ ${of().preco}</div>
   <p>Menos do que uma noite no bar tomando coragem em copo. Só que a coragem do copo acaba no dia seguinte, e saber o que dizer fica com você.</p>
   <p><b>Valor promocional.</b> Ele pode sair do ar a qualquer momento e voltar pro normal, de R$ 197.</p>
@@ -379,7 +354,7 @@ function salesHTML(){
  ${cta(CV.c[0])}</div></section>
  ${CV.oferta?offer:''}
  <section class="alt"><div class="wrap wide"><h2>O que você recebe</h2><div class="cols">
-  <div class="box"><h3>O código Hermes</h3><p>Uma pasta simples que você coloca no ChatGPT, no Gemini ou na IA que já usa. Ela vira o seu mestre particular de conquista, 24 horas por dia.</p></div>
+  <div class="box"><h3>O Gabarito das Abordagens Invertidas, em código</h3><p>As abordagens do Gabriel separadas por situação: academia, mercado, trabalho e restaurante. É só colocar o código no ChatGPT, no Gemini ou na IA que você já usa, e ela vira o seu mestre particular de conquista, 24 horas por dia.</p></div>
   <div class="box"><h3>Treino sem rejeição</h3><p>Você ensaia o que vai falar antes de chegar nela. A IA nunca te julga e nunca te rejeita.</p></div>
  </div>
  <h3 style="margin-top:32px">E entrando por aqui, você leva mais 3 bônus</h3><div class="cols">
@@ -389,7 +364,7 @@ function salesHTML(){
  </div></div></section>
  <section><div class="wrap"><h2>Como funciona, em 3 passos</h2>
  <div class="cols"><div class="box"><h3>1. Quebrar o ciclo</h3><p>Você para de fugir e começa a se aproximar, aos poucos.</p></div>
- <div class="box"><h3>2. Saber o que dizer</h3><p>O Paradoxo de Aristóteles: quem tenta convencer não seduz. Quem domina as palavras nem precisa tentar.</p></div>
+ <div class="box"><h3>2. Saber o que dizer</h3><p>O Paradoxo de Aristóteles: quem tenta seduzir, não seduz. Na Abordagem Invertida, você desperta a curiosidade dela, e é ela tentando provar o valor dela pra você.</p></div>
  <div class="box"><h3>3. Manter o resultado</h3><p>Depois de cada conversa, você conta pra IA como foi e descobre o que melhorar.</p></div></div>
  <p class="quote">Sem decorar cantada. Sem livro de 400 páginas. Sem curso de 40 horas.</p></div></section>
  <section class="alt"><div class="wrap"><h2>Antes e depois do Protocolo Hermes</h2><div class="vs">
@@ -405,7 +380,10 @@ function salesHTML(){
   <div class="box"><p>“Nunca fui um cara feio, sei disso. Já tinha um dinheiro considerável para a maioria da população brasileira, mas só saía com mulheres medianas e ficava indignado quando via homens mais feios do que eu saindo com mulheres mais bonitas. Com o Protocolo, o meu nervosismo para conversar com mulheres nota 9 e 10 simplesmente sumiu. Hoje, quando vou em um restaurante e puxo assunto, elas que me chamam para sentar na mesa com elas.”</p><b>Luciano, 43 anos</b></div></div></section>
  ${CV.oferta?'':offer}
  <section><div class="wrap"><h2>Perguntas frequentes</h2>
+  <details><summary>A minha IA já não sabe isso?</summary><p>Ela só sabe o que está na internet: a abordagem comum, que todo homem já usa. O gabarito não está na internet. Ele veio de mais de 10 anos do Gabriel abordando mulheres toda semana, em todo tipo de lugar. É isso que você coloca dentro da sua IA.</p></details>
   <details><summary>Preciso pagar alguma IA?</summary><p>Não. O código funciona na versão gratuita do ChatGPT ou do Gemini. <span class="fill">confirmar</span></p></details>
+  <details><summary>Preciso entender de tecnologia?</summary><p>Não. Até uma senhora de 70 anos consegue instalar, porque quem faz o trabalho é a IA. Você só coloca o código e conta onde está.</p></details>
+  <details><summary>Eu recebo um pendrive em casa?</summary><p>Não. O pendrive é só uma comparação: o produto é digital. Em vez de entrar no computador, o código entra na sua IA.</p></details>
   <details><summary>Funciona se eu for muito tímido?</summary><p>Foi feito pra isso. Você treina com a IA antes, sem risco de rejeição, e só depois vai pra conversa real.</p></details>
   <details><summary>Como recebo o acesso?</summary><p>Logo depois do pagamento, no seu e-mail. <span class="fill">confirmar o canal</span></p></details>
   <details><summary>E se eu não gostar?</summary><p>Você tem 30 dias de garantia incondicional. É só pedir o reembolso.</p></details>
