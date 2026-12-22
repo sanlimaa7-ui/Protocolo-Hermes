@@ -1,6 +1,6 @@
 # Protocolo Hermes
 
-Funil de Direct Response low ticket: anúncio no Meta → quiz "Raio-X da Conquista" → página de resultado → página da VSL → checkout.
+Funil de Direct Response low ticket: anúncio no Meta → quiz "Teste do Paradoxo" → página de resultado → página da VSL → checkout.
 Os vídeos são 100% IA (Higgsfield + voz) com motion design em código.
 O usuário (San) escreve em português: responda sempre em português, em frases curtas e diretas.
 
@@ -18,13 +18,13 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Chaves de API | `.env` na raiz (nunca vai para o Git). Modelo em `.env.example` |
 | Pasta de edição de vídeo (skills, APIs, clipes) | `~/EDIT-IA-PRO` (Mac: `/Users/<você>/EDIT-IA-PRO`, Windows: `C:\Users\<você>\EDIT-IA-PRO`). Fica fora do repo e é liberada pelo `.claude/settings.local.json` |
 | Clipes gerados | `~/EDIT-IA-PRO/videos` |
-| Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); a v27 foi gravada e montada (3 preços, escassez pelo preço promocional, sem vagas). Em 2026-12-19: **v34 é a atual** (produto: "Protocolo Hermes: o Gabarito das Abordagens Invertidas"), 14 falas novas para o San gravar e inserir no áudio da v27; revelação do preço perto de 6:40 |
+| Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); a v27 foi gravada e montada (3 preços, escassez pelo preço promocional, sem vagas). Em 2026-12-19: **v35 é a atual** (produto: "Protocolo Hermes: o Gabarito das Abordagens Invertidas"), 14 falas novas para o San gravar e inserir no áudio da v27; revelação do preço perto de 6:50. Em 2026-12-22: v36 (saiu "e pela confiança que ele passa") e **v37 é a atual** (saiu "porque o valor real é R$ 197" no aviso de sair para decidir depois; o R$ 197 continua na ancoragem) |
 | Bônus do Hermes (3 PDFs) | `VSL Texto/Bonus/` neste PC (não vai para o Git). Fonte: `fonte/montar.py`. Não podem entregar o conteúdo dos order bumps (Retórica Proibida, Mensagens Magnéticas, Noite a Dois) |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
 
 ## As 6 etapas do funil e como o Claude opera cada uma
 
-1. **Páginas e testes A/B.** Editar `public/index.html`. As 5 variações de copy ficam no objeto `VAR` (peso 0 desliga uma variação). `?v=X` força uma variação, `#rascunho` pula o atraso e mostra o seletor. Toda mudança vai num branch com PR: o preview da Vercel serve para o San testar antes do merge.
+1. **Páginas e testes A/B.** Editar `public/index.html`. Desde 2026-12-22 o funil é um só, o do Paradoxo de Aristóteles (objeto `BASE`, era a variação E), porque é o que casa com a VSL. O teste A/B muda só a manchete da primeira tela: 5 manchetes no objeto `VAR` (campo `h1`; peso 0 desliga uma). Ordem dos próximos testes, segundo a aula de low ticket: manchete, depois imagem, depois o texto do botão. Decidir pela venda, não pelo clique na primeira tela. `?v=X` força uma variação, `#rascunho` pula o atraso e mostra o seletor. Toda mudança vai num branch com PR: o preview da Vercel serve para o San testar antes do merge.
 2. **VSL.** Roteiro aprovado → narração (ElevenLabs) → clipes de avatar (Higgsfield) → motion design em código → montagem com ffmpeg. Saída em `~/EDIT-IA-PRO`. São 3 vídeos iguais, um por preço: gravar a narração uma vez e refazer só as 4 falas com preço. Depois do áudio, ajustar o `delay` de cada preço em `OFERTAS` (`public/index.html`).
 3. **Criativos de anúncio.** Mesmo pipeline da VSL, em 9:16 e 4:5, com ganchos curtos. Subir com o conector da Meta (`ads_creative_upload_media`).
 4. **Campanhas no Meta Ads.** Pelo conector oficial da Meta (aparece no `/mcp` como `claude.ai Meta Ads`). Conta: **SANAPSE EDUC (1372609094017983)**. Tudo é criado **PAUSADO**.
@@ -48,7 +48,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 
 ## REGRAS OBRIGATÓRIAS (o San definiu, não negociar)
 
-1. **Higgsfield:** nunca gerar nada pago sem antes mostrar **modelo, duração, resolução, proporção e custo estimado em USD** e receber "ok" para aquela geração. Detalhes na seção da Higgsfield.
+1. **Higgsfield (sem dinheiro novo, 2026-12-20):** usar só o saldo que resta, do jeito mais econômico. Quando acabar, não pedir recarga: inserção nova é só motion design em código. Sempre: nunca gerar nada pago sem antes mostrar **modelo, duração, resolução, proporção e custo estimado em USD** e receber "ok" para aquela geração. Detalhes na seção da Higgsfield.
 2. **Meta Ads:** nunca ativar campanha, conjunto ou anúncio, nunca aumentar orçamento e nunca gastar verba sem "ok" explícito do San para aquela ação. Criar sempre pausado.
 3. **Contas da Meta:** o login também enxerga contas de outros negócios. Só mexer na SANAPSE EDUC.
 4. **Chaves:** nunca imprimir, commitar ou pedir chave de API no chat. O San cola as chaves no `.env` sozinho.

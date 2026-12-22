@@ -126,56 +126,31 @@ const OFERTA_PADRAO='p47'; // usada só enquanto não há vídeo, ou se o player
 const DEPOIMENTO='“Nunca fui um cara feio e já tinha um dinheiro considerável. Mas ficava indignado quando via homens mais feios do que eu com mulheres mais bonitas. Com o Protocolo, o meu nervosismo simplesmente sumiu.”<br><b>Luciano, 43 anos</b>'; // depoimento REAL (resumo do que está na página de vendas). Vazio = a tela não aparece.
 const PIXEL_ID='1908072566872786'; // ID do pixel do Meta (só números). Vazio = pixel desligado; os eventos aparecem no console.
 
-// ===== Teste A/B do funil inteiro (só copy; a cor é a mesma em todas) =====
-// Cada variação muda: nome no topo (só a E), nome do teste, nome do plano, abertura do quiz, tela educativa, resultado e página de vendas.
-// As perguntas são as mesmas em todas, pra comparar só a promessa. peso 0 desliga a variação.
-// Quem já caiu numa variação continua nela (fica salvo no navegador). Forçar uma variação: ?v=C
+// ===== Funil único + teste A/B só da primeira página =====
+// Desde 22/12 o funil inteiro é um só: o do Paradoxo de Aristóteles (era a variação E), o que casa com a VSL.
+// O teste A/B mexe só na HEADLINE da primeira tela (o resto é 100% igual), como ensinam na aula de low ticket:
+// headline é o primeiro teste, depois imagem, depois o texto do botão. Decidir pela venda, não pelo clique na tela 1.
+// peso 0 desliga a variação. Quem já caiu numa variação continua nela (fica salvo no navegador). Forçar: ?v=C
+const BASE={
+ topo:['Paradoxo de','Aristóteles'],quiz:'Teste do Paradoxo',tag:'Teste gratuito',plano:'Plano Invertido',
+ intro:'Responda em 3 minutos e receba o seu <b>Plano Invertido personalizado</b>: o que dizer, do seu jeito, quando uma mulher bonita aparecer.',
+ ch:'Quanto mais você tenta, mais ela se afasta. E mais você foge.',
+ h:'{n}, quem tenta seduzir não seduz. Quem domina as palavras, atrai.',
+ p:'Esse é o <b>Paradoxo de Aristóteles</b>, o mesmo princípio que os mentalistas usam pra prender uma plateia inteira sem encostar em ninguém. O <b>Protocolo Hermes: o Gabarito das Abordagens Invertidas</b> coloca isso na IA que você já usa e te diz exatamente o que falar.',
+ c:['Quero dominar as palavras','Quero o Protocolo Hermes','Quero que ela venha até mim'],
+ fh:'Lembra: ela não é convencida na insistência.',
+ fp:'Ela é movida pela emoção que as suas palavras despertam. Quando você domina isso, não precisa tocar nela. Ela é quem vai te tocar.'};
 const VAR={
- A:{peso:1,nome:'Controle: Raio-X da Conquista + Plano de Palavras',
-  quiz:'Raio-X da Conquista',tag:'Raio-X gratuito',plano:'Plano de Palavras',
-  intro:'Responda 3 minutos de perguntas, descubra o que está travando você e receba o seu <b>Plano de Palavras personalizado</b>: o que dizer, do seu jeito, quando uma mulher bonita aparecer.',
-  ch:'Sabe por que você trava?',
-  h:'{n}, o seu {plano} está pronto',
-  p:'Foi por isso que eu criei o <b>Protocolo Hermes: o Gabarito das Abordagens Invertidas</b>, o único protocolo de sedução do Brasil guiado por inteligência artificial que ajuda um tímido que evita a virar um homem que atrai.',
-  c:['Quero meu acesso agora','Garantir meu Protocolo Hermes','Quero parar de travar agora'],
-  fh:'Lembra: não é aparência nem dinheiro.',
-  fp:'Você só precisa parar de fugir… e saber o que dizer. Porque quando isso acontecer, você não vai precisar tocar nela. Ela é quem vai te tocar.'},
- B:{peso:1,nome:'Menos esforço: Mapa da Conversa + Roteiro de Conversa',
-  quiz:'Mapa da Conversa',tag:'Teste gratuito',plano:'Roteiro de Conversa',
-  intro:'Responda em 3 minutos e receba o seu <b>Roteiro de Conversa personalizado</b>: o que falar, pronto pra usar, quando uma mulher bonita aparecer. Sem cantada e sem decorar nada.',
-  ch:'Você não precisa de coragem. Precisa saber o que dizer.',
-  h:'Sem cantada. Sem livro. Sem curso. Só o código na sua IA.',
-  p:'{n}, o seu {plano} está pronto. O <b>Protocolo Hermes: o Gabarito das Abordagens Invertidas</b> transforma a IA que você já usa no seu mestre particular de conquista: você ensaia antes de chegar nela e recebe o que falar, passo a passo. Ele nunca te julga e nunca te rejeita.',
-  c:['Quero meu acesso agora','Quero começar a treinar','Quero saber o que dizer'],
-  fh:'Lembra: você não precisa de dom nenhum.',
-  fp:'Precisa de alguém que te diga o que falar, na hora certa. Agora você tem. E quando isso acontecer, é ela quem vai te tocar.'},
- C:{peso:1,oferta:1,nome:'Ciclo + oferta primeiro: Teste da Trava + Plano Anti-Branco',
-  quiz:'Teste da Trava',tag:'Teste gratuito',plano:'Plano Anti-Branco',
-  intro:'Descubra em 3 minutos o que faz você travar na frente de uma mulher bonita e receba o seu <b>Plano Anti-Branco personalizado</b>, pra nunca mais ficar sem saber o que dizer.',
-  ch:'O que te trava tem nome.',
-  h:'{n}, cada conversa que você puxa faz o medo encolher',
-  p:'Os psicólogos de Oxford mostraram: o medo diminui quando você para de evitar. O problema é dar branco na hora. O <b>Protocolo Hermes: o Gabarito das Abordagens Invertidas</b> resolve isso: com o gabarito na mão, não dá branco. É uma IA que te diz o que falar, pra você quebrar a <b>Síndrome Sombria da Evitação</b> conversa por conversa.',
-  c:['Quero quebrar esse ciclo','Quero começar hoje','Quero parar de fugir agora'],
-  fh:'Lembra: cada fuga deixa a próxima mais difícil.',
-  fp:'E cada conversa deixa a próxima mais fácil. Você só precisa saber o que dizer na primeira. Daí em diante, é ela quem vai te tocar.'},
- D:{peso:1,nome:'Homem comum: Teste da Atração + Mapa da Atração',
-  quiz:'Teste da Atração',tag:'Teste gratuito',plano:'Mapa da Atração',
-  intro:'Responda em 3 minutos e descubra por que não é aparência nem dinheiro que faz uma mulher bonita se interessar por você. No final, você recebe o seu <b>Mapa da Atração personalizado</b>.',
-  ch:'Não é altura, aparência nem dinheiro.',
-  h:'{n}, não é altura, aparência nem dinheiro',
-  p:'O Gabriel tem 1,63 m e numa festa ficou com 8 mulheres, enquanto o amigo de 1,93 m ficou com 3. O amigo chegava tentando impressionar. O Gabriel fazia o contrário. O <b>Protocolo Hermes: o Gabarito das Abordagens Invertidas</b> te dá isso pronto, direto na IA que você já usa.',
-  c:['Quero saber o que dizer','Quero o meu acesso','Quero ser esse cara'],
-  fh:'Lembra: é cara comum que sai com mulher linda.',
-  fp:'Não por ser galã nem rico, mas por saber o que dizer. Agora é a sua vez. Ela é quem vai te tocar.'},
- E:{peso:1,nome:'Paradoxo: Teste do Paradoxo + Plano Invertido',
-  topo:['Paradoxo de','Aristóteles'],quiz:'Teste do Paradoxo',tag:'Teste gratuito',plano:'Plano Invertido',
-  intro:'Quem tenta seduzir não seduz. Responda em 3 minutos, descubra qual erro está afastando as mulheres de você e receba o seu <b>Plano Invertido personalizado</b>, baseado num princípio de Aristóteles.',
-  ch:'Quanto mais você tenta, mais ela se afasta. E mais você foge.',
-  h:'{n}, quem tenta seduzir não seduz. Quem domina as palavras, atrai.',
-  p:'Esse é o <b>Paradoxo de Aristóteles</b>, o mesmo princípio que os mentalistas usam pra prender uma plateia inteira sem encostar em ninguém. O <b>Protocolo Hermes: o Gabarito das Abordagens Invertidas</b> coloca isso na IA que você já usa e te diz exatamente o que falar.',
-  c:['Quero dominar as palavras','Quero o Protocolo Hermes','Quero que ela venha até mim'],
-  fh:'Lembra: ela não é convencida na insistência.',
-  fp:'Ela é movida pela emoção que as suas palavras despertam. Quando você domina isso, não precisa tocar nela. Ela é quem vai te tocar.'}
+ A:{peso:1,nome:'Benefício direto + prazo',
+  h1:'Pare de dar branco na frente de mulher bonita: sinta a diferença em 15 dias com a <span class="hl">Abordagem Invertida</span>'},
+ B:{peso:1,nome:'Diagnóstico',
+  h1:'Descubra em 3 minutos por que você trava na frente de uma mulher bonita (e o que dizer no lugar)'},
+ C:{peso:1,nome:'Paradoxo e curiosidade',
+  h1:'Quem tenta seduzir não seduz. Descubra o <span class="hl">Paradoxo de Aristóteles</span> que faz ela se interessar por você'},
+ D:{peso:1,nome:'Homem comum: não é aparência nem dinheiro',
+  h1:'Não é altura, aparência nem dinheiro: descubra o que faz uma mulher bonita se interessar por você'},
+ E:{peso:1,nome:'Papéis invertidos',
+  h1:'Pare de correr atrás: com a <span class="hl">Abordagem Invertida</span>, é ela quem tenta provar o valor dela pra você'}
 };
 const pickV=()=>{
  const q=(new URLSearchParams(location.search).get('v')||'').toUpperCase();
@@ -185,8 +160,8 @@ const pickV=()=>{
  const on=Object.keys(VAR).filter(k=>VAR[k].peso>0),tot=on.reduce((t,k)=>t+VAR[k].peso,0);
  let x=Math.random()*tot;v=on.find(k=>(x-=VAR[k].peso)<0)||on[0];
  try{localStorage.setItem('hermes_v',v)}catch(e){}return v};
-const V=pickV(),CV=VAR[V];
-// Nome no topo da página: ['primeira parte','parte em vermelho']. Cada variação pode ter o seu em topo:[…]
+const V=pickV(),CV={...BASE,...VAR[V]};
+// Nome no topo da página: ['primeira parte','parte em vermelho'] (em BASE.topo)
 const TOPO=CV.topo||['Abordagens','Invertidas'];
 document.getElementById('topo').innerHTML=TOPO[0]+' <span>'+TOPO[1]+'</span>';
 document.title=CV.quiz+' – '+TOPO.join(' ');
@@ -212,7 +187,7 @@ const ic={
 // Depois do quiz: análise → RESULTADO (nível de evitação) → plano quase pronto (agora x objetivo) → página do vídeo.
 // Cada tela dispara um evento no pixel (Quiz01_idade, Quiz02_sit…) pra saber em que pergunta o lead saiu.
 const Q=[
- {id:'idade',t:'start',h:'{quiz}',p:'{intro}',o:[['🧑','18 a 24 anos'],['👨','25 a 34 anos'],['🧔','35 a 44 anos'],['👴','45 anos ou mais']]},
+ {id:'idade',t:'start',h:()=>CV.h1,p:'{intro}',o:[['🧑','18 a 24 anos'],['👨','25 a 34 anos'],['🧔','35 a 44 anos'],['👴','45 anos ou mais']]},
  {id:'sit',h:'Como está sua vida amorosa hoje?',o:[['🕰️','Solteiro há bastante tempo'],['💔','Saí de um término recente'],['🔁','Saio às vezes, mas nada vai pra frente'],['😔','Nunca tive o relacionamento que eu queria']]},
  {id:'objetivo',h:'Qual é o seu maior objetivo hoje?',g:1,o:[['❤️','Encontrar um grande amor'],['🔥','Ficar com mais mulheres'],['👑','Subir o nível das mulheres com quem eu fico'],['🗣️','Aprender a chegar numa mulher sem travar']]},
  {id:'quantas',h:'Com quantas mulheres você já ficou na vida?',p:'Responda sem vergonha: ninguém vai ver.',o:[['😶','Nenhuma até hoje'],['🤏','Poucas, dá pra contar nos dedos'],['😕','Algumas, mas quase nunca as que eu queria'],['🔁','Várias, mas nenhuma que eu queria de verdade']]},
@@ -289,7 +264,7 @@ function render(){
  let h=`<div class="wrap">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="bar" role="progressbar" aria-label="Progresso do teste"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
  const title=T(q.h);
  const opts=()=>`<div class="opts ${q.g?'grid2':''}">`+q.o.map((o,k)=>{const l=T(Array.isArray(o)?o[1]:o);return `<button class="opt${S.a[q.id]===k?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?(ic[o[0]]||`<span class="emo" aria-hidden="true">${o[0]}</span>`):''}<span>${l}</span></button>`}).join('')+'</div>';
- if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1><p>${T(q.p)}</p></div><h2 class="sm">Selecione sua idade para começar 👇</h2>${opts()}<p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
+ if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1><p>${T(q.p)}</p></div><h2 class="sm">Escolha sua idade pra montar o seu Plano Invertido 👇</h2>${opts()}<p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
  else if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${q.x||''}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='chart'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${chart()}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote">${DEPOIMENTO}</div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
