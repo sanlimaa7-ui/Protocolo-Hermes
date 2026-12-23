@@ -54,7 +54,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
   1. Mensagens Magnéticas: o que mandar depois do número, R$ 17,90 (produto `z2ht9ez`, oferta `ivQSu8`, Relacionamentos)
   2. Noite a Dois: do carro até a porta do quarto, R$ 19,90 (produto `a5wx9wy`, oferta `t8vYlM`, Relacionamentos)
   3. Controle Total: Kegel para Homens, R$ 14,90 (produto `ym73u9k`, oferta `zW0gVn`, Sexualidade). Promessa moderada, com aviso de procurar urologista; nada de "malhe o pênis".
-  - PDFs em `VSL Texto/Order bumps/` (fonte `fonte/montar.py`, reaproveita o visual dos bônus). Em 2026-12-23: Noite a Dois e Controle Total anexados (produto em análise na Greenn); Mensagens Magnéticas escrito, à espera da leitura do San para anexar. O de Mensagens entrega só princípios, sem prompt de IA: a aplicação pronta fica para o upsell.
+  - PDFs em `VSL Texto/Order bumps/` (fonte `fonte/montar.py`, reaproveita o visual dos bônus). Em 2026-12-23: os 3 PDFs anexados (produtos em análise na Greenn). O de Mensagens entrega só princípios, sem prompt de IA: a aplicação pronta fica para o upsell.
   - Falta: montar os 3 links com bump (um por preço, mesmos bumps nos três) e trocar os `checkout` de `OFERTAS`. O podcast recomenda validar a oferta sem bump primeiro.
 
 ## VTurb (vídeo e teste A/B de preço)
