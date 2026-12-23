@@ -54,6 +54,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 - WhatsApp num **portfólio do Meta Business separado** da SANAPSE EDUC, para um bloqueio não atingir a conta de anúncios. A política do WhatsApp proíbe "facilitar namoro online": descrever como coaching de comunicação.
 - Cérebro: Claude, modelo em `COPILOTO_MODELO` (padrão `claude-opus-5-5`; o `claude-haiku-5-5` sai ~40x mais barato, comparar no piloto). Memória no Upstash Redis; não guarda imagem nem áudio. "APAGAR TUDO" apaga os dados do cliente.
 - Piloto com o número de teste grátis da Meta e só os números de `COPILOTO_LIBERADOS`. Antes de vender: chip novo, verificação do negócio, postback da Greenn liberando compradores, termos de uso.
+- **Recuperação massiva do upsell (decisão do San, 2026-12-23):** quem comprar só o front recebe, logo após o pagamento, o e-mail "acesse sua primeira aula". A "aula" é uma VSL nova do upsell. Depois vêm e-mails e WhatsApp até comprar o upsell. Gatilho: postback da Greenn → `/api/greenn` (a fazer), que também libera o número de quem comprou o upsell. Falta: ferramenta de e-mail, template de marketing do WhatsApp aprovado pela Meta (pago e com opt-in), roteiro da VSL-aula e a página dela.
 - Chaves só na Vercel (o San coloca). Nunca no chat nem no Git.
 
 ## REGRAS OBRIGATÓRIAS (o San definiu, não negociar)
