@@ -233,7 +233,7 @@ async function poll(statusUrl, { intervalMs = 5000, timeoutMs = 20 * 60 * 1000 }
   while (Date.now() - t0 < timeoutMs) {
     const s = await api('GET', statusUrl);
     if (s.status !== last) { console.log(`  status: ${s.status}`); last = s.status; }
-    if (TERMINAL.has(s.status)) return s;
+    if (TERMINAL.has(s.status)) { if (s.status !== "completed") console.log(`  request_id resposta: ${JSON.stringify(s).slice(0, 500)}`); return s; }
     await new Promise((r) => setTimeout(r, intervalMs));
   }
   throw new Error(`Tempo esgotado esperando ${statusUrl}. Retome depois com --resume <request_id>.`);
