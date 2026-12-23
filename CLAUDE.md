@@ -49,7 +49,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 - Produto "Protocolo Hermes: O Gabarito das Abordagens Invertidas" (id `6n6aqdq`, garantia 7 dias), 3 ofertas com checkout abrindo à vista (até 12x). Em 2026-12-23 os links foram para `OFERTAS`:
   - R$ 37,90 `NDzdBf`: https://payfast.greenn.com.br/216736/offer/NDzdBf
   - R$ 47,90 `6Rkd01`: https://payfast.greenn.com.br/216736/offer/6Rkd01
-  - R$ 57,90 `RUCeCp` (oferta padrão): https://payfast.greenn.com.br/216736/offer/RUCeCp. Foi renomeada em 2026-12-23 e voltou para "em revisão" na Greenn: conferir a aprovação antes de mandar tráfego.
+  - R$ 57,90 `RUCeCp` (oferta padrão): https://payfast.greenn.com.br/216736/offer/RUCeCp. Renomeada em 2026-12-23 e aprovada de novo pela Greenn no mesmo dia.
 - Order bumps criados em 2026-12-23 como produtos (tipo curso, garantia 7 dias), **ainda fora do checkout**. A Retórica Proibida saiu; o Kegel entrou. Ordem no checkout:
   1. Mensagens Magnéticas: o que mandar depois do número, R$ 17,90 (produto `z2ht9ez`, oferta `ivQSu8`, Relacionamentos)
   2. Noite a Dois: do carro até a porta do quarto, R$ 19,90 (produto `a5wx9wy`, oferta `t8vYlM`, Relacionamentos)
