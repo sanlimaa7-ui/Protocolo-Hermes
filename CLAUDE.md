@@ -20,7 +20,8 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Clipes gerados | `~/EDIT-IA-PRO/videos` |
 | Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); a v27 foi gravada e montada (3 preços, escassez pelo preço promocional, sem vagas). Em 2026-12-19: **v35 é a atual** (produto: "Protocolo Hermes: o Gabarito das Abordagens Invertidas"), 14 falas novas para o San gravar e inserir no áudio da v27; revelação do preço perto de 6:50. Em 2026-12-22: v36 (saiu "e pela confiança que ele passa") e v37 (saiu "porque o valor real é R$ 197" no aviso de sair para decidir depois; o R$ 197 continua na ancoragem). Ainda em 2026-12-22: v38 (garantia regravada pelo San: "é só pedir o reembolso… sem nenhuma burocracia… eu não mereço o seu dinheiro suado"; a VSL ficou com 9:35) e v39 (volta a fala "o homem que usa as palavras com leveza… tem a resposta na ponta da língua… é nesse que ela não para de pensar", da v11, antes de "Esse é o paradoxo"; o San vai gravar e converter para o Elvis). Em 2026-12-23: v40 (o depoimento do André vira o do Caio, 36 anos; a página mostra os dois) e **v41 é a atual** ("ela com certeza vai rir" vira "ela vai rir", cortado da gravação, sem regravar) |
 | Bônus do Hermes (3 PDFs) | `VSL Texto/Bonus/` neste PC (não vai para o Git). Fonte: `fonte/montar.py`. Não podem entregar o conteúdo dos order bumps (Mensagens Magnéticas, Noite a Dois, Controle Total/Kegel) |
-| Order bumps (capas) | `VSL Texto/Order bumps/capas/` (não vai para o Git). Fonte: `capa.html?c=1..3`, print com o Chrome headless em 1080×1080 |
+| Order bumps (capas) | `VSL Texto/Order bumps/capas/` (não vai para o Git). Fonte: `capa.html?c=1..4` (4 = capa do upsell), print com o Chrome headless em 1080×1080 |
+| Upsell Copiloto de Conversas | `VSL Texto/Upsell Copiloto/` (não vai para o Git): o código (`Copiloto de Conversas - codigo.txt`, a fonte que vale), o guia em PDF (fonte `fonte/montar.py`, que lê o código do .txt) e a capa |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
 
 ## As 6 etapas do funil e como o Claude opera cada uma
@@ -56,6 +57,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
   3. Controle Total: Kegel para Homens, R$ 14,90 (produto `ym73u9k`, oferta `zW0gVn`, Sexualidade). Promessa moderada, com aviso de procurar urologista; nada de "malhe o pênis".
   - PDFs em `VSL Texto/Order bumps/` (fonte `fonte/montar.py`, reaproveita o visual dos bônus). Em 2026-12-23: os 3 PDFs anexados (produtos em análise na Greenn). O de Mensagens entrega só princípios, sem prompt de IA: a aplicação pronta fica para o upsell.
   - Falta: montar os 3 links com bump (um por preço, mesmos bumps nos três) e trocar os `checkout` de `OFERTAS`. O podcast recomenda validar a oferta sem bump primeiro.
+- Upsell "Copiloto de Conversas" (2026-12-23): código para colar no ChatGPT/Gemini; ele manda o print da conversa e recebe termômetro + 3 mensagens prontas + quando mandar. Aplica as leis do bump Mensagens Magnéticas (o bump ensina, o upsell escreve). Código, guia e capa prontos; capa já subiu na Greenn. **Produto ainda não criado**: espera o "ok" do San e o preço (sugestão R$ 67,90). Falta também a página do upsell (1 clique, configurar no painel).
 
 ## VTurb (vídeo e teste A/B de preço)
 
