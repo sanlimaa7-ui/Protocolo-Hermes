@@ -2,10 +2,17 @@
   "name": "protocolo-hermes",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "avatar": "node scripts/higgsfield-avatar.mjs",
     "avatar:dry": "node scripts/higgsfield-avatar.mjs --dry-run",
-    "avatar:estimate": "node scripts/higgsfield-avatar.mjs --estimate"
+    "avatar:estimate": "node scripts/higgsfield-avatar.mjs --estimate",
+    "copiloto:teste": "node scripts/copiloto-teste.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@vercel/functions": "^4.0.8"
   }
 }

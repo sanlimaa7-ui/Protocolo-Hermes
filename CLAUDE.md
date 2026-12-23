@@ -21,6 +21,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); a v27 foi gravada e montada (3 preços, escassez pelo preço promocional, sem vagas). Em 2026-12-19: **v35 é a atual** (produto: "Protocolo Hermes: o Gabarito das Abordagens Invertidas"), 14 falas novas para o San gravar e inserir no áudio da v27; revelação do preço perto de 6:50. Em 2026-12-22: v36 (saiu "e pela confiança que ele passa") e v37 (saiu "porque o valor real é R$ 197" no aviso de sair para decidir depois; o R$ 197 continua na ancoragem). Ainda em 2026-12-22: v38 (garantia regravada pelo San: "é só pedir o reembolso… sem nenhuma burocracia… eu não mereço o seu dinheiro suado"; a VSL ficou com 9:35) e v39 (volta a fala "o homem que usa as palavras com leveza… tem a resposta na ponta da língua… é nesse que ela não para de pensar", da v11, antes de "Esse é o paradoxo"; o San vai gravar e converter para o Elvis). Em 2026-12-23: v40 (o depoimento do André vira o do Caio, 36 anos; a página mostra os dois) e **v41 é a atual** ("ela com certeza vai rir" vira "ela vai rir", cortado da gravação, sem regravar) |
 | Bônus do Hermes (3 PDFs) | `VSL Texto/Bonus/` neste PC (não vai para o Git). Fonte: `fonte/montar.py`. Não podem entregar o conteúdo dos order bumps (Retórica Proibida, Mensagens Magnéticas, Noite a Dois) |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
+| Copiloto no WhatsApp (upsell) | `api/whatsapp.js` + `copiloto/`. Guia de ligar: `docs/copiloto-whatsapp.md`. Teste: `node scripts/copiloto-teste.mjs` |
 
 ## As 6 etapas do funil e como o Claude opera cada uma
 
@@ -45,6 +46,15 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 - Teste: R$ 37,90 × R$ 47,90 × R$ 57,90, um vídeo por preço, um único código de teste A/B na página (`EMBED`). O VTurb sorteia o vídeo e a página mostra o preço e o checkout dele (`OFERTAS`).
 - Decidir pela **receita por visualização**, não só pela conversão. Para empatar com 100 vendas a 37,90, bastam 80 a 47,90 ou 66 a 57,90.
 - Iniciar um teste não tem volta (só dá para apagar, e apagar perde os resultados). Pedir "ok" do San antes de iniciar, apagar ou mudar a divisão do tráfego.
+
+## Copiloto no WhatsApp (upsell)
+
+- Decidido em 2026-12-23: o upsell é um número de WhatsApp nosso, na **API oficial da Meta**. O cliente encaminha as mensagens dela e recebe o termômetro + 3 opções (uma por mensagem, para copiar) + botões "Mandei a 1ª/2ª/3ª". Ele copia e cola; encaminhar a nossa resposta para ela mostra "Encaminhada".
+- O código do Copiloto para colar no ChatGPT (`VSL Texto/Upsell Copiloto/`) vira o downsell "faça você mesmo".
+- WhatsApp num **portfólio do Meta Business separado** da SANAPSE EDUC, para um bloqueio não atingir a conta de anúncios. A política do WhatsApp proíbe "facilitar namoro online": descrever como coaching de comunicação.
+- Cérebro: Claude, modelo em `COPILOTO_MODELO` (padrão `claude-opus-5-5`; o `claude-haiku-5-5` sai ~40x mais barato, comparar no piloto). Memória no Upstash Redis; não guarda imagem nem áudio. "APAGAR TUDO" apaga os dados do cliente.
+- Piloto com o número de teste grátis da Meta e só os números de `COPILOTO_LIBERADOS`. Antes de vender: chip novo, verificação do negócio, postback da Greenn liberando compradores, termos de uso.
+- Chaves só na Vercel (o San coloca). Nunca no chat nem no Git.
 
 ## REGRAS OBRIGATÓRIAS (o San definiu, não negociar)
 
