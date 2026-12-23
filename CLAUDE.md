@@ -37,7 +37,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 - Eventos com parâmetro `variant`: PageView, QuizStart, QuizNN_id (um por tela), QuizComplete, ResultView, SalesVisible, InitiateCheckout.
 - SalesVisible e InitiateCheckout levam também `preco`, `value` e `currency`. O checkout recebe `utm_content=hermes-X-pNN` (variação + preço).
 - `VideoSemOferta` no pixel = o VTurb tocou um vídeo que não está em `OFERTAS` (corrigir na hora).
-- Pendente: os 3 links de checkout (`OFERTAS`) e o evento de compra, que vem da plataforma de checkout.
+- Pendente: o evento de compra, que vem da Greenn (pixel do Meta no painel dela).
 
 ## Greenn (checkout)
 
@@ -45,7 +45,10 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 - Conexão: servidor MCP oficial `https://apiadm.greenn.com.br/mcp/greenn`, como conector personalizado no claude.ai (aparece como `claude.ai Greenn`), conectado em 2026-12-23. Login por e-mail e senha (a conta criada pelo Google precisou de senha nova pelo "Esqueci minha senha"). Ajuda: https://greenn.com.br/ajuda/vendo/conectando-a-greenn-ao-claude-e-outras-ias-mcp/
 - O MCP lista, cria e edita produtos e ofertas (preço, parcelamento) e lê vendas. Não faz saque, reembolso, nem mexe em vendas. Order bump, pixel do Meta e webhook do VTurb não aparecem nas ações: fazer no painel.
 - Regra: criar ou editar produto/oferta só depois de mostrar a prévia ao San e receber "ok" para aquela mudança.
-- Próximo passo: produto "Protocolo Hermes: o Gabarito das Abordagens Invertidas" com 3 ofertas (R$ 37,90, R$ 47,90, R$ 57,90), links de checkout em `OFERTAS`.
+- Produto "Protocolo Hermes: O Gabarito das Abordagens Invertidas" (id `6n6aqdq`, garantia 7 dias), 3 ofertas com checkout abrindo à vista (até 12x). Em 2026-12-23 os links foram para `OFERTAS`:
+  - R$ 37,90 `NDzdBf`: https://payfast.greenn.com.br/216736/offer/NDzdBf
+  - R$ 47,90 `6Rkd01`: https://payfast.greenn.com.br/216736/offer/6Rkd01
+  - R$ 57,90 `RUCeCp` (oferta padrão): https://payfast.greenn.com.br/216736/offer/RUCeCp. Foi renomeada em 2026-12-23 e voltou para "em revisão" na Greenn: conferir a aprovação antes de mandar tráfego.
 
 ## VTurb (vídeo e teste A/B de preço)
 
