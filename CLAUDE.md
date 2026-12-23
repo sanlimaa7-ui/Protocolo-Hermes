@@ -19,7 +19,8 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Pasta de edição de vídeo (skills, APIs, clipes) | `~/EDIT-IA-PRO` (Mac: `/Users/<você>/EDIT-IA-PRO`, Windows: `C:\Users\<você>\EDIT-IA-PRO`). Fica fora do repo e é liberada pelo `.claude/settings.local.json` |
 | Clipes gerados | `~/EDIT-IA-PRO/videos` |
 | Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); a v27 foi gravada e montada (3 preços, escassez pelo preço promocional, sem vagas). Em 2026-12-19: **v35 é a atual** (produto: "Protocolo Hermes: o Gabarito das Abordagens Invertidas"), 14 falas novas para o San gravar e inserir no áudio da v27; revelação do preço perto de 6:50. Em 2026-12-22: v36 (saiu "e pela confiança que ele passa") e v37 (saiu "porque o valor real é R$ 197" no aviso de sair para decidir depois; o R$ 197 continua na ancoragem). Ainda em 2026-12-22: v38 (garantia regravada pelo San: "é só pedir o reembolso… sem nenhuma burocracia… eu não mereço o seu dinheiro suado"; a VSL ficou com 9:35) e v39 (volta a fala "o homem que usa as palavras com leveza… tem a resposta na ponta da língua… é nesse que ela não para de pensar", da v11, antes de "Esse é o paradoxo"; o San vai gravar e converter para o Elvis). Em 2026-12-23: v40 (o depoimento do André vira o do Caio, 36 anos; a página mostra os dois) e **v41 é a atual** ("ela com certeza vai rir" vira "ela vai rir", cortado da gravação, sem regravar) |
-| Bônus do Hermes (3 PDFs) | `VSL Texto/Bonus/` neste PC (não vai para o Git). Fonte: `fonte/montar.py`. Não podem entregar o conteúdo dos order bumps (Retórica Proibida, Mensagens Magnéticas, Noite a Dois) |
+| Bônus do Hermes (3 PDFs) | `VSL Texto/Bonus/` neste PC (não vai para o Git). Fonte: `fonte/montar.py`. Não podem entregar o conteúdo dos order bumps (Mensagens Magnéticas, Noite a Dois, Controle Total/Kegel) |
+| Order bumps (capas) | `VSL Texto/Order bumps/capas/` (não vai para o Git). Fonte: `capa.html?c=1..3`, print com o Chrome headless em 1080×1080 |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
 
 ## As 6 etapas do funil e como o Claude opera cada uma
@@ -49,6 +50,11 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
   - R$ 37,90 `NDzdBf`: https://payfast.greenn.com.br/216736/offer/NDzdBf
   - R$ 47,90 `6Rkd01`: https://payfast.greenn.com.br/216736/offer/6Rkd01
   - R$ 57,90 `RUCeCp` (oferta padrão): https://payfast.greenn.com.br/216736/offer/RUCeCp. Foi renomeada em 2026-12-23 e voltou para "em revisão" na Greenn: conferir a aprovação antes de mandar tráfego.
+- Order bumps criados em 2026-12-23 como produtos (tipo curso, garantia 7 dias), **ainda fora do checkout**. A Retórica Proibida saiu; o Kegel entrou. Ordem no checkout:
+  1. Mensagens Magnéticas: o que mandar depois do número, R$ 17,90 (produto `z2ht9ez`, oferta `ivQSu8`, Relacionamentos)
+  2. Noite a Dois: do carro até a porta do quarto, R$ 19,90 (produto `a5wx9wy`, oferta `t8vYlM`, Relacionamentos)
+  3. Controle Total: Kegel para Homens, R$ 14,90 (produto `ym73u9k`, oferta `zW0gVn`, Sexualidade). Promessa moderada, com aviso de procurar urologista; nada de "malhe o pênis".
+  - Falta: escrever os 3 PDFs e anexar (`attach_product_file`), e depois montar os 3 links com bump (um por preço, mesmos bumps nos três) e trocar os `checkout` de `OFERTAS`. O podcast recomenda validar a oferta sem bump primeiro.
 
 ## VTurb (vídeo e teste A/B de preço)
 
