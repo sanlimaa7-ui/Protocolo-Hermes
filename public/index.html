@@ -47,8 +47,10 @@ input:focus{outline:none;border-color:var(--acc)}
 .hero p{font-size:18px}
 .pill{display:inline-block;background:var(--onacc);color:var(--acc2);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:700;margin-bottom:14px}
 .fill{display:inline-block;background:#fff3a8;color:#3a2a00;border-radius:6px;padding:0 6px;font-weight:700;font-size:.9em}
-.info{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px}
-.info .big{font-family:Syne,sans-serif;font-size:26px;line-height:1.15;margin-bottom:12px}
+.info{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px}
+.info .big{font-family:Syne,sans-serif;font-size:21px;line-height:1.2;margin-bottom:10px}
+.info .fig svg{width:auto;max-width:100%;max-height:170px;margin:0 auto}
+.grid2 .opt:last-child:nth-child(odd){grid-column:1/-1;min-height:96px}
 .quote{border-left:4px solid var(--acc);padding:6px 0 6px 16px;margin:16px 0;color:var(--acc2)}
 .load li{list-style:none;padding:10px 0;border-bottom:1px solid var(--line);color:var(--mute)}
 .load li.done{color:var(--ink)}.load li.done::before{content:"✓ ";color:var(--ok);font-weight:800}
@@ -223,7 +225,7 @@ const Q=[
  {id:'insta',h:'Você já seguiu uma mulher no Instagram… e ela nunca te seguiu de volta?',o:[['💔','Sim, e isso me deixa mal'],['🫥','Sim, já me acostumei a ser ignorado'],['👀','Sim, e fico vendo os stories sem coragem de responder'],['🙈','Eu nem sigo: já sei que ela não vai seguir']]},
  {id:'msg',h:'E quando a conversa vai pro WhatsApp ou Instagram, o que costuma acontecer?',o:[['👻','Ela some depois de algumas mensagens'],['⏳','Demoro horas pensando no que responder'],['📵','Fico no vácuo'],['🤷','Nem chego a pegar o contato']]},
  {id:'vezes',h:'Quantas vezes você já pensou “eu devia ter falado com ela”?',o:[['♾️','Perdi a conta'],['📅','Toda semana'],['🗓️','Pelo menos uma vez por mês'],['🧠','Algumas vezes, e não esqueço nenhuma']]},
- {id:'perdeu',h:'Você já viu uma mulher que você queria ficar com outro cara… porque você não falou nada?',o:[['💔','Sim, e dói até hoje'],['🔁','Sim, mais de uma vez'],['😞','Sim, e o cara nem era melhor que eu'],['🙈','Eu nem fico pra ver, vou embora antes']]},
+ {id:'perdeu',h:'Você já viu uma mulher que você queria ficando com outro cara… porque você não falou nada?',o:[['💔','Sim, e dói até hoje'],['🔁','Sim, mais de uma vez'],['😞','Sim, e o cara nem era melhor que eu'],['🙈','Eu nem fico pra ver, vou embora antes']]},
  {id:'ciclo',t:'info',x:FIG.ciclo,h:'{ch}',p:'<div class="big">Toda vez que você foge, sente alívio. E o seu cérebro aprende: “fugir é o que me mantém seguro”.</div>Por isso cada fuga deixa a próxima mais difícil. Não é falta de beleza nem de dinheiro: é um ciclo. Eu chamo isso de <b>Síndrome Sombria da Evitação</b>. E ciclo se quebra.',b:'Faz sentido, continuar'},
  {id:'desejado',h:'Quando foi a última vez que você se sentiu desejado por uma mulher?',o:[['🙂','Faz menos de 1 ano'],['⌛','De 1 a 3 anos atrás'],['🥀','Mais de 3 anos'],['❓','Nem me lembro']]},
  {id:'futuro',h:'Se nada mudar, como você se vê daqui a 5 anos?',o:[['🪑','Sozinho, vendo os outros com quem eu queria estar'],['😶','Com alguém só por medo de ficar sozinho'],['🔁','Com os mesmos arrependimentos de hoje'],['😣','Não quero nem imaginar']]},
@@ -313,7 +315,7 @@ function result(){
  stepTxt.textContent='Seu resultado';px('ResultView',1);
  const p=level(),ins=['a sua altura','o seu corpo ou o seu peso','o seu dinheiro ou o seu status','a sua aparência','não saber o que falar'][S.a.inseguro]??'a sua aparência';
  app.innerHTML=`<div class="res"><div class="wrap">
- <span class="pill">${V==='A'?'Raio-X':'Resultado'} de ${nm()}</span>
+ <span class="pill">Resultado de ${nm()}</span>
  <h1>Parabéns, ${nm()}: você concluiu o seu teste</h1><p>O seu tipo é <b>${tipo()[0]}</b>. E o seu nível de evitação está te afastando do que você mais quer: <b>${esc(lab('objetivo','Chegar numa mulher sem travar').replace(/^./,c=>c.toLowerCase()))}</b>.</p>
  <div class="meter"><div class="mtop"><span>Nível de evitação</span><b id="mv">0%</b></div>
   <div class="mbar"><i id="mi" style="width:0"></i><em id="mk" style="left:0"></em></div>
@@ -327,7 +329,7 @@ function result(){
   <div><span>Maior insegurança</span><b>${esc(lab('inseguro','Aparência'))}</b></div></div>
  <p>A boa notícia: evitação não é personalidade. É um ciclo, e ciclo se quebra.</p>
  <button class="btn" id="next">Ver como quebrar esse ciclo →</button></div></div>`;
- requestAnimationFrame(()=>setTimeout(()=>{if(!document.getElementById('mi'))return;document.getElementById('mi').style.width=p+'%';document.getElementById('mk').style.left=`calc(${p}% - 3px)`;let v=0;const t=setInterval(()=>{const mv=document.getElementById('mv');if(!mv)return clearInterval(t);v=Math.min(p,v+2);mv.textContent=v+'%';if(v>=p)clearInterval(t)},20)},150));
+ setTimeout(()=>{if(!document.getElementById('mi'))return;document.getElementById('mi').style.width=p+'%';document.getElementById('mk').style.left=`calc(${p}% - 3px)`;let v=0;const t=setInterval(()=>{const mv=document.getElementById('mv');if(!mv)return clearInterval(t);v=Math.min(p,v+2);mv.textContent=v+'%';if(v>=p)clearInterval(t)},20)},150);
  document.getElementById('next').onclick=()=>{if(free(350))nextPhase()};
 }
 function plan(){
