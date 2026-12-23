@@ -39,6 +39,14 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 - `VideoSemOferta` no pixel = o VTurb tocou um vídeo que não está em `OFERTAS` (corrigir na hora).
 - Pendente: os 3 links de checkout (`OFERTAS`) e o evento de compra, que vem da plataforma de checkout.
 
+## Greenn (checkout)
+
+- Escolhida em 2026-12-23: menor taxa (4,99% + R$ 1,00; a R$ 37,90 sobram R$ 35,01, contra R$ 32,00 na Kiwify), Pix liberado no mesmo dia, cartão em 30 dias. Integra com o VTurb por webhook.
+- Conexão: servidor MCP oficial `https://apiadm.greenn.com.br/mcp/greenn`, como conector personalizado no claude.ai (aparece como `claude.ai Greenn`), conectado em 2026-12-23. Login por e-mail e senha (a conta criada pelo Google precisou de senha nova pelo "Esqueci minha senha"). Ajuda: https://greenn.com.br/ajuda/vendo/conectando-a-greenn-ao-claude-e-outras-ias-mcp/
+- O MCP lista, cria e edita produtos e ofertas (preço, parcelamento) e lê vendas. Não faz saque, reembolso, nem mexe em vendas. Order bump, pixel do Meta e webhook do VTurb não aparecem nas ações: fazer no painel.
+- Regra: criar ou editar produto/oferta só depois de mostrar a prévia ao San e receber "ok" para aquela mudança.
+- Próximo passo: produto "Protocolo Hermes: o Gabarito das Abordagens Invertidas" com 3 ofertas (R$ 37,90, R$ 47,90, R$ 57,90), links de checkout em `OFERTAS`.
+
 ## VTurb (vídeo e teste A/B de preço)
 
 - Conexão: servidor MCP oficial `https://mcp.vturb.com/mcp`, como conector personalizado no claude.ai (Configurações → Conectores), sem chave; vale em qualquer PC. Não usar `claude mcp add`: o login pelo terminal dá 403, porque o site do VTurb recusa o retorno para localhost (testado em 2026-12-18). Docs: https://docs.vturb.com/llms.txt
