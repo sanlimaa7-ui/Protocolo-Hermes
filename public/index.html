@@ -177,8 +177,14 @@ document.title=CV.quiz+' – '+TOPO.join(' ');
 document.documentElement.dataset.v=V;
 // Pixel do Meta. Todo evento leva {variant:'A'..'E'} pra separar os resultados no Gerenciador de Eventos.
 if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq.disablePushState=true;fbq('init',PIXEL_ID);fbq('track','PageView',{variant:V})}
+// Contador próprio do funil (dashboard): cada passo conta 1 vez por sessão, separado por manchete, criativo (utm_term) e preço.
+// Não conta no #rascunho nem abrindo o arquivo direto, para os testes do San não sujarem os números.
+const CR=(()=>{let c=new URLSearchParams(location.search).get('utm_term');try{if(c)sessionStorage.setItem('hermes_cr',c);else c=sessionStorage.getItem('hermes_cr')}catch(e){}return(c||'direto').slice(0,40)})();
+const conta=(ev,preco)=>{if(location.protocol==='file:'||location.hash==='#rascunho')return;try{if(sessionStorage.getItem('hc_'+ev))return;sessionStorage.setItem('hc_'+ev,1)}catch(e){}
+ const b=JSON.stringify({e:ev,v:V,c:CR,p:preco||''});try{navigator.sendBeacon?navigator.sendBeacon('/api/evento',new Blob([b],{type:'application/json'})):fetch('/api/evento',{method:'POST',body:b,keepalive:true})}catch(e){}};
+conta('PageView');
 const sent={};
-const px=(ev,custom,extra)=>{if(sent[ev])return;sent[ev]=1;const d={variant:V,content_name:'hermes-'+V,...extra};
+const px=(ev,custom,extra)=>{if(sent[ev])return;sent[ev]=1;conta(ev,extra&&extra.preco?ofId():'');const d={variant:V,content_name:'hermes-'+V,...extra};
  if(window.fbq)fbq(custom?'trackCustom':'track',ev,d);else console.log('[pixel]',ev,d)};
 let player=null;const of=()=>OFERTAS[S.of]||OFERTAS[OFERTA_PADRAO],ofId=()=>OFERTAS[S.of]?S.of:OFERTA_PADRAO;
 const ofPx=()=>({preco:of().preco,value:+of().preco.replace(',','.'),currency:'BRL'});
