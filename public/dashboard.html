@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do funil – Protocolo Hermes</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0d0f;--surf:#17171a;--card:#202024;--ink:#f5f5f5;--mute:#a4a4ad;--line:#2e2e34;--acc:#ff2e4d;--track:#26262b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 18px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+/* Filtros: uma linha só, acima de tudo, e valem para a página inteira */
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.filtros button,.filtros select,.filtros input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:600 14px Inter,system-ui,sans-serif;min-height:40px}
+.filtros button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.filtros .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:28px;line-height:1.1;margin-top:4px}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi.off b{color:var(--mute);font-size:15px;font-weight:600}
+/* Funil: barras horizontais, uma cor só (é uma série), valor escrito ao lado */
+.fun{display:grid;gap:6px}
+.lin{display:grid;grid-template-columns:minmax(120px,210px) 1fr minmax(118px,auto);gap:10px;align-items:center;padding:4px 6px;border-radius:8px;cursor:default;outline:none}
+.lin:hover,.lin:focus-visible{background:var(--card)}
+.lin .nome{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lin.tela .nome{color:var(--mute);padding-left:12px}
+.trilho{height:14px;background:var(--track);border-radius:0 4px 4px 0;position:relative}
+.trilho i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:0 4px 4px 0;min-width:2px}
+.lin.tela .trilho i{opacity:.55}
+.lin .val{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.lin .val b{color:var(--ink)}
+.tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;z-index:5;display:none;min-width:180px}
+.tip b{font-size:18px;display:block}
+.tip div{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+.rolar{overflow-x:auto}
+.aviso{background:#2a0a10;border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.carregando{opacity:.5;transition:opacity .2s}
+#entrar{max-width:360px;margin:80px auto}
+#entrar input{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Inter,system-ui,sans-serif;margin:12px 0}
+#entrar button{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+#erro{color:#ffb3c0;min-height:20px;font-size:14px}
+@media(max-width:560px){.lin{grid-template-columns:110px 1fr 96px}.kpi b{font-size:22px}}
+</style>
+</head>
+<body>
+<form id="entrar" hidden>
+  <h1>Painel do funil</h1>
+  <p class="sub">Protocolo Hermes · acesso restrito</p>
+  <label for="senha">Senha</label>
+  <input id="senha" type="password" autocomplete="current-password" required>
+  <div id="erro" role="alert"></div>
+  <button type="submit">Entrar</button>
+</form>
+
+<main class="wrap" id="painel" hidden>
+  <h1>Painel do funil</h1>
+  <p class="sub" id="atualizado"></p>
+
+  <div class="filtros" role="group" aria-label="Filtros">
+    <button type="button" data-p="hoje">Hoje</button>
+    <button type="button" data-p="ontem">Ontem</button>
+    <button type="button" data-p="7">7 dias</button>
+    <button type="button" data-p="30">30 dias</button>
+    <input type="date" id="de" aria-label="De"> <input type="date" id="ate" aria-label="Até">
+    <span class="sep"></span>
+    <select id="fCr" aria-label="Criativo"><option value="">Todos os criativos</option></select>
+    <select id="fV" aria-label="Manchete"><option value="">Todas as manchetes</option></select>
+    <button type="button" id="recarregar">Atualizar</button>
+  </div>
+
+  <div id="avisos"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>Funil</h2>
+    <p class="sub">Sessões que chegaram em cada passo. As telas do quiz aparecem recuadas: é onde o lead sai.</p>
+    <div class="fun" id="funil"></div>
+  </section>
+
+  <section class="card"><h2>Por criativo</h2><div class="rolar"><table id="tCr"></table></div></section>
+  <section class="card"><h2>Por manchete</h2><div class="rolar"><table id="tV"></table></div></section>
+  <section class="card"><h2>Por dia</h2><div class="rolar"><table id="tDia"></table></div></section>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+// Painel do funil. Lê /api/funil com a senha (cabeçalho x-senha). A senha fica só nesta aba (sessionStorage).
+// Próximas etapas: gasto da Meta com imposto e vendas líquidas da Greenn.
+const $=s=>document.querySelector(s);
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const fmt=n=>n.toLocaleString('pt-BR');
+const pct=(a,b)=>b?(a/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'–';
+const hoje=()=>new Date(Date.now()-3*3600e3).toISOString().slice(0,10);
+const menos=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')-n*864e5).toISOString().slice(0,10);
+
+// Ordem do funil. As telas do quiz (QuizNN_id) entram entre QuizStart e QuizComplete, na ordem do número.
+const PASSOS=[['PageView','Visitas'],['QuizStart','Começou o quiz'],['QuizComplete','Terminou o quiz'],['ResultView','Viu o resultado'],['PlanView','Viu o plano'],['VSLView','Abriu a VSL'],['SalesVisible','Viu a oferta (preço)'],['InitiateCheckout','Foi ao checkout (IC)']];
+const nomeTela=ev=>{const m=ev.match(/^Quiz(\d+)_(.+)$/);return m?`Tela ${+m[1]} · ${m[2]}`:ev};
+
+let senha=sessionStorage.getItem('dash_senha')||'',linhas=[],de=hoje(),ate=hoje();
+
+async function carregar(){
+  $('#painel').classList.add('carregando');
+  const r=await fetch(`/api/funil?de=${de}&ate=${ate}`,{headers:{'x-senha':senha}});
+  if(r.status===401){sessionStorage.removeItem('dash_senha');senha='';mostrarLogin('Senha errada.');return}
+  const j=await r.json();
+  if(!r.ok){$('#avisos').replaceChildren(el('div','Erro ao ler os dados: '+(j.erro||r.status),'aviso'));$('#painel').classList.remove('carregando');return}
+  linhas=j.linhas;
+  $('#atualizado').textContent=`De ${de.split('-').reverse().join('/')} a ${ate.split('-').reverse().join('/')} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+  opcoes();desenhar();
+  $('#painel').classList.remove('carregando');
+}
+
+function opcoes(){
+  // Mantém a escolha atual ao recarregar; a lista vem dos dados do período.
+  for(const [id,campo,rot] of [['#fCr','criativo',x=>x],['#fV','manchete',x=>'Manchete '+x]]){
+    const s=$(id),atual=s.value,vals=[...new Set(linhas.map(l=>l[campo]))].sort();
+    s.replaceChildren(s.options[0]);vals.forEach(v=>{const o=el('option',rot(v));o.value=v;s.append(o)});
+    s.value=vals.includes(atual)?atual:'';
+  }
+}
+
+const filtradas=()=>linhas.filter(l=>(!$('#fCr').value||l.criativo===$('#fCr').value)&&(!$('#fV').value||l.manchete===$('#fV').value));
+const soma=(ls,ev)=>ls.reduce((t,l)=>t+(l.evento===ev?l.n:0),0);
+
+function desenhar(){
+  const ls=filtradas();
+  const vis=soma(ls,'PageView'),ic=soma(ls,'InitiateCheckout');
+  // Cartões do topo
+  const k=$('#kpis');k.replaceChildren();
+  const kpi=(rot,val,off)=>{const d=el('div',null,'kpi'+(off?' off':''));d.append(el('span',rot),el('b',val));k.append(d)};
+  kpi('Visitas',fmt(vis));kpi('Começou o quiz',fmt(soma(ls,'QuizStart')));kpi('Viu a oferta',fmt(soma(ls,'SalesVisible')));kpi('Foi ao checkout (IC)',fmt(ic));kpi('Visita → IC',pct(ic,vis));
+  kpi('Gasto Meta c/ imposto','próxima etapa',1);kpi('Vendas líquidas','próxima etapa',1);
+  // Aviso de vídeo sem oferta (o VTurb tocou um vídeo que não está em OFERTAS)
+  const vso=soma(ls,'VideoSemOferta');$('#avisos').replaceChildren(...(vso?[el('div',`Atenção: ${vso} sessão(ões) com VideoSemOferta. O VTurb tocou um vídeo que não está em OFERTAS.`,'aviso')]:[]));
+  // Funil
+  const telas=[...new Set(ls.map(l=>l.evento).filter(e=>/^Quiz\d+_/.test(e)))].sort((a,b)=>parseInt(a.slice(4))-parseInt(b.slice(4)));
+  const seq=[];PASSOS.forEach(([ev,rot])=>{seq.push({ev,rot,tela:0});if(ev==='QuizStart')telas.forEach(t=>{if(!/^Quiz01_/.test(t))seq.push({ev:t,rot:nomeTela(t),tela:1})})});
+  const max=Math.max(1,...seq.map(p=>soma(ls,p.ev)));
+  const f=$('#funil');f.replaceChildren();let ant=null;
+  seq.forEach(p=>{
+    const n=soma(ls,p.ev),lin=el('div',null,'lin'+(p.tela?' tela':''));lin.tabIndex=0;
+    const tr=el('div',null,'trilho'),bar=el('i');bar.style.width=(n/max*100)+'%';tr.append(bar);
+    const val=el('div',null,'val');val.append(el('b',fmt(n)),document.createTextNode(' · '+pct(n,vis)));
+    lin.append(el('div',p.rot,'nome'),tr,val);
+    const info={rot:p.rot,n,vis:pct(n,vis),ant:ant==null?'–':pct(n,ant)};
+    const mostra=e=>dica(e,info);lin.addEventListener('pointermove',mostra);lin.addEventListener('focus',mostra);
+    lin.addEventListener('pointerleave',esconde);lin.addEventListener('blur',esconde);
+    f.append(lin);ant=n;
+  });
+  // Tabelas
+  tabela('#tCr','criativo',ls,x=>x);tabela('#tV','manchete',ls,x=>'Manchete '+x);tabela('#tDia','dia',ls,x=>x.split('-').reverse().join('/'));
+}
+
+function tabela(id,campo,ls,rot){
+  const cols=[['PageView','Visitas'],['QuizStart','Quiz'],['QuizComplete','Terminou'],['VSLView','VSL'],['SalesVisible','Oferta'],['InitiateCheckout','IC']];
+  const t=$(id);t.replaceChildren();
+  const h=el('tr');h.append(el('th',campo==='dia'?'Dia':campo==='manchete'?'Manchete':'Criativo'));cols.forEach(c=>h.append(el('th',c[1])));h.append(el('th','Visita → IC'));t.append(h);
+  const grupos=[...new Set(ls.map(l=>l[campo]))].sort();
+  if(!grupos.length){const r=el('tr'),c=el('td','Sem dados no período.');c.colSpan=cols.length+2;r.append(c);t.append(r);return}
+  grupos.forEach(g=>{const gl=ls.filter(l=>l[campo]===g),r=el('tr');r.append(el('td',rot(g)));cols.forEach(c=>r.append(el('td',fmt(soma(gl,c[0])))));r.append(el('td',pct(soma(gl,'InitiateCheckout'),soma(gl,'PageView'))));t.append(r)});
+}
+
+const tip=$('#tip');
+function dica(e,i){
+  tip.replaceChildren(el('b',fmt(i.n)),el('div',i.rot),el('div',`${i.vis} das visitas`),el('div',`${i.ant} do passo anterior`));
+  tip.style.display='block';
+  const r=e.type==='focus'?e.target.getBoundingClientRect():{left:e.clientX,top:e.clientY};
+  const x=Math.min(r.left+14,innerWidth-tip.offsetWidth-8),y=Math.min(r.top+14,innerHeight-tip.offsetHeight-8);
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function esconde(){tip.style.display='none'}
+
+function periodo(p){
+  const h=hoje();
+  if(p==='hoje'){de=ate=h}else if(p==='ontem'){de=ate=menos(h,1)}else{de=menos(h,+p-1);ate=h}
+  $('#de').value=de;$('#ate').value=ate;
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));
+  carregar();
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>periodo(b.dataset.p));
+for(const id of ['#de','#ate'])$(id).onchange=()=>{if($('#de').value&&$('#ate').value&&$('#de').value<=$('#ate').value){de=$('#de').value;ate=$('#ate').value;document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',false));carregar()}};
+$('#fCr').onchange=$('#fV').onchange=desenhar;
+$('#recarregar').onclick=carregar;
+
+function mostrarLogin(msg){$('#painel').hidden=true;$('#entrar').hidden=false;$('#erro').textContent=msg||'';$('#senha').focus()}
+$('#entrar').onsubmit=e=>{e.preventDefault();senha=$('#senha').value;sessionStorage.setItem('dash_senha',senha);$('#entrar').hidden=true;$('#painel').hidden=false;periodo('7')};
+if(senha){$('#painel').hidden=false;periodo('7')}else mostrarLogin();
+</script>
+</body>
+</html>
