@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raio-X da Conquista – Abordagens Invertidas</title>
 <meta name="claude:search" content="Funil de vendas com quiz para o Protocolo Hermes: o visitante responde um teste gratuito em etapas (o Raio-X da Conquista), vê uma tela de análise, recebe um resultado personalizado e assiste à Mini-VSL, abaixo da qual a página de vendas aparece com atraso. Visual escuro em ameixa com destaque coral, botões grandes e barra de progresso, no estilo de quizzes de low ticket.">
+<link rel="preload" as="image" href="img/cafe.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +81,11 @@ summary{cursor:pointer;font-weight:700}
 .pill{background:#0d0d0f!important;color:#ffc2cb!important}
 .startbox{text-align:center;margin:6px 0 18px}.startbox h1{margin-top:6px}
 h2.sm{font-size:20px;text-align:center}
+/* 1ª tela (24/12): imagem + idades sem rolar a tela no celular (360x640 cabe tudo) */
+.st{padding-top:12px}.st .startbox{margin:0 0 10px}.st .pill{margin-bottom:6px;padding:4px 10px;font-size:13px}.st h1{font-size:clamp(22px,6.2vw,40px);margin:2px 0 0}
+.heroimg{display:block;width:100%;height:auto;aspect-ratio:2/1;max-height:24vh;object-fit:cover;object-position:50% 30%;border-radius:14px;margin:0 0 12px;background:var(--card)}
+.st h2.sm{font-size:17px;margin:0 0 4px}.st .intro{font-size:15px;color:var(--mute);text-align:center;margin:16px 0 0}
+.idades{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}.idades .opt{min-height:54px;padding:10px 12px;gap:8px;font-size:16px}.idades .emo{font-size:24px;width:28px}
 .pct{font:800 44px Syne,sans-serif;color:var(--acc);text-align:center;margin:10px 0}
 .fig{margin:4px 0 16px;background:#000;border:1px solid var(--line);border-radius:14px;padding:12px}.fig svg{display:block;width:100%;height:auto}.fig.ic{display:grid;place-items:center;padding:22px}.fig .ring{width:124px;height:124px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ff2e4d33,transparent 70%);border:2px solid var(--acc);box-shadow:0 0 40px #ff2e4d55}.fig .ring svg{width:66px}.fig svg [fill="#ff6b4a"]{fill:var(--acc)}.fig svg [stroke="#ff6b4a"]{stroke:var(--acc)}.fig svg [stroke="#1b0d20"]{stroke:#000}
 .chartbox{margin-top:14px;background:#000;border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -285,10 +291,10 @@ function render(){
  const q=Q[S.i];
  stepTxt.textContent=CV.tag;
  const qn=String(S.i+1).padStart(2,'0');px('Quiz'+qn+'_'+q.id,1,{tela:S.i+1,pergunta:q.id});
- let h=`<div class="wrap">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="bar" role="progressbar" aria-label="Progresso do teste"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
+ let h=`<div class="wrap${q.t==='start'?' st':''}">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="bar" role="progressbar" aria-label="Progresso do teste"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
  const title=T(q.h);
- const opts=()=>`<div class="opts ${q.g?'grid2':''}">`+q.o.map((o,k)=>{const l=T(Array.isArray(o)?o[1]:o);return `<button class="opt${S.a[q.id]===k?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?(ic[o[0]]||`<span class="emo" aria-hidden="true">${o[0]}</span>`):''}<span>${l}</span></button>`}).join('')+'</div>';
- if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1><p>${T(q.p)}</p></div><h2 class="sm">Escolha sua idade pra montar o seu Plano Invertido 👇</h2>${opts()}<p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
+ const opts=()=>`<div class="opts ${q.g?'grid2':q.t==='start'?'idades':''}">`+q.o.map((o,k)=>{const l=T(Array.isArray(o)?o[1]:o);return `<button class="opt${S.a[q.id]===k?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?(ic[o[0]]||`<span class="emo" aria-hidden="true">${o[0]}</span>`):''}<span>${l}</span></button>`}).join('')+'</div>';
+ if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1></div><img class="heroimg" src="img/cafe.jpg" width="800" height="459" alt="Ela rindo e olhando para ele, numa mesa de café"><h2 class="sm">Escolha sua idade pra montar o seu Plano Invertido 👇</h2>${opts()}<p class="intro">${T(q.p)}</p><p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
  else if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2>${typeof q.x==='function'?q.x():q.x||''}<p>${T(q.p)}</p></div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='chart'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${chart()}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote">${DEPOIMENTO}</div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
