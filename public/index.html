@@ -177,7 +177,8 @@ const px=(ev,custom,extra)=>{if(sent[ev])return;sent[ev]=1;const d={variant:V,co
 let player=null;const of=()=>OFERTAS[S.of]||OFERTAS[OFERTA_PADRAO],ofId=()=>OFERTAS[S.of]?S.of:OFERTA_PADRAO;
 const ofPx=()=>({preco:of().preco,value:+of().preco.replace(',','.'),currency:'BRL'});
 // Link do checkout: a variação e o preço vão em utm_content (hermes-A-p47). O VTurb acrescenta o código que liga a venda ao vídeo.
-const ckUrl=()=>{const t='hermes-'+V+'-'+ofId(),u=new URL(of().checkout||'#checkout',location.href);u.searchParams.set('utm_content',t);if(!player)u.searchParams.set('src',t);
+// As UTMs do anúncio (utm_source, utm_campaign, utm_term = criativo...) e o fbclid seguem até a Greenn, para cada venda dizer de que criativo veio.
+const ckUrl=()=>{const t='hermes-'+V+'-'+ofId(),u=new URL(of().checkout||'#checkout',location.href);new URLSearchParams(location.search).forEach((val,key)=>{if(key!=='v'&&key!=='utm_content'&&!u.searchParams.has(key))u.searchParams.set(key,val)});u.searchParams.set('utm_content',t);if(!player)u.searchParams.set('src',t);
  try{return player&&player.urlUpdater(u.href)||u.href}catch(e){return u.href}};
 const ic={
  heart:'<svg viewBox="0 0 40 40"><path d="M20 34S5 25 5 14a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20z" fill="#ff6b4a"/><path d="M10 18h6l2-4 3 8 2-4h7" stroke="#1b0d20" stroke-width="2.5" fill="none"/></svg>',
