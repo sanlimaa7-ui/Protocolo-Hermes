@@ -106,7 +106,8 @@ const menos=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')-n*864e5).toISOString().sl
 const PASSOS=[['PageView','Visitas'],['QuizStart','Começou o quiz'],['QuizComplete','Terminou o quiz'],['ResultView','Viu o resultado'],['PlanView','Viu o plano'],['VSLView','Abriu a VSL'],['SalesVisible','Viu a oferta (preço)'],['InitiateCheckout','Foi ao checkout (IC)']];
 const nomeTela=ev=>{const m=ev.match(/^Quiz(\d+)_(.+)$/);return m?`Tela ${+m[1]} · ${m[2]}`:ev};
 
-let senha=sessionStorage.getItem('dash_senha')||'',linhas=[],de=hoje(),ate=hoje();
+let senha=sessionStorage.getItem('dash_senha')||'',linhas=[],meta=null,metaInfo='',de=hoje(),ate=hoje();
+const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 async function carregar(){
   $('#painel').classList.add('carregando');
@@ -115,6 +116,8 @@ async function carregar(){
   const j=await r.json();
   if(!r.ok){$('#avisos').replaceChildren(el('div','Erro ao ler os dados: '+(j.erro||r.status),'aviso'));$('#painel').classList.remove('carregando');return}
   linhas=j.linhas;
+  // Gasto da Meta (com imposto). Sem META_TOKEN na Vercel, o painel avisa e segue com o funil.
+  try{const rm=await fetch(`/api/meta?de=${de}&ate=${ate}`,{headers:{'x-senha':senha}}),jm=await rm.json();meta=jm.linhas||null;metaInfo=jm.semToken?'falta o META_TOKEN':jm.erro?'erro: '+jm.erro:''}catch(e){meta=null;metaInfo='erro ao ler a Meta'}
   $('#atualizado').textContent=`De ${de.split('-').reverse().join('/')} a ${ate.split('-').reverse().join('/')} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
   opcoes();desenhar();
   $('#painel').classList.remove('carregando');
@@ -123,7 +126,7 @@ async function carregar(){
 function opcoes(){
   // Mantém a escolha atual ao recarregar; a lista vem dos dados do período.
   for(const [id,campo,rot] of [['#fCr','criativo',x=>x],['#fV','manchete',x=>'Manchete '+x]]){
-    const s=$(id),atual=s.value,vals=[...new Set(linhas.map(l=>l[campo]))].sort();
+    const s=$(id),atual=s.value,vals=[...new Set([...linhas.map(l=>l[campo]),...(campo==='criativo'&&meta?meta.map(m=>m.criativo):[])])].sort();
     s.replaceChildren(s.options[0]);vals.forEach(v=>{const o=el('option',rot(v));o.value=v;s.append(o)});
     s.value=vals.includes(atual)?atual:'';
   }
@@ -131,17 +134,29 @@ function opcoes(){
 
 const filtradas=()=>linhas.filter(l=>(!$('#fCr').value||l.criativo===$('#fCr').value)&&(!$('#fV').value||l.manchete===$('#fV').value));
 const soma=(ls,ev)=>ls.reduce((t,l)=>t+(l.evento===ev?l.n:0),0);
+const metaF=()=>(meta||[]).filter(m=>!$('#fCr').value||m.criativo===$('#fCr').value);
+const somaM=(ms,c)=>ms.reduce((t,m)=>t+m[c],0);
+// IC que veio de anúncio (tira o tráfego "direto"), para o custo por IC não ficar barato demais.
+const icPago=ls=>ls.reduce((t,l)=>t+(l.evento==='InitiateCheckout'&&l.criativo!=='direto'?l.n:0),0);
 
 function desenhar(){
   const ls=filtradas();
   const vis=soma(ls,'PageView'),ic=soma(ls,'InitiateCheckout');
   // Cartões do topo
   const k=$('#kpis');k.replaceChildren();
-  const kpi=(rot,val,off)=>{const d=el('div',null,'kpi'+(off?' off':''));d.append(el('span',rot),el('b',val));k.append(d)};
+  const kpi=(rot,val,off,sub)=>{const d=el('div',null,'kpi'+(off?' off':''));d.append(el('span',rot),el('b',val));if(sub)d.append(el('span',sub));k.append(d)};
   kpi('Visitas',fmt(vis));kpi('Começou o quiz',fmt(soma(ls,'QuizStart')));kpi('Viu a oferta',fmt(soma(ls,'SalesVisible')));kpi('Foi ao checkout (IC)',fmt(ic));kpi('Visita → IC',pct(ic,vis));
-  kpi('Gasto Meta c/ imposto','próxima etapa',1);kpi('Vendas líquidas','próxima etapa',1);
+  const ms=metaF();
+  if(meta){const g=somaM(ms,'gastoComImposto'),gs=somaM(ms,'gasto'),im=somaM(ms,'impressoes'),cl=somaM(ms,'cliques'),icp=icPago(ls);
+    kpi('Gasto Meta c/ imposto',brl(g),0,'sem imposto: '+brl(gs));kpi('Custo por IC',icp?brl(g/icp):'–',0,'com imposto');
+    kpi('CPM',im?brl(gs/im*1000):'–',0,'como no Gerenciador');kpi('CTR do link',pct(cl,im),0,fmt(cl)+' cliques');kpi('CPC do link',cl?brl(gs/cl):'–',0,'sem imposto')}
+  else kpi('Gasto Meta c/ imposto',metaInfo||'–',1);
+  kpi('Vendas líquidas','próxima etapa',1);
   // Aviso de vídeo sem oferta (o VTurb tocou um vídeo que não está em OFERTAS)
-  const vso=soma(ls,'VideoSemOferta');$('#avisos').replaceChildren(...(vso?[el('div',`Atenção: ${vso} sessão(ões) com VideoSemOferta. O VTurb tocou um vídeo que não está em OFERTAS.`,'aviso')]:[]));
+  const vso=soma(ls,'VideoSemOferta'),av=[];
+  if(vso)av.push(el('div',`Atenção: ${vso} sessão(ões) com VideoSemOferta. O VTurb tocou um vídeo que não está em OFERTAS.`,'aviso'));
+  if(meta&&$('#fV').value)av.push(el('div','O gasto da Meta não se divide por manchete: com o filtro de manchete, gasto e custo por IC são do criativo inteiro.','aviso'));
+  $('#avisos').replaceChildren(...av);
   // Funil
   const telas=[...new Set(ls.map(l=>l.evento).filter(e=>/^Quiz\d+_/.test(e)))].sort((a,b)=>parseInt(a.slice(4))-parseInt(b.slice(4)));
   const seq=[];PASSOS.forEach(([ev,rot])=>{seq.push({ev,rot,tela:0});if(ev==='QuizStart')telas.forEach(t=>{if(!/^Quiz01_/.test(t))seq.push({ev:t,rot:nomeTela(t),tela:1})})});
@@ -158,16 +173,25 @@ function desenhar(){
     f.append(lin);ant=n;
   });
   // Tabelas
-  tabela('#tCr','criativo',ls,x=>x);tabela('#tV','manchete',ls,x=>'Manchete '+x);tabela('#tDia','dia',ls,x=>x.split('-').reverse().join('/'));
+  tabela('#tCr','criativo',ls,x=>x,ms);tabela('#tV','manchete',ls,x=>'Manchete '+x);tabela('#tDia','dia',ls,x=>x.split('-').reverse().join('/'),ms);
 }
 
-function tabela(id,campo,ls,rot){
+function tabela(id,campo,ls,rot,ms){
   const cols=[['PageView','Visitas'],['QuizStart','Quiz'],['QuizComplete','Terminou'],['VSLView','VSL'],['SalesVisible','Oferta'],['InitiateCheckout','IC']];
+  const comGasto=!!(meta&&ms);
   const t=$(id);t.replaceChildren();
-  const h=el('tr');h.append(el('th',campo==='dia'?'Dia':campo==='manchete'?'Manchete':'Criativo'));cols.forEach(c=>h.append(el('th',c[1])));h.append(el('th','Visita → IC'));t.append(h);
-  const grupos=[...new Set(ls.map(l=>l[campo]))].sort();
-  if(!grupos.length){const r=el('tr'),c=el('td','Sem dados no período.');c.colSpan=cols.length+2;r.append(c);t.append(r);return}
-  grupos.forEach(g=>{const gl=ls.filter(l=>l[campo]===g),r=el('tr');r.append(el('td',rot(g)));cols.forEach(c=>r.append(el('td',fmt(soma(gl,c[0])))));r.append(el('td',pct(soma(gl,'InitiateCheckout'),soma(gl,'PageView'))));t.append(r)});
+  const h=el('tr');h.append(el('th',campo==='dia'?'Dia':campo==='manchete'?'Manchete':'Criativo'));
+  if(comGasto)['Gasto c/ imposto','CPM','CTR'].forEach(x=>h.append(el('th',x)));
+  cols.forEach(c=>h.append(el('th',c[1])));h.append(el('th','Visita → IC'));if(comGasto)h.append(el('th','Custo por IC'));t.append(h);
+  const grupos=[...new Set([...ls.map(l=>l[campo]),...(comGasto?ms.map(m=>m[campo]):[])])].sort();
+  if(!grupos.length){const r=el('tr'),c=el('td','Sem dados no período.');c.colSpan=cols.length+6;r.append(c);t.append(r);return}
+  grupos.forEach(g=>{const gl=ls.filter(l=>l[campo]===g),r=el('tr');r.append(el('td',rot(g)));
+    let gm=0;
+    if(comGasto){const mg=ms.filter(m=>m[campo]===g),im=somaM(mg,'impressoes');gm=somaM(mg,'gastoComImposto');
+      r.append(el('td',brl(gm)),el('td',im?brl(somaM(mg,'gasto')/im*1000):'–'),el('td',pct(somaM(mg,'cliques'),im)))}
+    cols.forEach(c=>r.append(el('td',fmt(soma(gl,c[0])))));r.append(el('td',pct(soma(gl,'InitiateCheckout'),soma(gl,'PageView'))));
+    if(comGasto){const icp=icPago(gl);r.append(el('td',icp&&gm?brl(gm/icp):'–'))}
+    t.append(r)});
 }
 
 const tip=$('#tip');
