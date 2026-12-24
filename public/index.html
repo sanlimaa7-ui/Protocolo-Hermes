@@ -170,6 +170,18 @@ const pickV=()=>{
  let x=Math.random()*tot;v=on.find(k=>(x-=VAR[k].peso)<0)||on[0];
  try{localStorage.setItem('hermes_v',v)}catch(e){}return v};
 const V=pickV(),CV={...BASE,...VAR[V]};
+// Teste de IMAGEM da primeira tela (o 2º teste, depois da manchete). Peso 0 desliga. Forçar: ?img=gabriel
+const IMGS={
+ cafe:{peso:1,src:'img/cafe.jpg',alt:'Ela rindo e olhando para ele, numa mesa de café'},
+ gabriel:{peso:0,src:'img/gabriel.jpg',alt:'Gabriel Piccinini, autor do Protocolo Hermes, no estúdio'}
+};
+const IM=(()=>{const q=(new URLSearchParams(location.search).get('img')||'').toLowerCase();
+ if(IMGS[q]){try{localStorage.setItem('hermes_img',q)}catch(e){}return q}
+ let v;try{v=localStorage.getItem('hermes_img')}catch(e){}
+ if(v&&IMGS[v]&&IMGS[v].peso>0)return v;
+ const on=Object.keys(IMGS).filter(k=>IMGS[k].peso>0),tot=on.reduce((t,k)=>t+IMGS[k].peso,0);
+ let x=Math.random()*tot;v=on.find(k=>(x-=IMGS[k].peso)<0)||'cafe';
+ try{localStorage.setItem('hermes_img',v)}catch(e){}return v})();
 // Nome no topo da página: ['primeira parte','parte em vermelho'] (em BASE.topo)
 const TOPO=CV.topo||['Abordagens','Invertidas'];
 document.getElementById('topo').innerHTML=TOPO[0]+' <span>'+TOPO[1]+'</span>';
@@ -184,7 +196,7 @@ const conta=(ev,preco)=>{if(location.protocol==='file:'||location.hash==='#rascu
  const b=JSON.stringify({e:ev,v:V,c:CR,p:preco||''});try{navigator.sendBeacon?navigator.sendBeacon('/api/evento',new Blob([b],{type:'application/json'})):fetch('/api/evento',{method:'POST',body:b,keepalive:true})}catch(e){}};
 conta('PageView');
 const sent={};
-const px=(ev,custom,extra)=>{if(sent[ev])return;sent[ev]=1;conta(ev,extra&&extra.preco?ofId():'');const d={variant:V,content_name:'hermes-'+V,...extra};
+const px=(ev,custom,extra)=>{if(sent[ev])return;sent[ev]=1;conta(ev,extra&&extra.preco?ofId():'');const d={variant:V,imagem:IM,content_name:'hermes-'+V,...extra};
  if(window.fbq)fbq(custom?'trackCustom':'track',ev,d);else console.log('[pixel]',ev,d)};
 let player=null;const of=()=>OFERTAS[S.of]||OFERTAS[OFERTA_PADRAO],ofId=()=>OFERTAS[S.of]?S.of:OFERTA_PADRAO;
 const ofPx=()=>({preco:of().preco,value:+of().preco.replace(',','.'),currency:'BRL'});
@@ -300,7 +312,7 @@ function render(){
  let h=`<div class="wrap${q.t==='start'?' st':''}">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="bar" role="progressbar" aria-label="Progresso do teste"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
  const title=T(q.h);
  const opts=()=>`<div class="opts ${q.g?'grid2':q.t==='start'?'idades':''}">`+q.o.map((o,k)=>{const l=T(Array.isArray(o)?o[1]:o);return `<button class="opt${S.a[q.id]===k?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?(ic[o[0]]||`<span class="emo" aria-hidden="true">${o[0]}</span>`):''}<span>${l}</span></button>`}).join('')+'</div>';
- if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1></div><img class="heroimg" src="img/cafe.jpg" width="800" height="459" alt="Ela rindo e olhando para ele, numa mesa de café"><h2 class="sm">Escolha sua idade pra montar o seu Plano Invertido 👇</h2>${opts()}<p class="intro">${T(q.p)}</p><p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
+ if(q.t==='start'){h+=`<div class="startbox"><span class="pill">Teste gratuito · 3 minutos</span><h1>${title}</h1></div><img class="heroimg" src="${IMGS[IM].src}" width="800" height="459" alt="${IMGS[IM].alt}"><h2 class="sm">Escolha sua idade pra montar o seu Plano Invertido 👇</h2>${opts()}<p class="intro">${T(q.p)}</p><p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
  else if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2>${typeof q.x==='function'?q.x():q.x||''}<p>${T(q.p)}</p></div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='chart'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${chart()}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote">${DEPOIMENTO}</div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
