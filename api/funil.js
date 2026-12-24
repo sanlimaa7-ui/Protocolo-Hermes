@@ -1,15 +1,8 @@
 // Leitura do contador do funil, para o dashboard. Só responde com a senha certa no cabeçalho "x-senha".
 // A senha fica na variável DASHBOARD_SENHA da Vercel (o San cadastra; nunca vai para o Git nem para o chat).
 // GET /api/funil?de=2026-12-25&ate=2026-12-31  →  {linhas:[{dia, evento, manchete, criativo, preco, n}]}
-import { timingSafeEqual } from 'node:crypto';
 import { ler, diaBrasilia } from '../funil/contador.js';
-
-const senhaCerta = (dada) => {
-  const certa = process.env.DASHBOARD_SENHA || '';
-  if (!certa || !dada) return false;
-  const a = Buffer.from(String(dada)), b = Buffer.from(certa);
-  return a.length === b.length && timingSafeEqual(a, b);
-};
+import { senhaCerta } from '../funil/senha.js';
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
