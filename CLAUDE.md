@@ -19,7 +19,9 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Pasta de edição de vídeo (skills, APIs, clipes) | `~/EDIT-IA-PRO` (Mac: `/Users/<você>/EDIT-IA-PRO`, Windows: `C:\Users\<você>\EDIT-IA-PRO`). Fica fora do repo e é liberada pelo `.claude/settings.local.json` |
 | Clipes gerados | `~/EDIT-IA-PRO/videos` |
 | Roteiros da Mini-VSL | `VSL Texto/` neste PC (não vai para o Git) e projeto no claude.ai (`mini-vsl/`). Em 2026-12-18: v22 aprovada (abertura nova); a v27 foi gravada e montada (3 preços, escassez pelo preço promocional, sem vagas). Em 2026-12-19: **v35 é a atual** (produto: "Protocolo Hermes: o Gabarito das Abordagens Invertidas"), 14 falas novas para o San gravar e inserir no áudio da v27; revelação do preço perto de 6:50. Em 2026-12-22: v36 (saiu "e pela confiança que ele passa") e v37 (saiu "porque o valor real é R$ 197" no aviso de sair para decidir depois; o R$ 197 continua na ancoragem). Ainda em 2026-12-22: v38 (garantia regravada pelo San: "é só pedir o reembolso… sem nenhuma burocracia… eu não mereço o seu dinheiro suado"; a VSL ficou com 9:35) e v39 (volta a fala "o homem que usa as palavras com leveza… tem a resposta na ponta da língua… é nesse que ela não para de pensar", da v11, antes de "Esse é o paradoxo"; o San vai gravar e converter para o Elvis). Em 2026-12-23: v40 (o depoimento do André vira o do Caio, 36 anos; a página mostra os dois) e **v41 é a atual** ("ela com certeza vai rir" vira "ela vai rir", cortado da gravação, sem regravar) |
-| Bônus do Hermes (3 PDFs) | `VSL Texto/Bonus/` neste PC (não vai para o Git). Fonte: `fonte/montar.py`. Não podem entregar o conteúdo dos order bumps (Retórica Proibida, Mensagens Magnéticas, Noite a Dois) |
+| Bônus do Hermes (3 PDFs) | `VSL Texto/Bonus/` neste PC (não vai para o Git). Fonte: `fonte/montar.py`. Não podem entregar o conteúdo dos order bumps (Mensagens Magnéticas, Noite a Dois, Controle Total/Kegel) |
+| Order bumps (capas) | `VSL Texto/Order bumps/capas/` (não vai para o Git). Fonte: `capa.html?c=1..4` (4 = capa do upsell), print com o Chrome headless em 1080×1080 |
+| Upsell Copiloto de Conversas | `VSL Texto/Upsell Copiloto/` (não vai para o Git): o código (`Copiloto de Conversas - codigo.txt`, a fonte que vale), o guia em PDF (fonte `fonte/montar.py`, que lê o código do .txt) e a capa |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
 | Copiloto no WhatsApp (upsell) | `api/whatsapp.js` + `copiloto/`. Guia de ligar: `docs/copiloto-whatsapp.md`. Teste: `node scripts/copiloto-teste.mjs` |
 
@@ -38,11 +40,30 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 - Eventos com parâmetro `variant`: PageView, QuizStart, QuizNN_id (um por tela), QuizComplete, ResultView, SalesVisible, InitiateCheckout.
 - SalesVisible e InitiateCheckout levam também `preco`, `value` e `currency`. O checkout recebe `utm_content=hermes-X-pNN` (variação + preço).
 - `VideoSemOferta` no pixel = o VTurb tocou um vídeo que não está em `OFERTAS` (corrigir na hora).
-- Pendente: os 3 links de checkout (`OFERTAS`) e o evento de compra, que vem da plataforma de checkout.
+- Pendente: o evento de compra, que vem da Greenn (pixel do Meta no painel dela).
+
+## Greenn (checkout)
+
+- Escolhida em 2026-12-23: menor taxa (4,99% + R$ 1,00; a R$ 37,90 sobram R$ 35,01, contra R$ 32,00 na Kiwify), Pix liberado no mesmo dia, cartão em 30 dias. Integra com o VTurb por webhook.
+- Conexão: servidor MCP oficial `https://apiadm.greenn.com.br/mcp/greenn`, como conector personalizado no claude.ai (aparece como `claude.ai Greenn`), conectado em 2026-12-23. Login por e-mail e senha (a conta criada pelo Google precisou de senha nova pelo "Esqueci minha senha"). Ajuda: https://greenn.com.br/ajuda/vendo/conectando-a-greenn-ao-claude-e-outras-ias-mcp/
+- O MCP lista, cria e edita produtos e ofertas (preço, parcelamento) e lê vendas. Não faz saque, reembolso, nem mexe em vendas. Order bump, pixel do Meta e webhook do VTurb não aparecem nas ações: fazer no painel.
+- Regra: criar ou editar produto/oferta só depois de mostrar a prévia ao San e receber "ok" para aquela mudança.
+- Produto "Protocolo Hermes: O Gabarito das Abordagens Invertidas" (id `6n6aqdq`, garantia 7 dias), 3 ofertas com checkout abrindo à vista (até 12x). Em 2026-12-23 os links foram para `OFERTAS`:
+  - R$ 37,90 `NDzdBf`: https://payfast.greenn.com.br/216736/offer/NDzdBf
+  - R$ 47,90 `6Rkd01`: https://payfast.greenn.com.br/216736/offer/6Rkd01
+  - R$ 57,90 `RUCeCp` (oferta padrão): https://payfast.greenn.com.br/216736/offer/RUCeCp. Renomeada em 2026-12-23 e aprovada de novo pela Greenn no mesmo dia.
+- Order bumps criados em 2026-12-23 como produtos (tipo curso, garantia 7 dias), **ainda fora do checkout**. A Retórica Proibida saiu; o Kegel entrou. Ordem no checkout:
+  1. Mensagens Magnéticas: o que mandar depois do número, R$ 17,90 (produto `z2ht9ez`, oferta `ivQSu8`, Relacionamentos)
+  2. Noite a Dois: do carro até a porta do quarto, R$ 19,90 (produto `a5wx9wy`, oferta `t8vYlM`, Relacionamentos)
+  3. Controle Total: Kegel para Homens, R$ 14,90 (produto `ym73u9k`, oferta `zW0gVn`, Sexualidade). Promessa moderada, com aviso de procurar urologista; nada de "malhe o pênis".
+  - PDFs em `VSL Texto/Order bumps/` (fonte `fonte/montar.py`, reaproveita o visual dos bônus). Em 2026-12-23: os 3 PDFs anexados (produtos em análise na Greenn). O de Mensagens entrega só princípios, sem prompt de IA: a aplicação pronta fica para o upsell.
+  - Falta: montar os 3 links com bump (um por preço, mesmos bumps nos três) e trocar os `checkout` de `OFERTAS`. O podcast recomenda validar a oferta sem bump primeiro.
+- Upsell "Copiloto de Conversas" (2026-12-23): código para colar no ChatGPT/Gemini; ele manda o print da conversa e recebe termômetro + 3 mensagens prontas + quando mandar. Aplica as leis do bump Mensagens Magnéticas (o bump ensina, o upsell escreve). Código, guia e capa prontos; capa já subiu na Greenn. **Produto ainda não criado**: espera o "ok" do San e o preço (sugestão R$ 67,90). Falta também a página do upsell (1 clique, configurar no painel).
 
 ## VTurb (vídeo e teste A/B de preço)
 
 - Conexão: servidor MCP oficial `https://mcp.vturb.com/mcp`, como conector personalizado no claude.ai (Configurações → Conectores), sem chave; vale em qualquer PC. Não usar `claude mcp add`: o login pelo terminal dá 403, porque o site do VTurb recusa o retorno para localhost (testado em 2026-12-18). Docs: https://docs.vturb.com/llms.txt
+- Vídeos (v41, subidos em 2026-12-23, pasta "Protocolo Hermes" do VTurb): 37,90 `6b2c264a15ede64cd21de03a`, 47,90 `6b2c26765ed107dd5ab830d2`, 57,90 `6b2c269d5ed107dd5ab830d7`. Já estão em `OFERTAS`. Teste A/B criado em 2026-12-23 como **rascunho** (não divide tráfego): "Hermes v41 - preço 37,90 x 47,90 x 57,90", id `6b2c37fd6d2b30a373fb49e3`, 33,33/33,33/33,34. O MCP não devolve o código de incorporação: o San copia no painel e eu colo em `EMBED`. Iniciar só com "ok".
 - Teste: R$ 37,90 × R$ 47,90 × R$ 57,90, um vídeo por preço, um único código de teste A/B na página (`EMBED`). O VTurb sorteia o vídeo e a página mostra o preço e o checkout dele (`OFERTAS`).
 - Decidir pela **receita por visualização**, não só pela conversão. Para empatar com 100 vendas a 37,90, bastam 80 a 47,90 ou 66 a 57,90.
 - Iniciar um teste não tem volta (só dá para apagar, e apagar perde os resultados). Pedir "ok" do San antes de iniciar, apagar ou mudar a divisão do tráfego.
