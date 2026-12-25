@@ -39,6 +39,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 - Pixel do Meta: **1908072566872786** (no topo do script de `public/index.html`). Não usar o GTM: o GTM do portfólio é de outro negócio.
 - Eventos com parâmetro `variant`: PageView, QuizStart, QuizNN_id (um por tela), QuizComplete, ResultView, SalesVisible, InitiateCheckout.
 - SalesVisible e InitiateCheckout levam também `preco`, `value` e `currency`. O checkout recebe `utm_content=hermes-X-pNN` (variação + preço).
+- **Bloqueio de eventos (25/12):** a Meta bloqueia evento personalizado novo até o San confirmar em Gerenciador de Eventos → pixel → Configurações → Controles de dados → Gerenciar bloqueio de eventos → Revisar. Todo evento novo precisa dessa confirmação. O InitiateCheckout está "restrito" e não sai do navegador; por isso o clique de compra também manda o `CliqueCheckout` (personalizado, com `preco`/`value`/`currency`). Para conferir: `https://connect.facebook.net/signals/config/1908072566872786`, chave `eventValidation` (o cache leva até 20 min).
 - `VideoSemOferta` no pixel = o VTurb tocou um vídeo que não está em `OFERTAS` (corrigir na hora).
 - Pendente: o evento de compra, que vem da Greenn (pixel do Meta no painel dela).
 
