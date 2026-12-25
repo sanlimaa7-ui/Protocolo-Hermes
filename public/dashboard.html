@@ -86,6 +86,15 @@ th{color:var(--mute);font-weight:600}
     <div class="fun" id="funil"></div>
   </section>
 
+  <section class="card">
+    <h2>Caixa da operação</h2>
+    <p class="sub" id="cxSub">Tudo o que saiu no período: anúncios (Meta, com imposto) e produção (Higgsfield e ElevenLabs, convertidos do dólar com IOF).</p>
+    <div class="kpis" id="cxKpis"></div>
+    <div class="rolar"><table id="tCx"></table></div>
+    <h2 style="margin-top:16px">Produção por ferramenta</h2>
+    <div class="rolar"><table id="tFer"></table></div>
+  </section>
+
   <section class="card"><h2>Por criativo</h2><div class="rolar"><table id="tCr"></table></div></section>
   <section class="card"><h2>Por manchete</h2><div class="rolar"><table id="tV"></table></div></section>
   <section class="card"><h2>Por dia</h2><div class="rolar"><table id="tDia"></table></div></section>
@@ -94,7 +103,7 @@ th{color:var(--mute);font-weight:600}
 
 <script>
 // Painel do funil. Lê /api/funil com a senha (cabeçalho x-senha). A senha fica só nesta aba (sessionStorage).
-// Próximas etapas: gasto da Meta com imposto e vendas líquidas da Greenn.
+// Também lê /api/meta (gasto com imposto) e /api/custos (Higgsfield + ElevenLabs). Próxima etapa: vendas líquidas da Greenn.
 const $=s=>document.querySelector(s);
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const fmt=n=>n.toLocaleString('pt-BR');
@@ -106,7 +115,7 @@ const menos=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')-n*864e5).toISOString().sl
 const PASSOS=[['PageView','Visitas'],['QuizStart','Começou o quiz'],['QuizComplete','Terminou o quiz'],['ResultView','Viu o resultado'],['PlanView','Viu o plano'],['VSLView','Abriu a VSL'],['SalesVisible','Viu a oferta (preço)'],['InitiateCheckout','Foi ao checkout (IC)']];
 const nomeTela=ev=>{const m=ev.match(/^Quiz(\d+)_(.+)$/);return m?`Tela ${+m[1]} · ${m[2]}`:ev};
 
-let senha=sessionStorage.getItem('dash_senha')||'',linhas=[],meta=null,metaInfo='',de=hoje(),ate=hoje();
+let senha=sessionStorage.getItem('dash_senha')||'',linhas=[],meta=null,metaInfo='',custos=null,de=hoje(),ate=hoje();
 const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 async function carregar(){
@@ -118,6 +127,8 @@ async function carregar(){
   linhas=j.linhas;
   // Gasto da Meta (com imposto). Sem META_TOKEN na Vercel, o painel avisa e segue com o funil.
   try{const rm=await fetch(`/api/meta?de=${de}&ate=${ate}`,{headers:{'x-senha':senha}}),jm=await rm.json();meta=jm.linhas||null;metaInfo=jm.semToken?'falta o META_TOKEN':jm.erro?'erro: '+jm.erro:''}catch(e){meta=null;metaInfo='erro ao ler a Meta'}
+  // Custos de produção (Higgsfield + ElevenLabs). Sem as chaves na Vercel, o bloco avisa e o resto segue.
+  try{const rc=await fetch(`/api/custos?de=${de}&ate=${ate}`,{headers:{'x-senha':senha}});custos=rc.ok?await rc.json():null}catch(e){custos=null}
   $('#atualizado').textContent=`De ${de.split('-').reverse().join('/')} a ${ate.split('-').reverse().join('/')} · atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
   opcoes();desenhar();
   $('#painel').classList.remove('carregando');
@@ -151,6 +162,8 @@ function desenhar(){
     kpi('Gasto Meta c/ imposto',brl(g),0,'sem imposto: '+brl(gs));kpi('Custo por IC',icp?brl(g/icp):'–',0,'com imposto');
     kpi('CPM',im?brl(gs/im*1000):'–',0,'como no Gerenciador');kpi('CTR do link',pct(cl,im),0,fmt(cl)+' cliques');kpi('CPC do link',cl?brl(gs/cl):'–',0,'sem imposto')}
   else kpi('Gasto Meta c/ imposto',metaInfo||'–',1);
+  const cx=caixa();
+  if(cx)kpi('Gasto total (caixa)',brl(cx.total),0,'Meta + Higgsfield + ElevenLabs');
   kpi('Vendas líquidas','próxima etapa',1);
   // Aviso de vídeo sem oferta (o VTurb tocou um vídeo que não está em OFERTAS)
   const vso=soma(ls,'VideoSemOferta'),av=[];
@@ -172,6 +185,7 @@ function desenhar(){
     lin.addEventListener('pointerleave',esconde);lin.addEventListener('blur',esconde);
     f.append(lin);ant=n;
   });
+  desenharCaixa(cx);
   // Tabelas
   tabela('#tCr','criativo',ls,x=>x,ms);tabela('#tV','manchete',ls,x=>'Manchete '+x);tabela('#tDia','dia',ls,x=>x.split('-').reverse().join('/'),ms);
 }
@@ -192,6 +206,49 @@ function tabela(id,campo,ls,rot,ms){
     cols.forEach(c=>r.append(el('td',fmt(soma(gl,c[0])))));r.append(el('td',pct(soma(gl,'InitiateCheckout'),soma(gl,'PageView'))));
     if(comGasto){const icp=icPago(gl);r.append(el('td',icp&&gm?brl(gm/icp):'–'))}
     t.append(r)});
+}
+
+// ---------- Caixa: Meta (com imposto) + Higgsfield + ElevenLabs, em reais ----------
+const usd=n=>'US$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const diasNo=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5)+1;
+const estado=o=>!o?'sem resposta':o.semChave?'falta a chave na Vercel':o.erro?'erro: '+o.erro:'';
+function caixa(){
+  if(!custos)return null;
+  const taxa=custos.dolar.brl*(1+custos.iof),R=u=>u*taxa;
+  const dias=new Map(),add=(d,k,v)=>{const x=dias.get(d)||{meta:0,hf:0,el:0};x[k]+=v;dias.set(d,x)};
+  for(const m of meta||[])add(m.dia,'meta',m.gastoComImposto);
+  const hf=custos.higgsfield,el_=custos.elevenlabs;
+  for(const l of hf.linhas||[])add(l.dia,'hf',R(l.usd));
+  // ElevenLabs é assinatura: entra no caixa rateada por dia (mensalidade ÷ 30), mais o excedente se houver.
+  const plano=el_.plano,porDia=plano?R(plano.mensalUsd/30):0;
+  if(plano)for(let i=0,n=diasNo(de,ate);i<n;i++)add(menos(ate,i),'el',porDia);
+  const tot=k=>[...dias.values()].reduce((t,x)=>t+x[k],0);
+  const meta_=tot('meta'),h=tot('hf'),e=tot('el')+(plano?R(plano.excedenteUsd):0);
+  return {taxa,dias,meta:meta_,hf:h,el:e,total:meta_+h+e,hfObj:hf,elObj:el_,plano};
+}
+function desenharCaixa(cx){
+  const k=$('#cxKpis'),t=$('#tCx'),f=$('#tFer');k.replaceChildren();t.replaceChildren();f.replaceChildren();
+  const kpi=(rot,val,off,sub)=>{const d=el('div',null,'kpi'+(off?' off':''));d.append(el('span',rot),el('b',val));if(sub)d.append(el('span',sub));k.append(d)};
+  if(!cx){kpi('Custos de produção','não foi possível ler',1);return}
+  $('#cxSub').textContent=`Tudo o que saiu no período: Meta com imposto e produção convertida a R$ ${custos.dolar.brl.toLocaleString('pt-BR',{maximumFractionDigits:3})} por dólar (${custos.dolar.fonte}) + IOF de ${(custos.iof*100).toLocaleString('pt-BR')}%.`;
+  kpi('Meta c/ imposto',meta?brl(cx.meta):(metaInfo||'–'),!meta);
+  const eh=estado(cx.hfObj),ee=estado(cx.elObj);
+  kpi('Higgsfield',eh||brl(cx.hf),!!eh,eh?'':'vídeos e imagens gerados');
+  kpi('ElevenLabs',ee||brl(cx.el),!!ee,cx.plano?`plano ${cx.plano.tier} ${usd(cx.plano.mensalUsd)}/mês, rateado`:'');
+  if(cx.plano){const p=cx.plano;kpi('Créditos ElevenLabs',`${pct(p.creditosUsados,p.creditosLimite)}`,0,`${fmt(p.creditosUsados)} de ${fmt(p.creditosLimite)}${p.renova?' · renova '+p.renova.split('-').reverse().join('/'):''}`)}
+  kpi('Total',brl(cx.total));
+  // Por dia
+  const h=el('tr');['Dia','Meta c/ imposto','Higgsfield','ElevenLabs','Total'].forEach(x=>h.append(el('th',x)));t.append(h);
+  [...cx.dias.entries()].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([d,x])=>{const r=el('tr');
+    r.append(el('td',d.split('-').reverse().join('/')),el('td',brl(x.meta)),el('td',brl(x.hf)),el('td',brl(x.el)),el('td',brl(x.meta+x.hf+x.el)));t.append(r)});
+  // Por ferramenta e modelo
+  const h2=el('tr');['Ferramenta · modelo','Quantidade','US$','R$'].forEach(x=>h2.append(el('th',x)));f.append(h2);
+  const grupo=(nome,ls,chave,qtd)=>{const m=new Map();ls.forEach(l=>{const g=m.get(l[chave])||{q:0,u:0};g.q+=l[qtd];g.u+=l.usd;m.set(l[chave],g)});
+    [...m.entries()].sort((a,b)=>b[1].u-a[1].u).forEach(([k_,g])=>{const r=el('tr');r.append(el('td',`${nome} · ${k_}`),el('td',fmt(Math.round(g.q))),el('td',usd(g.u)),el('td',brl(g.u*cx.taxa)));f.append(r)})};
+  grupo('Higgsfield',cx.hfObj.linhas||[],'modelo','qtd');
+  grupo('ElevenLabs (consumo do plano)',cx.elObj.linhas||[],'produto','creditos');
+  if(f.children.length===1){const r=el('tr'),c=el('td','Nada gerado no período.');c.colSpan=4;r.append(c);f.append(r)}
+  const nota=el('tr'),c=el('td','ElevenLabs: o que sai do caixa é a mensalidade; a linha de consumo mostra quanto dos créditos do plano cada coisa usou (quantidade = créditos). Higgsfield: custo real por geração concluída; pode atrasar algumas horas.');c.colSpan=4;c.style.whiteSpace='normal';c.style.color='var(--mute)';nota.append(c);f.append(nota);
 }
 
 const tip=$('#tip');
