@@ -187,6 +187,7 @@ const TOPO=CV.topo||['Abordagens','Invertidas'];
 document.getElementById('topo').innerHTML=TOPO[0]+' <span>'+TOPO[1]+'</span>';
 document.title=CV.quiz+' – '+TOPO.join(' ');
 document.documentElement.dataset.v=V;
+// CliqueCheckout (personalizado) vai junto do InitiateCheckout: desde 25/12 a Meta marca o InitiateCheckout deste pixel como restrito e o fbevents nem envia. Usar o CliqueCheckout numa conversão personalizada.
 // Pixel do Meta. Todo evento leva {variant:'A'..'E'} pra separar os resultados no Gerenciador de Eventos.
 if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq.disablePushState=true;fbq('init',PIXEL_ID);fbq('track','PageView',{variant:V})}
 // Contador próprio do funil (dashboard): cada passo conta 1 vez por sessão, separado por manchete, criativo (utm_term) e preço.
@@ -383,7 +384,7 @@ document.addEventListener('player:ready',e=>{if(player)return;const d=e.detail||
  player.addEventListener('video:timeupdate',t=>{if(t.detail&&t.detail.time>=of().delay)reveal()})});
 let tmr;
 function reveal(){const el=document.getElementById('sales');if(!el||!el.hidden)return;clearTimeout(tmr);el.hidden=false;document.getElementById('wait').hidden=true;px('SalesVisible',1,ofPx());drawSales()}
-function drawSales(){const el=document.getElementById('sales');if(!el||el.hidden)return;el.innerHTML=salesHTML();el.querySelectorAll('a.btn').forEach(a=>a.addEventListener('click',()=>{a.href=ckUrl();px('InitiateCheckout',0,ofPx())}))}
+function drawSales(){const el=document.getElementById('sales');if(!el||el.hidden)return;el.innerHTML=salesHTML();el.querySelectorAll('a.btn').forEach(a=>a.addEventListener('click',e=>{a.href=ckUrl();px('InitiateCheckout',0,ofPx());px('CliqueCheckout',1,ofPx());if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();setTimeout(()=>{location.href=a.href},300)}}))}
 // Sem vídeo, ou com o player bloqueado (20 s sem resposta), o preço aparece pelo relógio.
 function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el||!el.hidden)return;const t=Date.now()-S.t0,relogio=!EMBED.src||(!player&&t>20000);if(S.skip||(relogio&&t>=of().delay*1000))reveal();else tmr=setTimeout(tick,1000)}
 function salesHTML(){
