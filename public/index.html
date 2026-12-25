@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Teste do Paradoxo – Paradoxo de Aristóteles</title>
 <meta name="claude:search" content="Funil de vendas com quiz para o Protocolo Hermes: o visitante responde um teste gratuito em etapas (o Raio-X da Conquista), vê uma tela de análise, recebe um resultado personalizado e assiste à Mini-VSL, abaixo da qual a página de vendas aparece com atraso. Visual escuro em ameixa com destaque coral, botões grandes e barra de progresso, no estilo de quizzes de low ticket.">
-<link rel="preload" as="image" href="img/cafe.jpg">
+<link rel="preload" as="image" href="img/gabriel.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -172,8 +172,8 @@ const pickV=()=>{
 const V=pickV(),CV={...BASE,...VAR[V]};
 // Teste de IMAGEM da primeira tela (o 2º teste, depois da manchete). Peso 0 desliga. Forçar: ?img=gabriel
 const IMGS={
- cafe:{peso:1,src:'img/cafe.jpg',alt:'Ela rindo e olhando para ele, numa mesa de café'},
- gabriel:{peso:0,src:'img/gabriel.jpg',alt:'Gabriel Piccinini, autor do Protocolo Hermes, no estúdio'}
+ cafe:{peso:0,src:'img/cafe.jpg',alt:'Ela rindo e olhando para ele, numa mesa de café'},
+ gabriel:{peso:1,src:'img/gabriel.jpg',alt:'Gabriel Piccinini, autor do Protocolo Hermes, no estúdio'}
 };
 const IM=(()=>{const q=(new URLSearchParams(location.search).get('img')||'').toLowerCase();
  if(IMGS[q]){try{localStorage.setItem('hermes_img',q)}catch(e){}return q}
