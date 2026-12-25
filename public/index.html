@@ -151,16 +151,19 @@ const BASE={
  fh:'Lembra: ela não é convencida na insistência.',
  fp:'Ela é movida pela emoção que as suas palavras despertam. Quando você domina isso, não precisa tocar nela. Ela é quem vai te tocar.'};
 const VAR={
- A:{peso:1,nome:'Benefício direto + prazo',
+ // 25/12: só 2 no ar (B e F), para o teste decidir mais rápido com pouco tráfego. A tela 1 é o gargalo: 13 viram, 1 respondeu.
+ A:{peso:0,nome:'Benefício direto + prazo',
   h1:'Pare de dar branco na frente de mulher bonita: sinta a diferença em 15 dias com a <span class="hl">Abordagem Invertida</span>'},
  B:{peso:1,nome:'Diagnóstico',
   h1:'Descubra em 3 minutos por que você trava na frente de uma mulher bonita (e o que dizer no lugar)'},
- C:{peso:1,nome:'Paradoxo e curiosidade',
+ C:{peso:0,nome:'Paradoxo e curiosidade',
   h1:'Quem tenta seduzir não seduz. Descubra o <span class="hl">Paradoxo de Aristóteles</span> que faz ela se interessar por você'},
- D:{peso:1,nome:'Homem comum: não é aparência nem dinheiro',
+ D:{peso:0,nome:'Homem comum: não é aparência nem dinheiro',
   h1:'Não é altura, aparência nem dinheiro: descubra o que faz uma mulher bonita se interessar por você'},
- E:{peso:1,nome:'Papéis invertidos',
-  h1:'Pare de correr atrás: com a <span class="hl">Abordagem Invertida</span>, é ela quem tenta provar o valor dela pra você'}
+ E:{peso:0,nome:'Papéis invertidos',
+  h1:'Pare de correr atrás: com a <span class="hl">Abordagem Invertida</span>, é ela quem tenta provar o valor dela pra você'},
+ F:{peso:1,nome:'Continuação do anúncio',
+  h1:'Quanto mais você tenta, menos ela quer. Descubra em 3 minutos <span class="hl">o que muda no seu caso</span>'}
 };
 const pickV=()=>{
  const q=(new URLSearchParams(location.search).get('v')||'').toUpperCase();
@@ -174,7 +177,8 @@ const V=pickV(),CV={...BASE,...VAR[V]};
 // Teste de IMAGEM da primeira tela (o 2º teste, depois da manchete). Peso 0 desliga. Forçar: ?img=gabriel
 const IMGS={
  cafe:{peso:0,src:'img/cafe.jpg',alt:'Ela rindo e olhando para ele, numa mesa de café'},
- gabriel:{peso:1,src:'img/gabriel.jpg',alt:'Gabriel Piccinini, autor do Protocolo Hermes, no estúdio'}
+ gabriel:{peso:0,src:'img/gabriel.jpg',alt:'Gabriel Piccinini, autor do Protocolo Hermes, no estúdio'},
+ celular:{peso:1,src:'img/gabriel-celular.jpg',alt:'Gabriel Piccinini, autor do Protocolo Hermes, gravando no celular',pos:'50% 40%'} // 25/12: a de estúdio parecia IA
 };
 const IM=(()=>{const q=(new URLSearchParams(location.search).get('img')||'').toLowerCase();
  if(IMGS[q]){try{localStorage.setItem('hermes_img',q)}catch(e){}return q}
@@ -188,13 +192,16 @@ const TOPO=CV.topo||['Abordagens','Invertidas'];
 document.getElementById('topo').innerHTML=TOPO[0]+' <span>'+TOPO[1]+'</span>';
 document.title=CV.quiz+' – '+TOPO.join(' ');
 document.documentElement.dataset.v=V;
+// MODO TESTE: ?teste=1 liga, ?teste=0 desliga (fica salvo no navegador). O #rascunho também liga.
+// No modo teste o pixel não carrega, o dashboard não conta e o checkout recebe utm_source=teste (para separar as visitas de teste na Greenn).
+const TESTE=(()=>{const q=new URLSearchParams(location.search).get('teste');let on=q==='1';try{if(q==='1')localStorage.setItem('hermes_teste','1');if(q==='0')localStorage.removeItem('hermes_teste');on=localStorage.getItem('hermes_teste')==='1'}catch(e){}return on||location.hash==='#rascunho'})();
 // CliqueCheckout (personalizado) vai junto do InitiateCheckout: desde 25/12 a Meta marca o InitiateCheckout deste pixel como restrito e o fbevents nem envia. Usar o CliqueCheckout numa conversão personalizada.
 // Pixel do Meta. Todo evento leva {variant:'A'..'E'} pra separar os resultados no Gerenciador de Eventos.
-if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq.disablePushState=true;fbq('init',PIXEL_ID);fbq('track','PageView',{variant:V})}
+if(PIXEL_ID&&!TESTE){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq.disablePushState=true;fbq('init',PIXEL_ID);fbq('track','PageView',{variant:V})}
 // Contador próprio do funil (dashboard): cada passo conta 1 vez por sessão, separado por manchete, criativo (utm_term) e preço.
 // Não conta no #rascunho nem abrindo o arquivo direto, para os testes do San não sujarem os números.
 const CR=(()=>{let c=new URLSearchParams(location.search).get('utm_term');try{if(c)sessionStorage.setItem('hermes_cr',c);else c=sessionStorage.getItem('hermes_cr')}catch(e){}return(c||'direto').slice(0,40)})();
-const conta=(ev,preco)=>{if(location.protocol==='file:'||location.hash==='#rascunho')return;try{if(sessionStorage.getItem('hc_'+ev))return;sessionStorage.setItem('hc_'+ev,1)}catch(e){}
+const conta=(ev,preco)=>{if(location.protocol==='file:'||TESTE)return;try{if(sessionStorage.getItem('hc_'+ev))return;sessionStorage.setItem('hc_'+ev,1)}catch(e){}
  const b=JSON.stringify({e:ev,v:V,c:CR,p:preco||''});try{navigator.sendBeacon?navigator.sendBeacon('/api/evento',new Blob([b],{type:'application/json'})):fetch('/api/evento',{method:'POST',body:b,keepalive:true})}catch(e){}};
 conta('PageView');
 const sent={};
@@ -204,7 +211,7 @@ let player=null;const of=()=>OFERTAS[S.of]||OFERTAS[OFERTA_PADRAO],ofId=()=>OFER
 const ofPx=()=>({preco:of().preco,value:+of().preco.replace(',','.'),currency:'BRL'});
 // Link do checkout: a variação e o preço vão em utm_content (hermes-A-p47). O VTurb acrescenta o código que liga a venda ao vídeo.
 // As UTMs do anúncio (utm_source, utm_campaign, utm_term = criativo...) e o fbclid seguem até a Greenn, para cada venda dizer de que criativo veio.
-const ckUrl=()=>{const t='hermes-'+V+'-'+ofId(),u=new URL(of().checkout||'#checkout',location.href);new URLSearchParams(location.search).forEach((val,key)=>{if(key!=='v'&&key!=='utm_content'&&!u.searchParams.has(key))u.searchParams.set(key,val)});u.searchParams.set('utm_content',t);if(!player)u.searchParams.set('src',t);
+const ckUrl=()=>{const t='hermes-'+V+'-'+ofId(),u=new URL(of().checkout||'#checkout',location.href);new URLSearchParams(location.search).forEach((val,key)=>{if(key!=='v'&&key!=='utm_content'&&!u.searchParams.has(key))u.searchParams.set(key,val)});u.searchParams.set('utm_content',t);if(TESTE){u.searchParams.set('utm_source','teste');u.searchParams.set('utm_medium','teste')}if(!player)u.searchParams.set('src',t);
  try{return player&&player.urlUpdater(u.href)||u.href}catch(e){return u.href}};
 const ic={
  heart:'<svg viewBox="0 0 40 40"><path d="M20 34S5 25 5 14a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20z" fill="#ff6b4a"/><path d="M10 18h6l2-4 3 8 2-4h7" stroke="#1b0d20" stroke-width="2.5" fill="none"/></svg>',
@@ -314,7 +321,7 @@ function render(){
  let h=`<div class="wrap${q.t==='start'?' st':''}">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="bar" role="progressbar" aria-label="Progresso do teste"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
  const title=T(q.h);
  const opts=()=>`<div class="opts ${q.g?'grid2':q.t==='start'?'idades':''}">`+q.o.map((o,k)=>{const l=T(Array.isArray(o)?o[1]:o);return `<button class="opt${S.a[q.id]===k?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?(ic[o[0]]||`<span class="emo" aria-hidden="true">${o[0]}</span>`):''}<span>${l}</span></button>`}).join('')+'</div>';
- if(q.t==='start'){h+=`<div class="startbox"><span class="pill">${CV.quiz} · grátis · 3 minutos</span><h1>${title}</h1></div><img class="heroimg" src="${IMGS[IM].src}" width="800" height="459" alt="${IMGS[IM].alt}"><h2 class="sm">Escolha sua idade pra montar o seu Plano Invertido 👇</h2>${opts()}<p class="intro">${T(q.p)}</p><p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
+ if(q.t==='start'){h+=`<div class="startbox"><span class="pill">${CV.quiz} · grátis · 3 minutos</span><h1>${title}</h1></div><img class="heroimg" src="${IMGS[IM].src}"${IMGS[IM].pos?' style="object-position:'+IMGS[IM].pos+'"':''} width="800" height="459" alt="${IMGS[IM].alt}"><h2 class="sm">Escolha sua idade pra montar o seu Plano Invertido 👇</h2>${opts()}<p class="intro">${T(q.p)}</p><p class="note">🔒 Suas respostas são privadas. Usamos só pra montar o seu plano.</p>`}
  else if(q.t==='info'){h+=`<div class="info"><h2>${title}</h2>${typeof q.x==='function'?q.x():q.x||''}<p>${T(q.p)}</p></div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='chart'){h+=`<div class="info"><h2>${title}</h2><p>${T(q.p)}</p>${chart()}</div><button class="btn" id="next">${q.b}</button>`}
  else if(q.t==='proof'){h+=`<div class="info"><h2>${title}</h2><p>Quem chega até aqui costuma ter o mesmo padrão que você: vontade de falar, e o cérebro mandando fugir.</p><div class="quote">${DEPOIMENTO}</div><p>Isso significa que você também pode se beneficiar do <b>Protocolo Hermes</b>.</p></div><button class="btn" id="next">${q.b}</button>`}
@@ -447,6 +454,7 @@ function salesHTML(){
  </div>`;
 }
 if(location.hash==='#rascunho')document.getElementById('dev').hidden=false;
+if(TESTE){const b=document.createElement('div');b.id='modoTeste';b.textContent='MODO TESTE · pixel desligado';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#ffd166;color:#111;font:700 11px/1 system-ui,sans-serif;padding:6px 8px;border-radius:6px;opacity:.9;pointer-events:none';document.body.appendChild(b)}
 document.getElementById('vbtns').innerHTML=Object.keys(VAR).map(k=>`<button type="button" data-v="${k}"${k===V?' style="border-color:var(--acc)"':''}>${k}</button>`).join('');
 document.querySelectorAll('#vbtns button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('hermes_v',b.dataset.v)}catch(e){}location.href=location.pathname+'?v='+b.dataset.v+'#rascunho'});
 document.getElementById('pbtns').innerHTML=Object.keys(OFERTAS).map(k=>`<button type="button" data-p="${k}">R$ ${OFERTAS[k].preco}</button>`).join('');
