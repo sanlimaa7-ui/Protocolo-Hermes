@@ -374,6 +374,7 @@ function vsl(){
  app.innerHTML=`<div class="wrap"><h1 class="c">O seu ${CV.plano} está <span class="hl">pronto!</span></h1>
  <p class="c">Assista ao vídeo abaixo até o final pra liberar o seu plano.</p>
  ${EMBED.src?`<vturb-smartplayer id="${EMBED.id}" style="display:block;margin:0 auto;width:100%"></vturb-smartplayer>`:'<div class="video"><div><b>Mini-VSL do Protocolo Hermes</b>O vídeo do VTurb entra aqui.</div></div>'}
+ <div id="ctaTop" hidden></div>
  <p class="note" id="wait">O seu plano aparece aqui embaixo durante o vídeo.</p></div>
  <div id="sales" hidden></div>`;
  if(EMBED.src&&!document.getElementById('vt')){const e=document.createElement('script');e.id='vt';e.async=true;e.src=EMBED.src;document.head.appendChild(e)}
@@ -385,7 +386,10 @@ document.addEventListener('player:ready',e=>{if(player)return;const d=e.detail||
  player.addEventListener('video:timeupdate',t=>{if(t.detail&&t.detail.time>=of().delay)reveal()})});
 let tmr;
 function reveal(){const el=document.getElementById('sales');if(!el||!el.hidden)return;clearTimeout(tmr);el.hidden=false;document.getElementById('wait').hidden=true;px('SalesVisible',1,ofPx());drawSales()}
-function drawSales(){const el=document.getElementById('sales');if(!el||el.hidden)return;el.innerHTML=salesHTML();el.querySelectorAll('a.btn').forEach(a=>a.addEventListener('click',e=>{a.href=ckUrl();px('InitiateCheckout',0,ofPx());px('CliqueCheckout',1,ofPx());if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();setTimeout(()=>{location.href=a.href},300)}}))}
+function drawSales(){const el=document.getElementById('sales');if(!el||el.hidden)return;el.innerHTML=salesHTML();
+ // Botão logo abaixo do vídeo, que aparece junto com o preço (decisão do San, 25/12).
+ const top=document.getElementById('ctaTop');if(top){top.innerHTML='<a class="btn" href="'+esc(ckUrl())+'">'+CV.c[0]+'</a><p class="note">Pagamento único · Acesso imediato · Garantia de 30 dias</p>';top.hidden=false}
+ [...el.querySelectorAll('a.btn'),...(top?top.querySelectorAll('a.btn'):[])].forEach(a=>a.addEventListener('click',e=>{a.href=ckUrl();px('InitiateCheckout',0,ofPx());px('CliqueCheckout',1,ofPx());if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();setTimeout(()=>{location.href=a.href},300)}}))}
 // Sem vídeo, ou com o player bloqueado (20 s sem resposta), o preço aparece pelo relógio.
 function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el||!el.hidden)return;const t=Date.now()-S.t0,relogio=!EMBED.src||(!player&&t>20000);if(S.skip||(relogio&&t>=of().delay*1000))reveal();else tmr=setTimeout(tick,1000)}
 function salesHTML(){
