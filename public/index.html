@@ -198,7 +198,7 @@ const conta=(ev,preco)=>{if(location.protocol==='file:'||location.hash==='#rascu
  const b=JSON.stringify({e:ev,v:V,c:CR,p:preco||''});try{navigator.sendBeacon?navigator.sendBeacon('/api/evento',new Blob([b],{type:'application/json'})):fetch('/api/evento',{method:'POST',body:b,keepalive:true})}catch(e){}};
 conta('PageView');
 const sent={};
-const px=(ev,custom,extra)=>{if(sent[ev])return;sent[ev]=1;conta(ev,extra&&extra.preco?ofId():'');const d={variant:V,imagem:IM,content_name:'hermes-'+V,...extra};
+const px=(ev,custom,extra,evConta)=>{if(sent[ev])return;sent[ev]=1;conta(evConta||ev,extra&&extra.preco?ofId():'');const d={variant:V,imagem:IM,content_name:'hermes-'+V,...extra};
  if(window.fbq)fbq(custom?'trackCustom':'track',ev,d);else console.log('[pixel]',ev,d)};
 let player=null;const of=()=>OFERTAS[S.of]||OFERTAS[OFERTA_PADRAO],ofId=()=>OFERTAS[S.of]?S.of:OFERTA_PADRAO;
 const ofPx=()=>({preco:of().preco,value:+of().preco.replace(',','.'),currency:'BRL'});
@@ -235,7 +235,8 @@ const figTipo=()=>`<div class="fig ic"><div class="ring">${ic[['heart','eye','bl
 // Perguntas (modelo dos quizzes escalados): idade na 1ª tela → objetivo → autoimagem e insegurança → dor → custo →
 // tentativas → mecanismo → desejo → prazo e compromisso. Telas de virada a cada poucas perguntas.
 // Depois do quiz: análise → RESULTADO (nível de evitação) → plano quase pronto (agora x objetivo) → página do vídeo.
-// Cada tela dispara um evento no pixel (Quiz01_idade, Quiz02_sit…) pra saber em que pergunta o lead saiu.
+// Cada tela dispara um evento no pixel (Quiz01, Quiz02…) pra saber em que pergunta o lead saiu.
+// Na Meta o nome é só o número: o pixel está na categoria "Dificuldades pessoais", então não mandamos o tema da pergunta (inseguro, medo…). O dashboard continua recebendo Quiz01_idade.
 const Q=[
  {id:'idade',t:'start',h:()=>CV.h1,p:'{intro}',o:[['🧑','18 a 24 anos'],['👨','25 a 34 anos'],['🧔','35 a 44 anos'],['👴','45 anos ou mais']]},
  {id:'sit',h:'Como está sua vida amorosa hoje?',o:[['🕰️','Solteiro há bastante tempo'],['💔','Saí de um término recente'],['🔁','Saio às vezes, mas nada vai pra frente'],['😔','Nunca tive o relacionamento que eu queria']]},
@@ -310,7 +311,7 @@ function render(){
  if(S.phase==='vsl')return vsl();
  const q=Q[S.i];
  stepTxt.textContent=CV.tag;
- const qn=String(S.i+1).padStart(2,'0');px('Quiz'+qn+'_'+q.id,1,{tela:S.i+1,pergunta:q.id});
+ const qn=String(S.i+1).padStart(2,'0');px('Quiz'+qn,1,{tela:S.i+1},'Quiz'+qn+'_'+q.id);
  let h=`<div class="wrap${q.t==='start'?' st':''}">${S.i?`<button class="back" id="back" type="button" aria-label="Voltar">← Voltar</button><div class="bar" role="progressbar" aria-label="Progresso do teste"><i style="width:${Math.round(S.i/Q.length*100)}%"></i></div>`:''}`;
  const title=T(q.h);
  const opts=()=>`<div class="opts ${q.g?'grid2':q.t==='start'?'idades':''}">`+q.o.map((o,k)=>{const l=T(Array.isArray(o)?o[1]:o);return `<button class="opt${S.a[q.id]===k?' on':''}" data-k="${k}" type="button">${Array.isArray(o)?(ic[o[0]]||`<span class="emo" aria-hidden="true">${o[0]}</span>`):''}<span>${l}</span></button>`}).join('')+'</div>';
