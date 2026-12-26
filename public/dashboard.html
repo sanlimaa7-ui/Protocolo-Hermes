@@ -273,7 +273,7 @@ function funil3d(ls,ms){
   const grad=(id,x2,y2,stops)=>{const g=mk('linearGradient',{id,x1:0,y1:0,x2,y2});stops.forEach(([o,c,op])=>g.append(mk('stop',{offset:o,'stop-color':c,'stop-opacity':op??1})));defs.append(g)};
   grad('fLado',1,0,[[0,'#0d275a'],[.18,'#2456b8'],[.46,'#6aa6ff'],[.56,'#6aa6ff'],[.82,'#2456b8'],[1,'#0d275a']]);
   const gf=mk('linearGradient',{id:'fFundo',gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:Y0,y2:fim});[[0,0],[1,.3]].forEach(([o,op])=>gf.append(mk('stop',{offset:o,'stop-color':'#000','stop-opacity':op})));defs.append(gf);
-  grad('fTampa',0,1,[[0,'#cfe0ff'],[1,'#6f9ff0']]);
+  grad('fTampa',0,1,[[0,'#040a18'],[1,'#0e2350']]);
   const blur=mk('filter',{id:'fSombra',x:'-20%',y:'-200%',width:'140%',height:'500%'});blur.append(mk('feGaussianBlur',{stdDeviation:7}));defs.append(blur);
   // Sombra no chão, embaixo do cone
   svg.append(mk('ellipse',{cx:CX,cy:fim+RY(W[and.length])+4,rx:W[and.length]/2*1.15,ry:9,fill:'#000',opacity:.45,filter:'url(#fSombra)'}));
@@ -285,13 +285,15 @@ function funil3d(ls,ms){
     grp.append(mk('path',{class:'lado',fill:'url(#fLado)',d:lado(W[i],W[i+1],y0,y1)}));
     grp.append(mk('path',{fill:'url(#fFundo)',d:lado(W[i],W[i+1],y0,y1),'pointer-events':'none'}));
     const tx=(cls,y,txt)=>{const t=mk('text',{class:cls,x:CX,y,'font-size':F[cls]});t.textContent=txt;grp.append(t)};
-    tx('rot',y0+ryt+F.o[0],a.rot);tx('num',y0+ryt+F.o[1],a.num);tx('det',y0+ryt+F.o[2],a.det);
+    // Centro vertical do pedaço visível (entre a curva de cima e a de baixo), e o bloco de 3 linhas centrado nele.
+    const meio=((y0+ryt)+(y1+RY(W[i+1])))/2,topoB=F.o[0]-.72*F.rot,baseB=F.o[2]+.24*F.det,dy=meio-(topoB+baseB)/2;
+    tx('rot',dy+F.o[0],a.rot);tx('num',dy+F.o[1],a.num);tx('det',dy+F.o[2],a.det);
     svg.append(grp);
   });
   // Linhas finas entre os andares, na frente do cone
   for(let i=1;i<and.length;i++){const y=Y0+i*H,r=W[i]/2;svg.append(mk('path',{d:`M${CX-r},${y} A${r},${RY(W[i])} 0 0 0 ${CX+r},${y}`,fill:'none',stroke:'#fff','stroke-opacity':.55,'stroke-width':1.2,'pointer-events':'none'}))}
-  // Tampa de cima, clara
-  svg.append(mk('ellipse',{cx:CX,cy:Y0,rx:W[0]/2,ry:RY(W[0]),fill:'url(#fTampa)',stroke:'#fff','stroke-opacity':.7,'stroke-width':1,'pointer-events':'none'}));
+  // Boca do funil, escura, com a borda fina
+  svg.append(mk('ellipse',{cx:CX,cy:Y0,rx:W[0]/2,ry:RY(W[0]),fill:'url(#fTampa)',stroke:'#8db8ff','stroke-opacity':.8,'stroke-width':1,'pointer-events':'none'}));
   box.append(svg);
 }
 
