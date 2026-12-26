@@ -11,8 +11,8 @@ export const INICIO = process.env.OPERACAO_INICIO || '2026-12-16'; // decisão d
 const CHAVE = 'dash:assinaturas';
 const PADRAO = [
   { id: 'claude', nome: 'Claude (Pro)', valor: 20, moeda: 'USD' },
-  { id: 'vturb', nome: 'VTurb', valor: 0, moeda: 'BRL' },
-  { id: 'gemini', nome: 'Gemini', valor: 0, moeda: 'BRL' },
+  { id: 'vturb', nome: 'VTurb', valor: 97, moeda: 'BRL' },
+  { id: 'gemini', nome: 'Gemini (Google AI Pro)', valor: 96.99, moeda: 'BRL' },
 ];
 
 export async function lerAssinaturas() {
@@ -41,6 +41,7 @@ export function cobrancas(inicio, hoje) {
 
 const tenta = async (f) => { try { return await f(); } catch (e) { return { erro: e.message }; } };
 const r2 = (x) => Math.round(x * 100) / 100;
+const f2 = (x) => Number(x).toFixed(2).replace('.', ',');
 
 export async function saldo() {
   const hoje = diaBrasilia(), n = cobrancas(INICIO, hoje);
@@ -60,20 +61,20 @@ export async function saldo() {
 
   if (Array.isArray(hf)) {
     const usd = hf.reduce((t, l) => t + l.usd, 0);
-    itens.push({ grupo: 'IA', nome: 'Higgsfield', brl: brlDe(usd), obs: `US$ ${usd.toFixed(2)} em gerações` });
+    itens.push({ grupo: 'IA', nome: 'Higgsfield', brl: brlDe(usd), obs: `US$ ${f2(usd)} em gerações` });
   } else falta('Higgsfield', hf);
 
   if (el && el.plano) {
     const p = el.plano, anual = /annual|year/i.test(String(p.periodo || ''));
     const mensal = anual ? p.mensalUsd / 12 : p.mensalUsd;
-    itens.push({ grupo: 'IA', nome: `ElevenLabs (${p.tier || 'plano'})`, brl: brlDe(mensal * n + (p.excedenteUsd || 0)), obs: `${n} × US$ ${mensal.toFixed(2)}${p.excedenteUsd ? ` + US$ ${p.excedenteUsd} excedente` : ''}` });
+    itens.push({ grupo: 'IA', nome: `ElevenLabs (${p.tier || 'plano'})`, brl: brlDe(mensal * n + (p.excedenteUsd || 0)), obs: `${n} × US$ ${f2(mensal)}${p.excedenteUsd ? ` + US$ ${f2(p.excedenteUsd)} excedente` : ''}` });
   } else falta('ElevenLabs', el);
 
   const assinaturas = Array.isArray(ass) ? ass : PADRAO;
   if (!Array.isArray(ass)) falta('Assinaturas', ass);
   for (const a of assinaturas) {
     const mes = a.moeda === 'USD' ? brlDe(a.valor) : a.valor;
-    itens.push({ grupo: 'Assinaturas', nome: a.nome, brl: mes * n, obs: a.valor ? `${n} × ${a.moeda === 'USD' ? 'US$ ' + a.valor.toFixed(2) : 'R$ ' + a.valor.toFixed(2).replace('.', ',')}` : 'valor não informado' });
+    itens.push({ grupo: 'Assinaturas', nome: a.nome, brl: mes * n, obs: a.valor ? `${n} × ${a.moeda === 'USD' ? 'US$ ' : 'R$ '}${f2(a.valor)}` : 'valor não informado' });
   }
 
   const custos = itens.reduce((t, i) => t + i.brl, 0);
