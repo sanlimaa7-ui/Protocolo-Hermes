@@ -266,22 +266,32 @@ function funil3d(ls,ms){
   const NS='http://www.w3.org/2000/svg',mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
   // No celular o desenho encolhe: letras maiores e andares mais altos para continuar legível.
   const cel=box.clientWidth<500,F=cel?{rot:24,num:46,det:21,o:[26,70,100],H:156}:{rot:15,num:30,det:13,o:[22,54,78],H:124};
-  const W=[600,488,384,292,212],H=F.H,GAP=20,CX=320,Y0=4,RY=w=>w*.055,alt=Y0+RY(W[0])+and.length*(H+GAP)-GAP+RY(W[and.length])+6;
+  // Um cone só, contínuo: o volume vem do sombreado; os andares se separam por uma linha fina que segue a curva.
+  const W=[600,488,384,292,212],H=F.H,CX=320,RY=w=>w*.055,Y0=4+RY(W[0]),fim=Y0+and.length*H,alt=fim+RY(W[and.length])+18;
   const svg=mk('svg',{viewBox:`0 0 640 ${alt}`,role:'img','aria-label':'Funil de custo: '+and.map(a=>a.rot+' '+a.num).join(', ')});
   const defs=mk('defs',{});svg.append(defs);
+  const grad=(id,x2,y2,stops)=>{const g=mk('linearGradient',{id,x1:0,y1:0,x2,y2});stops.forEach(([o,c,op])=>g.append(mk('stop',{offset:o,'stop-color':c,'stop-opacity':op??1})));defs.append(g)};
+  grad('fLado',1,0,[[0,'#0d275a'],[.18,'#2456b8'],[.46,'#6aa6ff'],[.56,'#6aa6ff'],[.82,'#2456b8'],[1,'#0d275a']]);
+  const gf=mk('linearGradient',{id:'fFundo',gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:Y0,y2:fim});[[0,0],[1,.3]].forEach(([o,op])=>gf.append(mk('stop',{offset:o,'stop-color':'#000','stop-opacity':op})));defs.append(gf);
+  grad('fTampa',0,1,[[0,'#cfe0ff'],[1,'#6f9ff0']]);
+  const blur=mk('filter',{id:'fSombra',x:'-20%',y:'-200%',width:'140%',height:'500%'});blur.append(mk('feGaussianBlur',{stdDeviation:7}));defs.append(blur);
+  // Sombra no chão, embaixo do cone
+  svg.append(mk('ellipse',{cx:CX,cy:fim+RY(W[and.length])+4,rx:W[and.length]/2*1.15,ry:9,fill:'#000',opacity:.45,filter:'url(#fSombra)'}));
+  const lado=(wt,wb,y0,y1)=>`M${CX-wt/2},${y0} L${CX-wb/2},${y1} A${wb/2},${RY(wb)} 0 0 0 ${CX+wb/2},${y1} L${CX+wt/2},${y0} A${wt/2},${RY(wt)} 0 0 1 ${CX-wt/2},${y0} Z`;
   and.forEach((a,i)=>{
-    // Mesma cor em todos os andares; o de cima é um pouco mais claro.
-    const gr=mk('linearGradient',{id:'lg'+i,x1:0,x2:1,y1:0,y2:0}),cl0=['#12306a','#102b60','#0e2656','#0c214b'][i],cl1=['#5b9bff','#4b8cf5','#3f7ee8','#3471d8'][i];
-    [[0,cl0],[.42,cl1],[.58,cl1],[1,cl0]].forEach(([o,c])=>gr.append(mk('stop',{offset:o,'stop-color':c})));defs.append(gr);
-    const y0=Y0+RY(W[0])+i*(H+GAP),y1=y0+H,wt=W[i],wb=W[i+1],rt=wt/2,rb=wb/2,ryt=RY(wt),ryb=RY(wb);
+    const y0=Y0+i*H,y1=y0+H,ryt=RY(W[i]);
     const grp=mk('g',{class:'cam',tabindex:0});
     const tit=mk('title',{});tit.textContent=`${a.rot}: ${a.num} (${a.det})`;grp.append(tit);
-    grp.append(mk('path',{class:'lado',fill:`url(#lg${i})`,d:`M${CX-rt},${y0} L${CX-rb},${y1} A${rb},${ryb} 0 0 0 ${CX+rb},${y1} L${CX+rt},${y0} A${rt},${ryt} 0 0 1 ${CX-rt},${y0} Z`}));
-    grp.append(mk('ellipse',{cx:CX,cy:y0,rx:rt,ry:ryt,fill:'#06112a',stroke:'#8db8ff','stroke-width':1.5}));
+    grp.append(mk('path',{class:'lado',fill:'url(#fLado)',d:lado(W[i],W[i+1],y0,y1)}));
+    grp.append(mk('path',{fill:'url(#fFundo)',d:lado(W[i],W[i+1],y0,y1),'pointer-events':'none'}));
     const tx=(cls,y,txt)=>{const t=mk('text',{class:cls,x:CX,y,'font-size':F[cls]});t.textContent=txt;grp.append(t)};
     tx('rot',y0+ryt+F.o[0],a.rot);tx('num',y0+ryt+F.o[1],a.num);tx('det',y0+ryt+F.o[2],a.det);
     svg.append(grp);
   });
+  // Linhas finas entre os andares, na frente do cone
+  for(let i=1;i<and.length;i++){const y=Y0+i*H,r=W[i]/2;svg.append(mk('path',{d:`M${CX-r},${y} A${r},${RY(W[i])} 0 0 0 ${CX+r},${y}`,fill:'none',stroke:'#fff','stroke-opacity':.55,'stroke-width':1.2,'pointer-events':'none'}))}
+  // Tampa de cima, clara
+  svg.append(mk('ellipse',{cx:CX,cy:Y0,rx:W[0]/2,ry:RY(W[0]),fill:'url(#fTampa)',stroke:'#fff','stroke-opacity':.7,'stroke-width':1,'pointer-events':'none'}));
   box.append(svg);
 }
 
