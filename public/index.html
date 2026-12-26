@@ -122,17 +122,18 @@ h2.sm{font-size:20px;text-align:center}
 {
 // ===== Vídeo (VTurb) e teste A/B de preço =====
 // O VTurb sorteia um dos vídeos e avisa a página qual foi. A página então mostra o preço, o checkout e o momento daquele vídeo.
-// EMBED: copiar do código do TESTE A/B no VTurb (id="vid-…" e src="https://scripts.converteai.net/…/player.js"). Vazio = sem vídeo ainda.
-const EMBED={id:'ab-6b2c37fd6d2b30a373fb49e3',src:'https://scripts.converteai.net/c4202cb2-7876-40cc-940b-f56eae2b0ac0/ab-test/6b2c37fd6d2b30a373fb49e3/player.js'};
+// EMBED: um vídeo só (id="vid-…") ou o código de um TESTE A/B do VTurb (id="ab-…"). Vazio = sem vídeo ainda.
+// Desde 26/12: só a VSL v43 (desenho, R$ 37,90). O teste A/B de preço 6b2c37fd… (v41) ficou parado, sem tráfego.
+const EMBED={id:'vid-6b2fc32575881cf9a0a3f4f5',src:'https://scripts.converteai.net/c4202cb2-7876-40cc-940b-f56eae2b0ac0/players/6b2fc32575881cf9a0a3f4f5/v4/player.js'};
 // video = ID de cada vídeo no VTurb (o que aparece no endereço da página de edição dele, não o do teste).
-// delay = segundo do vídeo em que o preço é falado ("por apenas"), medido na locução da v40 (com o Caio) em 2026-12-23.
+// delay = segundo do vídeo em que o preço é falado ("por apenas"). v43: 4:35 (274,6 s na narração). p47 e p57 são da v41 (7:11) e não tocam mais.
 // ch_id=146900 = tema "Hermes" do checkout da Greenn (banner do topo). Sem ele, o checkout abre sem banner.
 const OFERTAS={
- p37:{preco:'37,90',video:'6b2c264a15ede64cd21de03a',checkout:'https://payfast.greenn.com.br/216736/offer/NDzdBf?ch_id=146900',delay:431},
+ p37:{preco:'37,90',video:'6b2fc32575881cf9a0a3f4f5',checkout:'https://payfast.greenn.com.br/216736/offer/NDzdBf?ch_id=146900',delay:275},
  p47:{preco:'47,90',video:'6b2c26765ed107dd5ab830d2',checkout:'https://payfast.greenn.com.br/216736/offer/6Rkd01?ch_id=146900',delay:431},
  p57:{preco:'57,90',video:'6b2c269d5ed107dd5ab830d7',checkout:'https://payfast.greenn.com.br/216736/offer/RUCeCp?ch_id=146900',delay:431}
 };
-const OFERTA_PADRAO='p47'; // usada só enquanto não há vídeo, ou se o player for bloqueado no navegador da pessoa
+const OFERTA_PADRAO='p37'; // usada só enquanto não há vídeo, ou se o player for bloqueado no navegador da pessoa
 const DEPOIMENTO='“Nunca fui um cara feio e já tinha um dinheiro considerável. Mas ficava indignado quando via homens mais feios do que eu com mulheres mais bonitas. Com o Protocolo, o meu nervosismo simplesmente sumiu.”<br><b>Luciano, 43 anos</b>'; // depoimento REAL (resumo do que está na página de vendas). Vazio = a tela não aparece.
 const PIXEL_ID='1908072566872786'; // ID do pixel do Meta (só números). Vazio = pixel desligado; os eventos aparecem no console.
 
