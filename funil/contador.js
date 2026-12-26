@@ -15,7 +15,7 @@ const limpa = (x, n) => String(x ?? '').replace(/[^\w.-]/g, '').slice(0, n);
 // Dia no fuso de Brasília (UTC-3, sem horário de verão).
 export const diaBrasilia = (ms = Date.now()) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
 
-async function pipeline(comandos) {
+export async function pipeline(comandos) {
   const r = await fetch(`${URL_REDIS()}/pipeline`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${TOKEN_REDIS()}`, 'Content-Type': 'application/json' },
