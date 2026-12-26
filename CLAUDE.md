@@ -31,13 +31,14 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 2. **VSL.** Roteiro aprovado → narração (ElevenLabs) → clipes de avatar (Higgsfield) → motion design em código → montagem com ffmpeg. Saída em `~/EDIT-IA-PRO`. São 3 vídeos iguais, um por preço: gravar a narração uma vez e refazer só as 4 falas com preço. Depois do áudio, ajustar o `delay` de cada preço em `OFERTAS` (`public/index.html`).
 3. **Criativos de anúncio.** Mesmo pipeline da VSL, em 9:16 e 4:5, com ganchos curtos. Subir com o conector da Meta (`ads_creative_upload_media`).
 4. **Campanhas no Meta Ads.** Pelo conector oficial da Meta (aparece no `/mcp` como `claude.ai Meta Ads`). Conta: **SANAPSE EDUC (1372609094017983)**. Tudo é criado **PAUSADO**.
-5. **Análise.** Conector da Meta (insights e pixel) + eventos do pixel por variação. Responder sempre com: gasto, CPM, CTR, custo por QuizStart, taxa quiz→checkout, InitiateCheckout e compra por variação, e em que tela do quiz o lead sai (eventos `QuizNN_id`).
+5. **Análise.** Conector da Meta (insights e pixel) + eventos do pixel por variação. Responder sempre com: gasto, CPM, CTR, custo por QuizStart, taxa quiz→checkout, InitiateCheckout e compra por variação, e em que tela do quiz o lead sai (eventos `QuizNN` no pixel, `QuizNN_id` no dashboard).
 6. **Escala.** Sugerir aumento/corte de orçamento com base nos números. O San aprova cada mudança de verba.
 
 ## Rastreamento
 
 - Pixel do Meta: **1908072566872786** (no topo do script de `public/index.html`). Não usar o GTM: o GTM do portfólio é de outro negócio.
-- Eventos com parâmetro `variant`: PageView, QuizStart, QuizNN_id (um por tela), QuizComplete, ResultView, SalesVisible, InitiateCheckout.
+- Eventos com parâmetro `variant`: PageView, QuizStart, QuizNN (um por tela, só o número), QuizComplete, ResultView, SalesVisible, InitiateCheckout.
+- Desde 2026-12-26: a Meta pôs o pixel na categoria **Dificuldades pessoais**. Isso bloqueia InitiateCheckout, AddToCart e AddPaymentInfo no navegador, e todo evento personalizado novo fica parado até o San confirmar em Configurações → Controles de dados → Gerenciar bloqueio de eventos. Não trocar a categoria nem driblar pelo servidor. O IC na prática é o ViewContent / conversão "Chegou ao Checkout" (disparados pelo checkout da Greenn). Nada de tema da pergunta nos nomes ou parâmetros do pixel.
 - SalesVisible e InitiateCheckout levam também `preco`, `value` e `currency`. O checkout recebe `utm_content=hermes-X-pNN` (variação + preço).
 - **Bloqueio de eventos (25/12):** a Meta bloqueia evento personalizado novo até o San confirmar em Gerenciador de Eventos → pixel → Configurações → Controles de dados → Gerenciar bloqueio de eventos → Revisar. Todo evento novo precisa dessa confirmação. O InitiateCheckout está "restrito" e não sai do navegador; por isso o clique de compra também manda o `CliqueCheckout` (personalizado, com `preco`/`value`/`currency`). Para conferir: `https://connect.facebook.net/signals/config/1908072566872786`, chave `eventValidation` (o cache leva até 20 min).
 - `VideoSemOferta` no pixel = o VTurb tocou um vídeo que não está em `OFERTAS` (corrigir na hora).
