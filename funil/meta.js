@@ -44,6 +44,7 @@ export async function gastoPorDia(de, ate, token = process.env.META_TOKEN) {
       linhas.push({
         dia: x.date_start,
         criativo: criativoDoAnuncio(x.ad_name),
+        adId: x.ad_id,
         anuncio: x.ad_name,
         conjunto: x.adset_name,
         campanha: x.campaign_name,
@@ -59,4 +60,26 @@ export async function gastoPorDia(de, ate, token = process.env.META_TOKEN) {
     url = j.paging?.next || null;
   }
   return linhas;
+}
+
+// Cliques únicos no link por anúncio, no período inteiro (somar os únicos de cada dia contaria
+// duas vezes quem clicou em dias diferentes). É o "custo por clique no link único" do Gerenciador.
+export async function unicosPorAnuncio(de, ate, token = process.env.META_TOKEN) {
+  if (!token) return null;
+  const q = new URLSearchParams({
+    level: 'ad',
+    time_range: JSON.stringify({ since: de, until: ate }),
+    fields: 'ad_id,unique_inline_link_clicks',
+    limit: '500',
+    access_token: token,
+  });
+  let url = `https://graph.facebook.com/${VERSAO}/act_${CONTA}/insights?${q}`;
+  const unicos = {};
+  for (let paginas = 0; url && paginas < 20; paginas++) {
+    const j = await (await fetch(url)).json();
+    if (j.error) throw new Error(`Meta: ${j.error.message}`);
+    for (const x of j.data || []) unicos[x.ad_id] = Number(x.unique_inline_link_clicks) || 0;
+    url = j.paging?.next || null;
+  }
+  return unicos;
 }
