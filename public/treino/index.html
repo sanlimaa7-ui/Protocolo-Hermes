@@ -70,7 +70,7 @@ const notas=k=>`<div class="not" role="group" aria-label="Nota de 0 a 10" data-n
 
 function inicio(){
   let trava='';
-  tela(`<h1>Seu treino de 15 dias</h1><p class="m">Uma lição curta e uma missão por dia. Responde 3 coisas e o app monta o seu plano.</p>
+  tela(`<h1>Seu treino de 15 dias</h1><p class="m">Uma lição curta e uma missão, em 8 minutos por dia. Responde 3 coisas e o app monta o seu plano.</p>
   <label>Como você quer ser chamado?<input id="nm" autocomplete="given-name" maxlength="30"></label>
   <div class="c"><b>O que mais te trava?</b><div class="op">${['Medo de rejeição','Dá branco na hora','Não sei como começar','Não sei se ela quer conversa'].map(t=>`<button aria-pressed="false" data-t="${t}">${t}</button>`).join('')}</div></div>
   <div class="c"><b>3 lugares em que você já vai toda semana</b>${['Ex.: academia','Ex.: mercado','Ex.: café perto do trabalho'].map((t,i)=>`<input class="lg" aria-label="Lugar ${i+1}" placeholder="${t}" maxlength="40">`).join('')}</div>
