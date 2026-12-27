@@ -1,9 +1,6 @@
 // Conteúdo do app Treino Hermes. Editar aqui: lições, gabarito, radar e a Skill da IA. A tela fica em index.html.
-// Não entregar o que é dos order bumps (Retórica Proibida, Mensagens Magnéticas, Noite a Dois): o app para em "trocar contato".
+// Não entregar o que é dos order bumps (Retórica Proibida, Mensagens Magnéticas, Noite a Dois): o app vai até ela seguir no Instagram e quando puxar assunto; não ensina o que escrever.
 window.HERMES = {
-  // PROVISORIO = true mostra o selo "exemplos provisórios" no gabarito. Virar false quando entrarem as abordagens reais do San.
-  PROVISORIO: true,
-
   LICOES: [
     { fase: 'Aquecer', t: 'O alívio que te prende', min: 8,
       licao: ['Você vê, trava, desvia o olhar… e sente alívio. Esse alívio é a armadilha: ele ensina pro seu cérebro que fugir funciona.',
@@ -73,54 +70,67 @@ window.HERMES = {
       comum: 'Decorar uma cantada que serve pra todas.', invertida: 'Montar uma frase que só serve praquela cena.',
       missao: 'Ensaia 3 cenas com o Mestre, uma pra cada um dos seus lugares.',
       ia: 'Vamos ensaiar. Você é uma mulher adulta que eu encontrei nesse lugar. Responda como ela, uma ou duas frases por vez. No final, diga o que eu fiz bem e uma coisa pra melhorar.' },
-    { fase: 'Chegar', t: 'Feita ganha de perfeita', min: 8,
-      licao: ['A vontade de fugir cresce enquanto você fica parado escolhendo a frase. Anda antes de se sentir pronto.',
-        'Hoje a vitória é chegar. A reação dela não conta ponto.'],
-      comum: 'Esperar a frase perfeita e o momento perfeito.', invertida: 'Antibranco, uma frase, um sorriso.',
-      missao: 'Chega numa mulher que te chamou a atenção e diz uma frase sobre a cena. Pode ir embora depois.',
-      ia: 'Eu vou chegar em alguém hoje. Me dê 3 primeiras frases pra esse lugar, da mais fácil pra mais ousada, todas leves.' },
-    { fase: 'Chegar', t: 'Deixa ela te corrigir', min: 8,
-      licao: ['Pergunta pede informação. Palpite dá vontade de corrigir: "que nada, é pro aniversário da minha sobrinha".',
-        'Palpite bom é leve e nunca sobre o corpo dela. Se errar, melhor ainda: ela conta a história certa.'],
-      comum: '"O que você faz da vida?"', invertida: '"Você tem cara de quem organiza a viagem da turma inteira."',
-      missao: 'Chega, diz uma frase e faz um palpite leve. Depois, escuta de verdade.',
-      ia: 'Me dê 5 palpites leves e bem-humorados pra esse lugar, que dão vontade de corrigir e não falam do corpo.' },
-    { fase: 'Chegar', t: 'Conversa é troca', min: 8,
-      licao: ['Se só ela fala, vira interrogatório. Se só você fala, vira palestra. Pra cada duas coisas dela, conta uma sua, curta.',
-        'Usa o radar no meio. Verde, continua. Amarelo, mais um assunto. Vermelho, sai bem.'],
-      comum: 'Contar vantagem pra impressionar.', invertida: 'Contar uma coisa pequena e verdadeira, e devolver a palavra.',
-      missao: 'Conversa 5 minutos com uma mulher que te interessou, usando o radar.',
-      ia: 'Me ajude a separar 3 histórias minhas, de 20 segundos cada, pra usar numa conversa. Me faça as perguntas, uma por vez.' },
-    { fase: 'Chegar', t: 'O convite sem pressão', min: 8,
-      licao: ['Convite bom é curto, claro e fácil de recusar. Só faz se a conversa estiver verde.',
-        '"Gostei de falar com você. Quer trocar contato pra gente continuar?" Se ela disser não: "Tranquilo, foi bom te conhecer!".'],
-      comum: 'Enrolar com medo do não, ou insistir depois dele.', invertida: 'Convidar uma vez e ficar bem com qualquer resposta.',
-      missao: 'Numa conversa verde, convida pra trocar contato. O convite feito já é a vitória.',
-      ia: 'Vamos ensaiar o convite pra trocar contato. Faça 3 rodadas: numa ela aceita, numa fica na dúvida e numa recusa. Me diga como eu me saí.' },
+    { fase: 'Chegar', t: 'A pergunta que abre a porta', min: 8,
+      licao: ['Em lugar com música, a abertura é quase sempre a mesma: "Vocês sabem até que horas vai aqui?". É natural, fácil de responder e não parece cantada.',
+        'Quando ela responder, emenda: "E vocês chegaram que horas?". Pronto, já é uma conversa. Anda antes de se sentir pronto: hoje, chegar já é a vitória.'],
+      comum: '"Oi, posso te conhecer?"', invertida: '"Vocês sabem até que horas vai a banda aqui?"',
+      missao: 'Chega numa mulher que te chamou a atenção e usa a abertura do seu lugar, no Gabarito. Pode ir embora depois.',
+      ia: 'Eu vou chegar em alguém hoje. Me dê a abertura pra esse lugar, a pergunta que engata depois e uma brincadeira leve.' },
+    { fase: 'Chegar', t: 'Modo apresentador', min: 8,
+      licao: ['Pensa num apresentador de talk show: ele pergunta com curiosidade de verdade, escuta e solta uma piada com a resposta. Quem brilha é o convidado.',
+        'Provocação boa vem sorrindo e é sobre a situação, nunca sobre o corpo dela. Ela corrige você, ri e conta mais.'],
+      comum: '"Você gosta de praia?"', invertida: '"Você gosta mesmo de praia ou veio só pelo post do Insta?"',
+      missao: 'Abre a conversa, pergunta se aquilo é o que ela mais gosta pra sair da rotina e solta uma brincadeira leve.',
+      ia: 'Me dê 5 brincadeiras leves no estilo apresentador de talk show pra esse lugar, sobre a situação e nunca sobre o corpo dela.' },
+    { fase: 'Chegar', t: 'O mapa da conversa: L, T, D, F', min: 8,
+      licao: ['Pra nunca faltar assunto, segue a ordem: Lazer, Trabalho, Dreams (os sonhos) e Família, que fica por último porque é o tema mais sensível.',
+        'Troca de tema antes de a conversa morrer. No meio, puxa o fio com perguntas pequenas: "por quê?", "e o que você faria?". E conta um pouco de você também.'],
+      comum: 'Ficar no mesmo assunto até o silêncio.', invertida: 'Mudar de tema enquanto ainda está bom.',
+      missao: 'Conversa 5 minutos com uma mulher que te interessou e passa por Lazer, Trabalho e Dreams, com o radar ligado.',
+      ia: 'Vamos ensaiar o mapa L, T, D, F. Você é uma mulher adulta que eu encontrei nesse lugar. Responda como ela, uma ou duas frases por vez, e no final me diga em que tema eu demorei demais ou de menos.' },
+    { fase: 'Chegar', t: 'Nome, Instagram e a saída', min: 8,
+      licao: ['O nome vem no fim, depois que a conversa já rendeu: "A gente conversou esse tempo todo e eu nem sei o seu nome". Aí você pede pra ela te seguir no Instagram.',
+        'Segue de volta umas 6 a 7 horas depois e só puxa assunto por lá 1 a 2 dias depois. Se ela disser não: "Tranquilo, foi bom falar com você!".'],
+      comum: '"Me passa seu número?" logo no começo.', invertida: '"Me segue lá no Instagram, pra gente continuar essa conversa."',
+      missao: 'Numa conversa verde, pergunta o nome e pede pra ela te seguir no Instagram. O convite feito já é a vitória.',
+      ia: 'Vamos ensaiar o fim da conversa: perguntar o nome e pedir pra ela me seguir no Instagram. Faça 3 rodadas: numa ela aceita, numa fica na dúvida e numa recusa. Me diga como eu me saí.' },
   ],
 
+  // Método do San (27/12/2026). "a" = como abrir; "engata" e "lazer" mudam por lugar; o resto da conversa está em ROTEIRO.
+  // prov: true = adaptação ainda não confirmada pelo San (mostra o selo).
   GABARITO: [
-    { l: 'Mercado', i: '🛒', a: [
-      { cena: 'Ela está com muito chocolate no carrinho', comum: 'Oi, posso te conhecer?', inv: 'Caramba, quanto chocolate! Tá comemorando ou é dor de cotovelo?', dela: 'Que nada, é pro aniversário da minha sobrinha.', prox: 'Então você é a tia favorita. Tem concorrência?' },
-      { cena: 'Ela compara dois produtos', comum: 'Precisa de ajuda?', inv: 'Essa decisão tá séria. Qual dos dois tá ganhando?', dela: 'Nunca sei qual é melhor.', prox: 'E você costuma acertar ou se arrepender?' },
-      { cena: 'Fila parada no caixa', comum: 'Tá demorando, né?', inv: 'Eu sempre escolho a fila errada. Você me seguiu ou foi azar seu?', dela: 'Azar meu, com certeza.', prox: 'Então a próxima fila quem escolhe é você.' } ] },
+    { l: 'Praia', i: '🏖️', a: [
+      { cena: 'Tem DJ ou música tocando', comum: 'Oi, posso te conhecer?', inv: 'Vocês sabem até que horas vai o DJ aqui?', dela: 'Acho que até umas seis.', prox: 'E vocês chegaram que horas?' } ],
+      engata: ['E vocês chegaram que horas?', 'E o que vai ter depois que acabar o DJ? Já tô me convidando, hein.'],
+      lazer: ['Mas você gosta mesmo de praia ou veio só pelo post do Insta?', 'É isso que você mais gosta de fazer pra sair da rotina?'] },
+    { l: 'Bar ou restaurante com música', i: '🎶', a: [
+      { cena: 'Tem banda ou couvert artístico', comum: 'Posso te pagar uma bebida?', inv: 'Vocês sabem até que horas vai a banda aqui?', dela: 'Não sei, a gente chegou agora.', prox: 'Agora que horas? Perdi muita coisa?' } ],
+      engata: ['E vocês chegaram que horas?', 'E depois que a banda acabar, qual é o plano de vocês?'],
+      lazer: ['Você veio pela banda ou pela comida? Pode falar a verdade.', 'É isso que você mais gosta de fazer pra desopilar?'] },
     { l: 'Academia', i: '🏋️', a: [
-      { cena: 'Entre uma série e outra, sem fone', comum: 'Você treina há quanto tempo?', inv: 'Você tem cara de quem vem até no feriado.', dela: 'Quem me dera, voltei essa semana.', prox: 'Voltou por vontade ou por culpa?' },
-      { cena: 'Bebedouro', comum: 'Tá calor hoje.', inv: 'Eu venho aqui mais pela água do que pelo treino.', dela: 'Somos dois.', prox: 'Então já temos um time. Qual é a desculpa de hoje?' },
-      { cena: 'Fim da aula coletiva', comum: 'Gostou da aula?', inv: 'Você parecia saber tudo. Eu tava dois passos atrás, literalmente.', dela: 'Eu também errei um monte.', prox: 'Disfarçou bem. Faz tempo que você vem nessa aula?' } ] },
-    { l: 'Bar ou festa', i: '🍸', a: [
-      { cena: 'Esperando no balcão', comum: 'Posso te pagar uma bebida?', inv: 'Preciso de uma opinião rápida: o que não dá pra pedir aqui de jeito nenhum?', dela: 'O gin daqui é péssimo.', prox: 'Falou com trauma. O que aconteceu?' },
-      { cena: 'Ela está com as amigas', comum: 'Chegar só nela e ignorar o grupo.', inv: 'Boa noite, vocês têm cara de comemoração. Quem é a culpada?', dela: 'É aniversário dela!', prox: 'Parabéns! E quem foi que escolheu o lugar?' },
-      { cena: 'Toca uma música boa', comum: 'Você dança?', inv: 'Essa música entrega a idade de quem sabe a letra.', dela: 'Eu sei inteira!', prox: 'Eu também, mas ia guardar segredo.' } ] },
-    { l: 'Livraria ou café', i: '📚', a: [
-      { cena: 'Ela segura dois livros', comum: 'Gosta de ler?', inv: 'Tá difícil escolher? Qual dos dois tá ganhando?', dela: 'Queria levar os dois.', prox: 'Qual deles você abandonaria na página 30?' },
-      { cena: 'Fila do café', comum: 'O café daqui é bom?', inv: 'Você pediu com tanta certeza que eu quase falei "o mesmo".', dela: 'Venho aqui sempre.', prox: 'Então me salva: o que eu tenho que provar?' } ] },
-    { l: 'Trabalho ou curso', i: '💼', a: [
-      { cena: 'Intervalo', comum: 'De que área você é?', inv: 'Você tem cara de quem entendeu a aula. Eu tô só anotando.', dela: 'Entendi nada também.', prox: 'Que alívio. Qual parte te perdeu?' },
-      { cena: 'Elevador ou corredor', comum: 'Sexta-feira, né?', inv: 'Hoje esse café tá trabalhando mais que eu.', dela: 'O meu já é o terceiro.', prox: 'Terceiro? O dia tá nesse nível?' } ] },
-    { l: 'Rua, parque ou fila', i: '🌳', a: [
-      { cena: 'Ela passeia com o cachorro', comum: 'Que cachorro lindo!', inv: 'Quem tá levando quem pra passear?', dela: 'Ele que manda, sempre.', prox: 'Dá pra ver. Como chama o chefe?' },
-      { cena: 'Fila de show ou evento', comum: 'Tá esperando há muito tempo?', inv: 'Essa fila anda ou a gente já mora aqui?', dela: 'Eu já tô quase montando barraca.', prox: 'E você veio por quem: pelo show ou arrastada?' } ] },
+      { cena: 'Ela está usando o aparelho que você quer', comum: 'Falta muito?', inv: 'Bora revezar? Tá treinando mesmo ou só enrolando?', dela: 'Enrolando, claro!', prox: 'Pelo menos é sincera. Você chegou que horas?' },
+      { cena: 'O tênis ou a garrafa dela chama a atenção', comum: 'Você treina aqui há quanto tempo?', inv: 'Onde você comprou essa garrafa? A minha já pediu aposentadoria.', dela: 'Comprei pela internet.', prox: 'Boa. E que horas você mais gosta de treinar?' } ],
+      engata: ['Você chegou que horas?', 'Que horas você mais gosta de treinar?'],
+      lazer: ['Você gosta mesmo de treinar ou veio só pela foto no espelho?', 'E fora daqui, o que você mais gosta de fazer pra sair da rotina?'] },
+    { l: 'Faculdade', i: '🎓', prov: true, a: [
+      { cena: 'Intervalo ou corredor', comum: 'Você faz que curso?', inv: 'Você sabe até que horas vai o intervalo? Já me perdi no horário.', dela: 'Até umas nove e meia.', prox: 'E você chegou cedo ou veio só pro intervalo?' } ],
+      engata: ['Você chegou que horas hoje?', 'Você tá em que semestre?'],
+      lazer: ['Você gosta mesmo do curso ou veio só pelo intervalo?', 'E fora daqui, o que você mais gosta de fazer pra sair da rotina?'] },
+    { l: 'Mercado', i: '🛒', a: [
+      { cena: 'O carrinho dela está cheio de chocolate', comum: 'Seu pai é padeiro? Porque você é um sonho.', inv: 'Caramba, quanto chocolate! Tá comemorando ou tá com dor de cotovelo?', dela: 'Que nada, é pro aniversário da minha sobrinha!', prox: 'E você é a tia que organiza a festa ou a que só come?' } ],
+      engata: ['E essa festa vai ser quando?'],
+      lazer: ['Você gosta de festa ou vai só pelo bolo?', 'E o que você mais gosta de fazer pra sair da rotina?'] },
+  ],
+
+  // A conversa depois da abertura: L, T, D, F. Família fica por último porque é o tema mais sensível.
+  ROTEIRO: [
+    { t: 'Engata', d: 'Ela respondeu? Faz uma pergunta fácil sobre o momento.', k: 'engata' },
+    { t: 'L de Lazer', d: 'Entra no modo apresentador de talk show: pergunta curiosa, sorriso e uma piada leve com a resposta dela.', k: 'lazer' },
+    { t: 'T de Trabalho', d: 'Troca de tema antes de a conversa esfriar. Repara na reação: se ela fechar a cara, não insiste no trabalho e já vai pros sonhos.', f: ['E você trabalha com o que mesmo?', 'Mas você gosta do seu trabalho?', 'O que te tira do sério na rotina, e o que te faz ser grata por ele?'] },
+    { t: 'D de Dreams: os sonhos', d: 'É aqui que ela se anima. Deixa ela falar mais do que você.', f: ['Você pensa em algum projeto futuro que você deseja de verdade?', 'Se você tivesse todo o dinheiro e o tempo do mundo, o que você faria pra fugir da rotina?'] },
+    { t: 'Puxa o fio', d: 'Vale em qualquer tema: perguntas pequenas, com espaço pra ela responder.', f: ['Por quê?', 'E o que você faria?', 'Falou de viagem? "Qual foi a sua última viagem?"'] },
+    { t: 'Nome e Instagram', d: 'Só com a conversa no verde. Se ela não quiser: "Tranquilo, foi bom falar com você!".', f: ['A gente conversou esse tempo todo e eu nem sei o seu nome.', 'Me segue lá no Instagram, pra gente continuar essa conversa.'], dica: 'Segue de volta umas 6 a 7 horas depois. Puxa assunto por lá só 1 a 2 dias depois.' },
+    { t: 'F de Família', d: 'Por último, e só se ela estiver à vontade. Uma pergunta por vez. Se ela responder curto, muda de tema.', f: ['Você é filha única?', 'Você mora com os seus pais ainda?', 'O que você mais gosta de fazer com a família? E com as amigas?', 'Você pensa em ter filhos?'] },
   ],
 
   RADAR: [
@@ -135,7 +145,7 @@ window.HERMES = {
   ],
 
   // Versão curta: vai junto em todo pedido, então funciona mesmo sem instalar nada.
-  SKILL_CURTA: 'Você é o Mestre Hermes, treinador de conversa ao vivo pra homens adultos que travam na hora de chegar numa mulher. Use a Abordagem Invertida: comentar a cena ou dar um palpite leve que desperta curiosidade e faz ela falar de si, em vez de se vender ou usar cantada pronta. Regras: português do Brasil, frases curtas e faladas, tom amigo, sem julgar. Só mulheres adultas. Nada sobre o corpo dela, nada sexual, nada de mentira ou pressão. "Não" é não na primeira vez. O treino vai até trocar contato.',
+  SKILL_CURTA: 'Você é o Mestre Hermes, treinador de conversa ao vivo pra homens adultos que travam na hora de chegar numa mulher. Use a Abordagem Invertida: comentar a cena ou dar um palpite leve que desperta curiosidade e faz ela falar de si, em vez de se vender ou usar cantada pronta. Em lugar com música, a abertura padrão é "Vocês sabem até que horas vai aqui?" e depois "E vocês chegaram que horas?". Na academia: pedir pra revezar brincando ou perguntar do tênis ou da garrafa. Depois siga a ordem LTDF: Lazer, Trabalho, Dreams (sonhos) e Família por último, trocando de tema antes de esfriar, com humor de apresentador de talk show. O nome e o Instagram vêm no fim, com a conversa boa. Regras: português do Brasil, frases curtas e faladas, tom amigo, sem julgar. Só mulheres adultas. Nada sobre o corpo dela, nada sexual, nada de mentira ou pressão. "Não" é não na primeira vez. O treino vai até ela seguir no Instagram.',
 
   SKILL: `# MESTRE HERMES: Skill de Abordagens Invertidas
 
@@ -149,6 +159,17 @@ Toda abordagem invertida tem 3 peças:
 2. PALPITE: um comentário leve ou um palpite divertido, que dá vontade de responder ou corrigir.
 3. ESPAÇO: ele para de falar e escuta.
 Exemplo: carrinho cheio de chocolate. "Caramba, quanto chocolate! Tá comemorando ou é dor de cotovelo?" Ela: "Que nada, é pro aniversário da minha sobrinha."
+
+## O mapa da conversa (siga esta ordem)
+1. ABRIR com uma pergunta natural do lugar. Praia, bar ou restaurante com música: "Vocês sabem até que horas vai aqui?". Academia: "Bora revezar? Tá treinando mesmo ou só enrolando?", ou onde ela comprou o tênis ou a garrafa.
+2. ENGATAR: "E vocês chegaram que horas?", "E depois que acabar, qual é o plano?".
+3. LAZER: perguntar se aquilo é o que ela mais gosta pra sair da rotina, no modo apresentador de talk show: curiosidade, sorriso e piada sobre a situação ("você gosta mesmo de praia ou veio só pelo post do Insta?").
+4. TRABALHO: "E você trabalha com o que mesmo?", "Mas você gosta?", "O que te tira do sério e o que te faz ser grata?". Se a reação for ruim, passar logo pros sonhos.
+5. DREAMS (sonhos): "Se você tivesse todo o dinheiro e o tempo do mundo, o que você faria pra fugir da rotina?".
+6. PUXAR O FIO em qualquer tema: "por quê?", "o que você faria?", "qual foi a sua última viagem?".
+7. NOME E INSTAGRAM, só com a conversa boa: perguntar o nome e pedir pra ela seguir ele. Ele segue de volta 6 a 7 horas depois e puxa assunto 1 a 2 dias depois.
+8. FAMÍLIA por último, por ser o tema mais sensível: filha única, com quem mora, o que gosta de fazer com a família e as amigas. Uma pergunta por vez, e só se ela estiver à vontade.
+Troque de tema antes de a conversa esfriar. Não deixe virar interrogatório: ele também conta um pouco de si.
 
 ## Em que você se apoia
 Use princípios conhecidos de persuasão e comunicação, sempre com ética:
@@ -178,7 +199,7 @@ Não invente citações, estudos nem números.
 - Nada de insistir, seguir, tocar, mentir, humilhar, provocar ciúme ou explorar bebida.
 - Nada sobre o corpo dela e nada sexual.
 - Não prometa resultado. Nenhuma frase funciona com todo mundo.
-- O treino vai do primeiro "oi" até trocar contato.
+- O treino vai do primeiro "oi" até ela seguir no Instagram. Não escreva mensagens pra ele mandar.
 - Se a ansiedade atrapalha trabalho, estudo ou sair de casa, sugira com cuidado procurar um psicólogo.
 
 Comece dizendo: "Mestre Hermes na área. Onde você vai estar hoje, e o que costuma te travar?"`,

@@ -28,6 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .not{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}.not button{min-height:44px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px}.not [aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
 input,textarea{width:100%;min-height:50px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}textarea{min-height:84px;resize:vertical}label{display:grid;gap:6px;font-weight:600}
 .vs{display:grid;gap:8px}.vs p{padding:12px 14px;border-radius:12px;background:var(--card)}.vs b{display:block;font-size:13px;color:var(--mute);font-weight:600}.vs .i{background:var(--on)}.vs .i b{color:var(--acc2)}
+details.c{display:block}summary{font-weight:700;min-height:28px;cursor:pointer}details>*+*{margin-top:12px}ul{list-style:none;padding:0;display:grid;gap:8px}li{background:var(--on);border-radius:12px;padding:12px 14px}.dc{border-left:0;color:var(--am)}
 .selo{align-self:flex-start;font-size:13px;font-weight:600;color:#1b1400;background:var(--am);border-radius:8px;padding:4px 10px}
 nav{position:fixed;inset:auto 0 0;background:#121214;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}nav button{background:none;border:0;min-height:62px;color:var(--mute);font-size:13px;font-weight:600;display:grid;place-content:center;justify-items:center;gap:3px}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:#fff}nav [aria-current] svg{stroke:var(--acc)}
@@ -123,10 +124,11 @@ let rel;function antibranco(){const F=[[25,'Solta o ar','Puxa pelo nariz, puxa m
       let ac=0,k=0;while(s>=ac+F[k][0])ac+=F[k++][0];if($('#ft').textContent!==F[k][1]){$('#ft').textContent=F[k][1];$('#fd').textContent=F[k][2]}$('#so').textContent=60-s;$('#so').style.transform=k===0?`scale(${s%8<3?1.14:.88})`:'none'},200)})})}
 
 let gl=0;function telaGab(){const G=H.GABARITO[gl];
-  tela(`<h1>Gabarito das Abordagens Invertidas</h1>${H.PROVISORIO?'<span class="selo">Exemplos provisórios</span>':''}<p class="m">Escolhe onde você está. A frase serve de modelo: troca pelo que você está vendo.</p>
+  tela(`<h1>Gabarito das Abordagens Invertidas</h1><p class="m">Escolhe onde você está. Abre com a primeira frase e segue o mapa.</p>
   <div class="op">${H.GABARITO.map((g,i)=>`<button aria-pressed="${i===gl}" data-g="${i}">${g.i} ${esc(g.l)}</button>`).join('')}</div>
-  <div class="c f"><b>Monta uma só pra essa cena</b><label class="p">O que você está vendo?<input id="cn" maxlength="140" placeholder="Ex.: ela está escolhendo vinho"></label><button class="b" id="mt">Montar com a minha IA</button></div>
-  ${G.a.map(a=>`<div class="c"><b>${esc(a.cena)}</b>${vs(a.comum,a.inv)}<p><span class="m p">Ela pode dizer</span><br>${esc(a.dela)}</p><p><span class="m p">Puxa o fio</span><br>${esc(a.prox)}</p></div>`).join('')}`,()=>{
+  ${G.prov?'<span class="selo">Exemplo provisório</span>':''}<h2>1. Abre a conversa</h2>${G.a.map(a=>`<div class="c"><b>${esc(a.cena)}</b>${vs(a.comum,a.inv)}<p><span class="m p">Ela pode dizer</span><br>${esc(a.dela)}</p><p><span class="m p">Você continua</span><br>${esc(a.prox)}</p></div>`).join('')}
+  <h2>2. Segue o mapa</h2><p class="m p">Troca de tema antes de a conversa esfriar. Conta um pouco de você também.</p>${H.ROTEIRO.map((r,i)=>`<details class="c" ${i?'':'open'}><summary>${esc(r.t)}</summary><p class="m">${esc(r.d)}</p><ul>${(r.f||G[r.k]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${r.dica?`<p class="dc"><b>Dica:</b> ${esc(r.dica)}</p>`:''}</details>`).join('')}
+  <div class="c f"><b>A cena é diferente?</b><label class="p">O que você está vendo?<input id="cn" maxlength="140" placeholder="Ex.: ela está escolhendo vinho"></label><button class="b" id="mt">Montar com a minha IA</button></div>`,()=>{
     on('[data-g]',e=>{gl=+e.dataset.g;telaGab()});on('#mt',()=>{const c=$('#cn').value.trim();if(!c)return avisa('Conta em uma linha o que você está vendo.');abreIA(pedido(`Estou vendo esta cena: ${c}. Monte 3 abordagens invertidas (fácil, média e ousada). Em cada uma: a frase, uma resposta provável dela e como puxar o fio.`,G.l))})})}
 
 let ri=0,rp=0;function telaRadar(){const R=H.RADAR;
