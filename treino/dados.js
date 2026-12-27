@@ -1,6 +1,7 @@
-// Conteúdo do app Treino Hermes. Editar aqui: lições, gabarito, radar e a Skill da IA. A tela fica em index.html.
+// Conteúdo do app Treino Hermes. Editar aqui: lições, gabarito, radar e a Skill da IA. A tela fica em public/treino/index.html.
+// Fica fora de public/ de propósito: só sai pela api/treino.js, para quem comprou.
 // Não entregar o que é dos order bumps (Retórica Proibida, Mensagens Magnéticas, Noite a Dois): o app vai até ela seguir no Instagram e quando puxar assunto; não ensina o que escrever.
-window.HERMES = {
+export default {
   LICOES: [
     { fase: 'Aquecer', t: 'O alívio que te prende', min: 8,
       licao: ['Você vê, trava, desvia o olhar… e sente alívio. Esse alívio é a armadilha: ele ensina pro seu cérebro que fugir funciona.',

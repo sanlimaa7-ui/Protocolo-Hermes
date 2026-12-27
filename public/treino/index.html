@@ -38,9 +38,8 @@ nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main id="app"></main><nav id="nav" hidden><div></div></nav><div id="av" role="status"></div>
-<script src="/treino/dados.js"></script>
 <script>
-const H=window.HERMES,$=s=>document.querySelector(s),app=$('#app'),TESTE=new URLSearchParams(location.search).get('teste')==='1',CH=TESTE?'hermes-treino-teste':'hermes-treino';
+let H;const $=s=>document.querySelector(s),app=$('#app'),TESTE=new URLSearchParams(location.search).get('teste')==='1',CH=TESTE?'hermes-treino-teste':'hermes-treino';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoje=()=>{const d=new Date;return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 let E={nome:'',trava:'',lugares:['','',''],ia:'chatgpt',feitos:{},meta:null,pronto:false};
@@ -145,6 +144,26 @@ function telaMestre(){
 
 function ver(a){aba=a;clearInterval(rel);({hoje:telaHoje,gabarito:telaGab,radar:telaRadar,mestre:telaMestre})[a]()}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-aba]');b&&ver(b.dataset.aba)});
-E.pronto?ver('hoje'):inicio();
+// ---- acesso: o conteúdo vem do servidor só para quem comprou e fica guardado no aparelho, para abrir sem internet
+const CC='hermes-treino-conteudo';
+const comeca=()=>E.pronto?ver('hoje'):inicio();
+const guarda=d=>{H=d;try{localStorage.setItem(CC,JSON.stringify(d))}catch{}};
+function entrada(){
+  tela(`<h1>Treino Hermes</h1><p class="m">Entra com o e-mail que você usou na compra. É só na primeira vez em cada aparelho.</p>
+  <form class="c" id="fe"><label>E-mail da compra<input id="em" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required></label><button class="b" id="en">Entrar no meu treino</button><p id="er" role="alert" hidden></p></form>
+  <p class="m p">Acabou de pagar? O acesso abre assim que o pagamento for aprovado.</p>`,()=>{
+    $('#nav').hidden=true;
+    $('#fe').addEventListener('submit',async e=>{e.preventDefault();const b=$('#en'),er=$('#er');b.disabled=true;b.textContent='Entrando…';er.hidden=true;let m='Sem conexão agora. Tenta de novo em um minuto.';
+      try{const r=await fetch('/api/treino',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#em').value})});
+        if(r.ok){guarda(await r.json());return comeca()}
+        if(r.status===429)m='Muitas tentativas. Espera uma hora e tenta de novo.';else if(r.status<500)m='Não achei uma compra com esse e-mail. Confere se é o mesmo do comprovante e, se pagou agora, espera uns minutos.'}catch{}
+      er.textContent=m;er.hidden=false;b.disabled=false;b.textContent='Entrar no meu treino'})})}
+(async()=>{let g=null;try{g=JSON.parse(localStorage.getItem(CC))}catch{}
+  if(g){H=g;comeca()}
+  try{const r=await fetch('/api/treino');
+    if(r.ok){const d=await r.json();const novo=!g;guarda(d);if(novo)comeca()}
+    else if(r.status===401){localStorage.removeItem(CC);clearInterval(rel);entrada()}
+    else if(!g)entrada()
+  }catch{if(!g)entrada()}})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/treino/sw.js',{scope:'/treino'}).catch(()=>{});
 </script></body></html>
