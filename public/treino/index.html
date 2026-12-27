@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treino Hermes</title><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d0d0f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hermes">
+<link rel="manifest" href="/treino/manifest.webmanifest"><link rel="icon" href="/treino/icone-192.png"><link rel="apple-touch-icon" href="/treino/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0f;--bg2:#17171a;--card:#202024;--line:#36363d;--ink:#f5f5f5;--mute:#b0b0b8;--acc:#ff2e4d;--acc2:#ffc2cb;--on:#3a1820;--ok:#7be0b0;--am:#ffd166;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Syne,Inter,sans-serif;font-weight:800;line-height:1.15;text-wrap:balance}h1{font-size:28px}h2{font-size:21px}
+#app{max-width:520px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(104px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.b{min-height:52px;width:100%;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;padding:12px 18px}
+.b.s{background:var(--card);border:1px solid var(--line)}.b:disabled{opacity:.4;cursor:default}
+.lk{background:none;border:0;color:var(--acc2);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;align-self:center}
+.c{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.c.f{background:var(--on);border-color:#6b2433}
+.ms{font:700 19px/1.4 Inter,sans-serif;text-wrap:pretty}.m{color:var(--mute)}.p{font-size:14px}.r{display:flex;gap:10px;align-items:center;justify-content:space-between}.r>*{min-width:0}
+.dias{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dias button{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:18px}
+.dias .ok{background:#1d3a2e;border-color:#2f6b52;color:var(--ok)}.dias .hj{background:var(--acc);border-color:var(--acc);color:#fff}.dias button:disabled{opacity:.38}
+.bar{height:8px;border-radius:9px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.op{display:flex;flex-wrap:wrap;gap:8px}.op button{min-height:46px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:left}.op [aria-pressed=true]{background:var(--on);border-color:var(--acc)}
+.not{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}.not button{min-height:44px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px}.not [aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+input,textarea{width:100%;min-height:50px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}textarea{min-height:84px;resize:vertical}label{display:grid;gap:6px;font-weight:600}
+.vs{display:grid;gap:8px}.vs p{padding:12px 14px;border-radius:12px;background:var(--card)}.vs b{display:block;font-size:13px;color:var(--mute);font-weight:600}.vs .i{background:var(--on)}.vs .i b{color:var(--acc2)}
+.selo{align-self:flex-start;font-size:13px;font-weight:600;color:#1b1400;background:var(--am);border-radius:8px;padding:4px 10px}
+nav{position:fixed;inset:auto 0 0;background:#121214;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}nav button{background:none;border:0;min-height:62px;color:var(--mute);font-size:13px;font-weight:600;display:grid;place-content:center;justify-items:center;gap:3px}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:#fff}nav [aria-current] svg{stroke:var(--acc)}
+.sopro{width:210px;height:210px;border-radius:50%;margin:14px auto;display:grid;place-content:center;text-align:center;background:var(--on);border:3px solid var(--acc);font:800 44px Syne,sans-serif;font-variant-numeric:tabular-nums;transition:transform 1s linear}
+.gr{display:flex;align-items:flex-end;gap:5px;height:90px}.gr i{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:3px}.gr i.v{background:var(--card)}
+#av{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f5f5f5;color:#111;border-radius:12px;padding:12px 16px;font-weight:600;width:max-content;max-width:88vw;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}#av.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="app"></main><nav id="nav" hidden><div></div></nav><div id="av" role="status"></div>
+<script src="/treino/dados.js"></script>
+<script>
+const H=window.HERMES,$=s=>document.querySelector(s),app=$('#app'),TESTE=new URLSearchParams(location.search).get('teste')==='1',CH=TESTE?'hermes-treino-teste':'hermes-treino';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>{const d=new Date;return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+let E={nome:'',trava:'',lugares:['','',''],ia:'chatgpt',feitos:{},meta:null,pronto:false};
+try{E={...E,...JSON.parse(localStorage.getItem(CH)||'{}')}}catch{}
+const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(E))}catch{avisa('Seu navegador não deixou salvar o progresso.')}};
+let tav;function avisa(t){const a=$('#av');a.textContent=t;a.classList.add('on');clearTimeout(tav);tav=setTimeout(()=>a.classList.remove('on'),3200)}
+const lugares=()=>E.lugares.filter(Boolean),nFeitos=()=>Object.keys(E.feitos).length;
+// Próximo dia = primeiro ainda não feito. Abre no dia seguinte ao último concluído (no modo teste, abre tudo).
+const atual=()=>{for(let i=0;i<15;i++)if(!E.feitos[i])return i;return 15};
+const fezHoje=()=>Object.values(E.feitos).some(f=>f.dia===hoje());
+const aberto=i=>TESTE||!!E.feitos[i]||(i===atual()&&!fezHoje());
+function sequencia(){const s=new Set(Object.values(E.feitos).map(f=>f.dia)),d=new Date;let n=0;const k=()=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(!s.has(k()))d.setDate(d.getDate()-1);while(s.has(k())){n++;d.setDate(d.getDate()-1)}return n}
+
+// ---- IA: abre a IA da pessoa com o pedido pronto (Skill curta + situação dela). Sem servidor e sem custo.
+const IAS={chatgpt:['ChatGPT',t=>'https://chatgpt.com/?q='+encodeURIComponent(t)],claude:['Claude',t=>'https://claude.ai/new?q='+encodeURIComponent(t)],gemini:['Gemini',()=>'https://gemini.google.com/app']};
+async function copia(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
+function pedido(p,lugar){const ctx=[E.nome&&'Meu nome é '+E.nome+'.',E.trava&&'O que mais me trava: '+E.trava.toLowerCase()+'.',lugar?'Lugar: '+lugar+'.':lugares().length&&'Lugares que eu frequento: '+lugares().join(', ')+'.','Já concluí '+nFeitos()+' de 15 dias do treino.'].filter(Boolean).join(' ');return H.SKILL_CURTA+'\n\nSobre mim: '+ctx+'\n\nMeu pedido: '+p}
+function abreIA(t){const [nome,url]=IAS[E.ia]||IAS.chatgpt;const c=copia(t);window.open(url(t),'_blank','noopener');c.then(ok=>avisa(ok?'Pedido copiado. Se o '+nome+' abrir vazio, é só colar.':'Abrindo o '+nome+'…'))}
+
+// ---- telas
+let aba='hoje';
+const IC={hoje:'<path d="M4 11 12 4l8 7v9H4z"/>',gabarito:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/>',mestre:'<path d="M4 5h16v11H9l-5 4z"/>'};
+function nav(){const n=$('#nav');n.hidden=!E.pronto;n.firstElementChild.innerHTML=[['hoje','Treino'],['gabarito','Gabarito'],['radar','Radar'],['mestre','Mestre IA']].map(([k,t])=>`<button data-aba="${k}" ${aba===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join('')}
+function tela(h,liga){app.innerHTML=h;nav();scrollTo(0,0);liga&&liga()}
+const on=(s,f)=>app.querySelectorAll(s).forEach(e=>e.addEventListener('click',()=>f(e)));
+const vs=(a,b)=>`<div class="vs"><p><b>Comum</b>${esc(a)}</p><p class="i"><b>Invertida</b>${esc(b)}</p></div>`;
+const notas=k=>`<div class="not" role="group" aria-label="Nota de 0 a 10" data-n="${k}">${[...Array(11).keys()].map(i=>`<button aria-pressed="false" data-v="${i}">${i}</button>`).join('')}</div>`;
+
+function inicio(){
+  let trava='';
+  tela(`<h1>Seu treino de 15 dias</h1><p class="m">Uma lição curta e uma missão, em 8 minutos por dia. Responde 3 coisas e o app monta o seu plano.</p>
+  <label>Como você quer ser chamado?<input id="nm" autocomplete="given-name" maxlength="30"></label>
+  <div class="c"><b>O que mais te trava?</b><div class="op">${['Medo de rejeição','Dá branco na hora','Não sei como começar','Não sei se ela quer conversa'].map(t=>`<button aria-pressed="false" data-t="${t}">${t}</button>`).join('')}</div></div>
+  <div class="c"><b>3 lugares em que você já vai toda semana</b>${['Ex.: academia','Ex.: mercado','Ex.: café perto do trabalho'].map((t,i)=>`<input class="lg" aria-label="Lugar ${i+1}" placeholder="${t}" maxlength="40">`).join('')}</div>
+  <button class="b" id="ir">Montar meu plano</button><p class="m p">Para adultos. Suas respostas ficam só neste aparelho.</p>`,()=>{
+    on('[data-t]',e=>{trava=e.dataset.t;app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===e))});
+    on('#ir',()=>{if(!trava)return avisa('Escolhe o que mais te trava.');E.nome=$('#nm').value.trim();E.trava=trava;E.lugares=[...app.querySelectorAll('.lg')].map(x=>x.value.trim());if(!lugares().length)return avisa('Coloca pelo menos 1 lugar.');E.pronto=true;salva();ver('hoje')})})}
+
+function telaHoje(){
+  const a=atual(),n=nFeitos(),s=sequencia(),L=H.LICOES[a],espera=a<15&&!aberto(a),m=E.meta&&E.meta.d===a?E.meta:null;
+  const topo=a===15?`<div class="c f"><h2>15 de 15. Você fez.</h2><p>Repete os dias 12 a 15 toda semana. O medo volta a crescer quando você volta a fugir.</p></div>`
+   :espera?`<div class="c f"><h2>Missão de hoje cumprida</h2><p>Amanhã abre o dia ${a+1}: ${esc(L.t)}. Descansa, o seu cérebro aprende no intervalo também.</p></div>`
+   :m?`<div class="c f"><span class="p m">Sua meta · dia ${a+1}</span><h2 class="ms">${esc(L.missao)}</h2><p>${esc(m.q)}${m.l?' · '+esc(m.l):''}</p><button class="b" data-fiz="${a}">Fiz a missão</button><button class="b s" data-d="${a}">Rever a lição</button></div>`
+   :`<div class="c f"><span class="p m">Dia ${a+1} · ${L.fase} · ${L.min} min</span><h2>${esc(L.t)}</h2><p>${esc(L.missao)}</p><button class="b" data-d="${a}">Começar a lição</button></div>`;
+  const md=Object.entries(E.feitos).filter(([,f])=>f.antes!=null);
+  tela(`<div class="r"><h1>${E.nome?'Oi, '+esc(E.nome):'Seu treino'}</h1><span class="m p">${s>0?s+(s>1?' dias seguidos':' dia seguido'):''}</span></div>${topo}
+  <button class="b s" id="sos">Vou falar com ela agora: 60 segundos</button>
+  <div class="c"><div class="r"><h2>Seu plano</h2><span class="m p">${n} de 15</span></div><div class="bar"><i style="width:${n/15*100}%"></i></div>
+  <div class="dias">${H.LICOES.map((l,i)=>`<button data-d="${i}" class="${E.feitos[i]?'ok':i===a&&!espera?'hj':''}" ${aberto(i)?'':'disabled'} aria-label="Dia ${i+1}: ${esc(l.t)}${E.feitos[i]?', feito':''}">${E.feitos[i]?'✓':i+1}</button>`).join('')}</div><p class="m p">Dias 1 a 5: aquecer. 6 a 10: conversar. 11 a 15: chegar.</p></div>
+  ${md.length?`<div class="c"><h2>Seu medo, dia a dia</h2><div class="gr" role="img" aria-label="Nota do medo antes de cada missão: ${md.map(([i,f])=>'dia '+(+i+1)+', '+f.antes).join('; ')}">${H.LICOES.map((_,i)=>{const f=E.feitos[i];return f&&f.antes!=null?`<i style="height:${Math.max(4,f.antes*10)}%"></i>`:'<i class="v"></i>'}).join('')}</div><p class="m p">Nota antes de cada missão, de 0 a 10.</p></div>`:''}
+  <button class="lk" id="zera">Recomeçar do zero</button>`,()=>{
+    on('[data-d]',e=>licao(+e.dataset.d));on('[data-fiz]',e=>fiz(+e.dataset.fiz));on('#sos',antibranco);
+    on('#zera',()=>{if(confirm('Apagar todo o seu progresso neste aparelho?')){localStorage.removeItem(CH);location.reload()}})})}
+
+function licao(i){const L=H.LICOES[i],lg=lugares();let q='Hoje',l=lg[0]||'';
+  tela(`<button class="lk" id="v" style="align-self:flex-start">Voltar</button><span class="m p">Dia ${i+1} · ${L.fase} · ${L.min} min</span><h1>${esc(L.t)}</h1>${L.licao.map(p=>`<p>${esc(p)}</p>`).join('')}${vs(L.comum,L.invertida)}
+  <div class="c f"><span class="p m">Sua missão</span><h2 class="ms">${esc(L.missao)}</h2></div>
+  <div class="c"><b>O Mestre deixa pronto pra você</b><p class="m p">Abre a sua IA com o pedido já escrito, com o seu lugar e o que te trava.</p><button class="b s" id="ia">Preparar com a minha IA</button></div>
+  ${E.feitos[i]?'<p class="m">Você já fez esta missão. Pode repetir quando quiser.</p>':`<div class="c"><b>Quando você vai fazer?</b><div class="op" id="q">${['Hoje','Ainda hoje à noite','Amanhã cedo'].map((t,k)=>`<button aria-pressed="${!k}" data-q="${t}">${t}</button>`).join('')}</div>${lg.length?`<b>Onde?</b><div class="op">${lg.map((t,k)=>`<button aria-pressed="${!k}" data-l="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<button class="b" id="meta">Colocar como minha meta</button></div>`}`,()=>{
+    const marca=(s,f)=>on(s,e=>{f(e);app.querySelectorAll(s).forEach(x=>x.setAttribute('aria-pressed',x===e))});
+    marca('[data-q]',e=>q=e.dataset.q);marca('[data-l]',e=>l=e.dataset.l);
+    on('#v',()=>ver('hoje'));on('#ia',()=>abreIA(pedido(L.ia,l)));on('#meta',()=>{E.meta={d:i,q,l};salva();ver('hoje');avisa('Meta marcada. Um passo pequeno já conta.')})})}
+
+function fiz(i){const v={};
+  tela(`<button class="lk" id="v" style="align-self:flex-start">Voltar</button><h1>Você foi lá e fez</h1><p class="m">A reação da outra pessoa não conta ponto. O que conta é você ter agido.</p>
+  <div class="c"><b>Medo antes (0 a 10)</b>${notas('antes')}<b>Medo depois (0 a 10)</b>${notas('depois')}</div>
+  <label>Como foi? (opcional)<textarea id="tx" maxlength="600" placeholder="Ex.: falei com a moça do caixa e ela riu"></textarea></label>
+  <button class="b" id="ok">Concluir o dia ${i+1}</button><button class="b s" id="ia">Pedir o retorno do Mestre</button>`,()=>{
+    app.querySelectorAll('[data-n]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;v[g.dataset.n]=+b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+    on('#v',()=>ver('hoje'));
+    on('#ia',()=>abreIA(pedido(`Fiz a missão do dia ${i+1}: ${H.LICOES[i].missao} Aconteceu isso: ${$('#tx').value.trim()||'(vou te contar em seguida)'}. Medo antes: ${v.antes??'?'}, depois: ${v.depois??'?'}. Me diga uma coisa que eu fiz bem, uma pra melhorar e se eu avanço ou repito.`,E.meta?.l)));
+    on('#ok',()=>{if(v.antes==null||v.depois==null)return avisa('Marca as duas notas, é rapidinho.');
+      if(v.depois>7){E.meta=null;salva();return tela(`<h1>Boa. Vamos firmar esse degrau.</h1><p>O medo ainda ficou em ${v.depois}. Isso é normal. Repete a mesma missão amanhã: a segunda vez costuma pesar menos.</p><button class="b" id="r">Repetir amanhã</button><button class="b s" id="s">Prefiro avançar</button>`,()=>{on('#r',()=>ver('hoje'));on('#s',()=>grava(i,v))})}
+      grava(i,v)})})}
+function grava(i,v){E.feitos[i]={dia:hoje(),antes:v.antes,depois:v.depois};E.meta=null;salva();ver('hoje');avisa('Dia '+(i+1)+' concluído.')}
+
+let rel;function antibranco(){const F=[[25,'Solta o ar','Puxa pelo nariz, puxa mais um pouquinho e solta bem devagar pela boca. 3 vezes.'],[10,'Troca a palavra','Diz pra você: "tô animado". O coração acelerado é o mesmo.'],[15,'Olha pra fora','Acha 3 coisas na cena. Uma delas é a sua primeira frase.'],[10,'Dá o primeiro passo','Começa a andar antes de se sentir pronto.']];
+  tela(`<button class="lk" id="v" style="align-self:flex-start">Voltar</button><h1 id="ft">${F[0][1]}</h1><div class="sopro" id="so">60</div><p id="fd" aria-live="polite">${F[0][2]}</p><button class="b" id="go">Começar</button><button class="b s" id="fr">Me dá uma primeira frase</button><p class="m p">Se sentir tontura, volta a respirar normal.</p>`,()=>{
+    on('#v',()=>ver('hoje'));on('#fr',()=>ver('gabarito'));
+    on('#go',b=>{b.disabled=true;const t0=Date.now();clearInterval(rel);rel=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);if(s>=60){clearInterval(rel);$('#ft').textContent='Vai.';$('#fd').textContent='Chegar já é a vitória.';$('#so').textContent='0';b.disabled=false;b.textContent='Fazer de novo';return}
+      let ac=0,k=0;while(s>=ac+F[k][0])ac+=F[k++][0];if($('#ft').textContent!==F[k][1]){$('#ft').textContent=F[k][1];$('#fd').textContent=F[k][2]}$('#so').textContent=60-s;$('#so').style.transform=k===0?`scale(${s%8<3?1.14:.88})`:'none'},200)})})}
+
+let gl=0;function telaGab(){const G=H.GABARITO[gl];
+  tela(`<h1>Gabarito das Abordagens Invertidas</h1>${H.PROVISORIO?'<span class="selo">Exemplos provisórios</span>':''}<p class="m">Escolhe onde você está. A frase serve de modelo: troca pelo que você está vendo.</p>
+  <div class="op">${H.GABARITO.map((g,i)=>`<button aria-pressed="${i===gl}" data-g="${i}">${g.i} ${esc(g.l)}</button>`).join('')}</div>
+  <div class="c f"><b>Monta uma só pra essa cena</b><label class="p">O que você está vendo?<input id="cn" maxlength="140" placeholder="Ex.: ela está escolhendo vinho"></label><button class="b" id="mt">Montar com a minha IA</button></div>
+  ${G.a.map(a=>`<div class="c"><b>${esc(a.cena)}</b>${vs(a.comum,a.inv)}<p><span class="m p">Ela pode dizer</span><br>${esc(a.dela)}</p><p><span class="m p">Puxa o fio</span><br>${esc(a.prox)}</p></div>`).join('')}`,()=>{
+    on('[data-g]',e=>{gl=+e.dataset.g;telaGab()});on('#mt',()=>{const c=$('#cn').value.trim();if(!c)return avisa('Conta em uma linha o que você está vendo.');abreIA(pedido(`Estou vendo esta cena: ${c}. Monte 3 abordagens invertidas (fácil, média e ousada). Em cada uma: a frase, uma resposta provável dela e como puxar o fio.`,G.l))})})}
+
+let ri=0,rp=0;function telaRadar(){const R=H.RADAR;
+  if(ri>=R.length)return tela(`<h1>Radar calibrado</h1><div class="c f"><h2>${rp} de ${R.length} certas</h2><p>2 verdes: vai. Nenhum vermelho: vai leve e observa. 1 vermelho: sai bem.</p></div><button class="b" id="d">Jogar de novo</button><button class="b s" id="ia">Analisar uma cena minha</button>`,()=>{on('#d',()=>{ri=rp=0;telaRadar()});on('#ia',()=>abreIA(pedido(H.LICOES[8].ia)))});
+  const c=R[ri];tela(`<div class="r"><h1>Radar de Sinais</h1><span class="m p">${ri+1} de ${R.length}</span></div><div class="c"><h2>${esc(c.c)}</h2></div><div class="op" style="display:grid" id="o">${[['verde','🟢 Verde: vai'],['amarelo','🟡 Amarelo: vai leve'],['vermelho','🔴 Vermelho: hoje não'],['nao','⚪ Não conta como sinal']].map(([k,t])=>`<button data-r="${k}">${t}</button>`).join('')}</div><div id="rs" aria-live="polite"></div>`,()=>on('[data-r]',e=>{const ok=e.dataset.r===c.r;if(ok)rp++;app.querySelectorAll('[data-r]').forEach(x=>{x.disabled=true;if(x.dataset.r===c.r)x.style.borderColor='var(--ok)'});$('#rs').innerHTML=`<div class="c ${ok?'':'f'}"><b>${ok?'Isso.':'Quase.'}</b><p>${esc(c.p)}</p><button class="b" id="px">Próxima</button></div>`;$('#px').onclick=()=>{ri++;telaRadar()}}))}
+
+function telaMestre(){
+  tela(`<h1>Mestre Hermes na sua IA</h1><p class="m">Escolhe a IA que você já usa. O app abre ela com tudo escrito: quem você é, onde vai estar e o que precisa.</p>
+  <div class="op">${Object.entries(IAS).map(([k,[n]])=>`<button aria-pressed="${E.ia===k}" data-ia="${k}">${n}</button>`).join('')}</div>
+  <div class="c"><b>O que você quer agora?</b><button class="b" data-p="Quero montar uma abordagem invertida. Me pergunte onde eu estou e o que estou vendo, uma pergunta por vez, e monte 3 opções.">Montar uma abordagem</button><button class="b s" data-p="Vamos ensaiar. Você é uma mulher adulta que eu encontrei num dos meus lugares. Uma ou duas frases por vez, com reações realistas. No final, me dê o retorno.">Ensaiar uma conversa</button><button class="b s" data-p="Deu branco no meio de uma conversa. Me dê 3 saídas curtas e simpáticas pra eu usar agora.">Deu branco, me ajuda</button></div>
+  <div class="c f"><h2>Skill Hermes completa</h2><p>É o código que transforma a sua IA no Mestre. Cola uma vez numa conversa nova e volta nela sempre que quiser.</p><button class="b" id="cp">Copiar a Skill</button><p class="m p">No ChatGPT ou no Claude, dá pra colar nas instruções de um Projeto. Assim ela vale pra todas as conversas dele.</p></div>
+  <p class="m p">A IA pode errar. Na dúvida, vale o que a pessoa na sua frente mostra. Se a ansiedade te impede de viver a sua rotina, procura um psicólogo.</p>`,()=>{
+    on('[data-ia]',e=>{E.ia=e.dataset.ia;salva();app.querySelectorAll('[data-ia]').forEach(x=>x.setAttribute('aria-pressed',x===e))});on('[data-p]',e=>abreIA(pedido(e.dataset.p)));on('#cp',()=>copia(H.SKILL).then(ok=>avisa(ok?'Skill copiada. Agora cola na sua IA.':'Não consegui copiar neste navegador.')))})}
+
+function ver(a){aba=a;clearInterval(rel);({hoje:telaHoje,gabarito:telaGab,radar:telaRadar,mestre:telaMestre})[a]()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-aba]');b&&ver(b.dataset.aba)});
+E.pronto?ver('hoje'):inicio();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/treino/sw.js',{scope:'/treino'}).catch(()=>{});
+</script></body></html>
