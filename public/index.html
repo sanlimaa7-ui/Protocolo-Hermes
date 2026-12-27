@@ -70,6 +70,7 @@ input:focus{outline:none;border-color:var(--acc)}
 .list li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
 .vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vs .box:first-child h3{color:var(--mute)}
+.tel{display:block;width:100%;max-width:230px;height:auto;margin:0 auto 18px;border:6px solid #2b2b31;border-radius:30px;background:#0d0d0f}
 .price{text-align:center}
 .price s{color:var(--mute);font-size:20px}
 .price .now{font-family:Syne,sans-serif;font-size:56px;color:var(--acc);line-height:1}
@@ -132,7 +133,10 @@ const EMBED={id:'ab-6b2fd1862904049f58d23a19',src:'https://scripts.converteai.ne
 // ch_id=146900 = tema "Hermes" do checkout da Greenn (banner do topo). Sem ele, o checkout abre sem banner.
 const OFERTAS={
  v43:{preco:'37,90',video:'6b2fc32575881cf9a0a3f4f5',checkout:'https://payfast.greenn.com.br/216736/offer/NDzdBf?ch_id=146900',delay:275},
- v41:{preco:'37,90',video:'6b2fd17c8a46a659d74d5e58',checkout:'https://payfast.greenn.com.br/216736/offer/NDzdBf?ch_id=146900',delay:431}
+ v41:{preco:'37,90',video:'6b2fd17c8a46a659d74d5e58',checkout:'https://payfast.greenn.com.br/216736/offer/NDzdBf?ch_id=146900',delay:431},
+ // Oferta do app Treino Hermes (roteiro v45). DESLIGADA: sem video, o VTurb nunca cai nela; só aparece no #rascunho.
+ // Para ligar: 1) video = ID da VSL v45 no VTurb; 2) checkout = link da oferta do app na Greenn (com ?ch_id=146900); 3) delay = segundo real do "por apenas" (291 é estimativa).
+ app:{preco:'37,90',video:'',checkout:'',delay:291,oferta:'app'}
 };
 // Checkouts de reserva, para um teste de preço futuro: 47,90 = 6Rkd01, 57,90 = RUCeCp (mesmo endereço, mesmo ?ch_id=146900).
 const OFERTA_PADRAO='v43'; // usada só enquanto não há vídeo, ou se o player for bloqueado no navegador da pessoa
@@ -396,10 +400,39 @@ function drawSales(){const el=document.getElementById('sales');if(!el||el.hidden
  [...el.querySelectorAll('a.btn'),...(top?top.querySelectorAll('a.btn'):[])].forEach(a=>a.addEventListener('click',e=>{a.href=ckUrl();px('InitiateCheckout',0,ofPx());px('CliqueCheckout',1,ofPx());if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();setTimeout(()=>{location.href=a.href},300)}}))}
 // Sem vídeo, ou com o player bloqueado (20 s sem resposta), o preço aparece pelo relógio.
 function tick(){clearTimeout(tmr);const el=document.getElementById('sales');if(!el||!el.hidden)return;const t=Date.now()-S.t0,relogio=!EMBED.src||(!player&&t>20000);if(S.skip||(relogio&&t>=of().delay*1000))reveal();else tmr=setTimeout(tick,1000)}
+// Textos que mudam na oferta do app. O resto da página (antes e depois, depoimentos, garantia, preço, fechamento) é igual ao do código, para o teste medir só a oferta.
+// Antibranco, Radar e Missão 15 Dias já estão dentro do app: aqui eles não podem aparecer como bônus à parte.
+const tel=(f,alt)=>`<img class="tel" src="img/app-${f}.webp" width="600" height="1216" loading="lazy" alt="${alt}">`;
+const APP={
+ p:'Esse é o <b>Paradoxo de Aristóteles</b>, o mesmo princípio que os mentalistas de Las Vegas usam pra prender uma plateia inteira sem encostar em ninguém. O <b>aplicativo do Protocolo Hermes</b> te treina nisso por 15 dias, em só 8 minutos por dia: uma lição curta e uma missão pequena, até você saber o que dizer sem dar branco.',
+ preco:'Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o treino virou um aplicativo, ele cabe no seu bolso. Você leva tudo, os 15 dias de treino, o Gabarito e o Mestre, por:',
+ recebe:`<section class="alt"><div class="wrap wide"><h2>O que você recebe</h2><div class="cols">
+  <div class="box">${tel('treino','Tela do app: dia 5 do treino, com a missão do dia e o plano de 15 dias')}<h3>O treino de 15 dias</h3><p>Todo dia, uma lição curta e uma missão pra fazer no mesmo dia. No primeiro, você só escolhe os lugares. No último, a missão é pedir o contato dela. Um degrau por vez, 8 minutos por dia.</p></div>
+  <div class="box">${tel('gabarito','Tela do app: o Gabarito com os lugares praia, bar, academia, faculdade e mercado')}<h3>O Gabarito das Abordagens Invertidas</h3><p>Você escolhe onde está: mercado, academia, bar, faculdade ou praia. E vê o que dizer, o que ela pode responder e como continuar a conversa.</p></div>
+  <div class="box">${tel('mestre','Tela do app: o Mestre, com os botões montar uma abordagem, ensaiar uma conversa e deu branco')}<h3>O Mestre, na sua IA</h3><p>A cena é diferente? Você escreve o que está vendo, e o app abre a IA que você já usa com o pedido todo pronto. Ela monta a abordagem ou ensaia a conversa com você, sem te julgar.</p></div>
+ </div>
+ <h3 style="margin-top:32px">Também dentro do app</h3><div class="cols">
+  <div class="box"><h3>Vou falar com ela agora</h3><p>60 segundos pra acalmar o corpo e ter a primeira frase na mão antes de chegar nela.</p></div>
+  <div class="box"><h3>Radar de Sinais</h3><p>Verde, amarelo ou vermelho: treine perceber quando ela quer conversa, e quando é hora de sair bem.</p></div>
+  <div class="box"><h3>Seu medo, dia a dia</h3><p>Você dá uma nota pro medo antes de cada missão e acompanha no gráfico como ele muda.</p></div>
+ </div></div></section>`,
+ passos:`<div class="cols"><div class="box"><h3>1. Abre no celular</h3><p>Entra com o e-mail da compra, conta o que te trava e quais lugares você já frequenta. O plano fica pronto na hora.</p></div>
+ <div class="box"><h3>2. Faz a missão do dia</h3><p>Lê a lição, vê a Abordagem Invertida e cumpre uma missão pequena, num lugar em que você já ia de qualquer jeito.</p></div>
+ <div class="box"><h3>3. Marca como foi</h3><p>Dá a nota do medo e conclui o dia. A próxima lição abre amanhã. Se pesou, você repete o degrau antes de subir.</p></div></div>`,
+ faq:`<details><summary>A minha IA já não sabe isso?</summary><p>Ela só sabe o que está na internet: a abordagem comum, que todo homem já usa. O Gabarito não está na internet. Ele veio de mais de 10 anos do Gabriel abordando mulheres toda semana, em todo tipo de lugar.</p></details>
+  <details><summary>Preciso pagar alguma IA?</summary><p>Não. O treino, o Gabarito e o Radar funcionam sem IA nenhuma. Só o Mestre abre a IA que você já usa, e pode ser a versão gratuita.</p></details>
+  <details><summary>Funciona no meu celular?</summary><p>Sim, no iPhone e no Android. O app abre direto no navegador, sem baixar nada na loja, e dá pra colocar o ícone na tela inicial.</p></details>
+  <details><summary>Alguém vai ver as minhas respostas?</summary><p>O que você marca no treino fica salvo só no seu aparelho. Quando você chama o Mestre, o pedido abre na sua própria conta da IA que você escolher.</p></details>
+  <details><summary>E se eu perder um dia?</summary><p>Nada se perde. O treino continua de onde você parou, e o acesso não expira.</p></details>
+  <details><summary>Funciona se eu for muito tímido?</summary><p>Foi feito pra isso. A primeira missão é só escolher os lugares, sem falar com ninguém. O degrau seguinte só vem depois que você conclui o anterior.</p></details>
+  <details><summary>Tem mensalidade?</summary><p>Não. Você paga uma única vez.</p></details>
+  <details><summary>Como recebo o acesso?</summary><p>Assim que o pagamento é aprovado, você recebe o link do app no seu e-mail e entra com o mesmo e-mail da compra.</p></details>`
+};
 function salesHTML(){
+ const A=of().oferta==='app'?APP:null;
  const cta=t=>`<a class="btn" href="${esc(ckUrl())}">${t}</a>`;
  const offer=` <section class="price"><div class="wrap"><h2>Quanto custa</h2>
-  <p>Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o Gabarito virou um código, ele pode ser replicado. Por isso, você leva tudo, o Gabarito completo em código e os 3 bônus, por:</p>
+  <p>${A?A.preco:'Uma mentoria individual com esses gurus de internet não sai por menos de <s>R$ 2.000</s>, com meses de aula. Como o Gabarito virou um código, ele pode ser replicado. Por isso, você leva tudo, o Gabarito completo em código e os 3 bônus, por:'}</p>
   <div class="now">R$ ${of().preco}</div>
   <p>Menos do que uma noite no bar tomando coragem em copo. Só que a coragem do copo acaba no dia seguinte, e saber o que dizer fica com você.</p>
   <p><b>Valor promocional.</b> Ele pode sair do ar a qualquer momento e voltar pro normal, de R$ 197.</p>
@@ -408,10 +441,10 @@ function salesHTML(){
 `;
  return `<div class="sales">
  <section><div class="wrap"><h2>${T(CV.h)}</h2>
- <p>${T(CV.p)}</p>
+ <p>${A?A.p:T(CV.p)}</p>
  ${cta(CV.c[0])}</div></section>
  ${CV.oferta?offer:''}
- <section class="alt"><div class="wrap wide"><h2>O que você recebe</h2><div class="cols">
+ ${A?A.recebe:`<section class="alt"><div class="wrap wide"><h2>O que você recebe</h2><div class="cols">
   <div class="box"><h3>O Gabarito das Abordagens Invertidas, em código</h3><p>As abordagens do Gabriel separadas por situação: academia, mercado, trabalho e restaurante. É só colocar o código no ChatGPT, no Gemini ou na IA que você já usa, e ela vira o seu mestre particular de conquista, 24 horas por dia.</p></div>
   <div class="box"><h3>Treino sem rejeição</h3><p>Você ensaia o que vai falar antes de chegar nela. A IA nunca te julga e nunca te rejeita.</p></div>
  </div>
@@ -419,11 +452,11 @@ function salesHTML(){
   <div class="box"><h3>Bônus 1: Protocolo Antibranco</h3><p>60 segundos pra acalmar o corpo e ter a primeira frase na mão antes de chegar nela.</p></div>
   <div class="box"><h3>Bônus 2: Radar de Sinais</h3><p>Verde, amarelo ou vermelho: saiba quando ela quer que você chegue, e quando é hora de sair bem.</p></div>
   <div class="box"><h3>Bônus 3: Missão 15 Dias</h3><p>Uma tarefa pequena por dia, do “oi” até a conversa, com placar pra você ver o medo diminuir.</p></div>
- </div></div></section>
+ </div></div></section>`}
  <section><div class="wrap"><h2>Como funciona, em 3 passos</h2>
- <div class="cols"><div class="box"><h3>1. Quebrar o ciclo</h3><p>Você para de fugir e começa a se aproximar, aos poucos.</p></div>
+ ${A?A.passos:`<div class="cols"><div class="box"><h3>1. Quebrar o ciclo</h3><p>Você para de fugir e começa a se aproximar, aos poucos.</p></div>
  <div class="box"><h3>2. Saber o que dizer</h3><p>O Paradoxo de Aristóteles: quem tenta seduzir, não seduz. Na Abordagem Invertida, você desperta a curiosidade dela, e é ela tentando provar o valor dela pra você.</p></div>
- <div class="box"><h3>3. Manter o resultado</h3><p>Depois de cada conversa, você conta pra IA como foi e descobre o que melhorar.</p></div></div>
+ <div class="box"><h3>3. Manter o resultado</h3><p>Depois de cada conversa, você conta pra IA como foi e descobre o que melhorar.</p></div></div>`}
  <p class="quote">Sem decorar cantada. Sem livro de 400 páginas. Sem curso de 40 horas.</p></div></section>
  <section class="alt"><div class="wrap"><h2>Antes e depois do Protocolo Hermes</h2><div class="vs">
   <div class="box"><h3>Antes</h3><ul class="list"><li>Desvia o olhar</li><li>Dá branco quando chega perto</li><li>Cantada que afasta</li><li>“Eu devia ter falado com ela”</li></ul></div>
@@ -439,12 +472,12 @@ function salesHTML(){
   <div class="box"><p>“Nunca fui um cara feio, sei disso. Já tinha um dinheiro considerável para a maioria da população brasileira, mas só saía com mulheres medianas e ficava indignado quando via homens mais feios do que eu saindo com mulheres mais bonitas. Com o Protocolo, o meu nervosismo para conversar com mulheres nota 9 e 10 simplesmente sumiu. Hoje, quando vou em um restaurante e puxo assunto, elas que me chamam para sentar na mesa com elas.”</p><b>Luciano, 43 anos</b></div></div></section>
  ${CV.oferta?'':offer}
  <section><div class="wrap"><h2>Perguntas frequentes</h2>
-  <details><summary>A minha IA já não sabe isso?</summary><p>Ela só sabe o que está na internet: a abordagem comum, que todo homem já usa. O gabarito não está na internet. Ele veio de mais de 10 anos do Gabriel abordando mulheres toda semana, em todo tipo de lugar. É isso que você coloca dentro da sua IA.</p></details>
+  ${A?A.faq:`<details><summary>A minha IA já não sabe isso?</summary><p>Ela só sabe o que está na internet: a abordagem comum, que todo homem já usa. O gabarito não está na internet. Ele veio de mais de 10 anos do Gabriel abordando mulheres toda semana, em todo tipo de lugar. É isso que você coloca dentro da sua IA.</p></details>
   <details><summary>Preciso pagar alguma IA?</summary><p>Não. O código funciona na versão gratuita do ChatGPT ou do Gemini. <span class="fill">confirmar</span></p></details>
   <details><summary>Preciso entender de tecnologia?</summary><p>Não. Até uma senhora de 70 anos consegue instalar, porque quem faz o trabalho é a IA. Você só coloca o código e conta onde está.</p></details>
   <details><summary>Eu recebo um pendrive em casa?</summary><p>Não. O pendrive é só uma comparação: o produto é digital. Em vez de entrar no computador, o código entra na sua IA.</p></details>
   <details><summary>Funciona se eu for muito tímido?</summary><p>Foi feito pra isso. Você treina com a IA antes, sem risco de rejeição, e só depois vai pra conversa real.</p></details>
-  <details><summary>Como recebo o acesso?</summary><p>Logo depois do pagamento, no seu e-mail. <span class="fill">confirmar o canal</span></p></details>
+  <details><summary>Como recebo o acesso?</summary><p>Logo depois do pagamento, no seu e-mail. <span class="fill">confirmar o canal</span></p></details>`}
   <details><summary>E se eu não gostar?</summary><p>Você tem 30 dias de garantia incondicional. É só pedir o reembolso.</p></details>
  </div></section>
  <section class="alt"><div class="wrap"><h2>${CV.fh}</h2><p>${CV.fp}</p>${cta(CV.c[2])}</div></section>
