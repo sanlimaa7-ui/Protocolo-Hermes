@@ -12,6 +12,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | O quê | Onde |
 |---|---|
 | Site do funil (quiz + resultado + VSL + vendas) | `public/index.html`, publicado em https://protocolohermes.vercel.app |
+| Página da oferta do app | `public/index.html`, chave `app` em `OFERTAS` + textos em `APP`. Desligada até ter `video`, `checkout` e `delay` reais. Ver: `/#rascunho` → Pular o atraso → botão `app` |
 | Deploy | Automático: todo push no `main` do GitHub sobe na Vercel. Cada branch/PR ganha um preview |
 | Script de avatar da Higgsfield | `scripts/higgsfield-avatar.mjs` (seção abaixo) |
 | Script de locução da ElevenLabs | `scripts/elevenlabs-tts.mjs` (seção abaixo) |
@@ -23,7 +24,6 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | Order bumps (capas) | `VSL Texto/Order bumps/capas/` (não vai para o Git). Fonte: `capa.html?c=1..4` (4 = capa do upsell), print com o Chrome headless em 1080×1080 |
 | Upsell Copiloto de Conversas | `VSL Texto/Upsell Copiloto/` (não vai para o Git): o código (`Copiloto de Conversas - codigo.txt`, a fonte que vale), o guia em PDF (fonte `fonte/montar.py`, que lê o código do .txt) e a capa |
 | Guia de configuração do VS Code | `docs/configurar-vscode-windows.md` |
-| Página da oferta do app | `public/index.html`, chave `app` em `OFERTAS` + textos em `APP`. Desligada até ter `video`, `checkout` e `delay` reais. Ver: `/#rascunho` → Pular o atraso → botão `app` |
 | Copiloto no WhatsApp (upsell) | `api/whatsapp.js` + `copiloto/`. Guia de ligar: `docs/copiloto-whatsapp.md`. Teste: `node scripts/copiloto-teste.mjs` |
 
 ## As 6 etapas do funil e como o Claude opera cada uma
