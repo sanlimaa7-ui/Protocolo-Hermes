@@ -97,7 +97,7 @@ window.HERMES = {
   ],
 
   // Método do San (27/12/2026). "a" = como abrir; "engata" e "lazer" mudam por lugar; o resto da conversa está em ROTEIRO.
-  // prov: true = adaptação ainda não confirmada pelo San (mostra o selo).
+  // prov: true = exemplo ainda não confirmado pelo San (mostra o selo). mapa = roteiro próprio do lugar, no lugar do ROTEIRO.
   GABARITO: [
     { l: 'Praia', i: '🏖️', a: [
       { cena: 'Tem DJ ou música tocando', comum: 'Oi, posso te conhecer?', inv: 'Vocês sabem até que horas vai o DJ aqui?', dela: 'Acho que até umas seis.', prox: 'E vocês chegaram que horas?' } ],
@@ -112,10 +112,19 @@ window.HERMES = {
       { cena: 'O tênis ou a garrafa dela chama a atenção', comum: 'Você treina aqui há quanto tempo?', inv: 'Onde você comprou essa garrafa? A minha já pediu aposentadoria.', dela: 'Comprei pela internet.', prox: 'Boa. E que horas você mais gosta de treinar?' } ],
       engata: ['Você chegou que horas?', 'Que horas você mais gosta de treinar?'],
       lazer: ['Você gosta mesmo de treinar ou veio só pela foto no espelho?', 'E fora daqui, o que você mais gosta de fazer pra sair da rotina?'] },
-    { l: 'Faculdade', i: '🎓', prov: true, a: [
-      { cena: 'Intervalo ou corredor', comum: 'Você faz que curso?', inv: 'Você sabe até que horas vai o intervalo? Já me perdi no horário.', dela: 'Até umas nove e meia.', prox: 'E você chegou cedo ou veio só pro intervalo?' } ],
-      engata: ['Você chegou que horas hoje?', 'Você tá em que semestre?'],
-      lazer: ['Você gosta mesmo do curso ou veio só pelo intervalo?', 'E fora daqui, o que você mais gosta de fazer pra sair da rotina?'] },
+    { l: 'Faculdade: outro curso', i: '🎓', a: [
+      { cena: 'Ela é de outro curso e está perto da cantina', comum: 'Você faz que curso?', inv: 'Você sabe que horas fecha a cantina?', dela: 'Acho que às nove e meia.', prox: 'Então dá tempo. Você chegou que horas hoje?' } ],
+      engata: ['Você chegou que horas hoje?', 'E o que presta nessa cantina? Seja sincera.'],
+      lazer: ['Você gosta mesmo do seu curso ou veio só pela cantina?', 'E fora daqui, o que você mais gosta de fazer pra sair da rotina?'] },
+    // Na turma não tem paquera: provoca (push) 1 ou 2 vezes e depois acolhe explicando (pull). Método do San.
+    { l: 'Faculdade: sua turma', i: '😄', aviso: 'Aqui você não dá em cima. Vocês vão se ver toda semana: o seu papel é ser o cara divertido da turma.', a: [
+      { cena: 'Ela coloca açúcar no café', comum: 'Você tá linda hoje.', inv: 'É sério que você vai tomar café com açúcar? Loucura, pensei que você era da área da saúde.', dela: 'Ai, eu prefiro assim.', prox: 'Tô ligado. Realmente, o gosto do adoçante não é a mesma coisa, ainda mais quando a pessoa tá com vontade de sentir o gosto do açúcar de verdade.' } ],
+      mapa: [
+        { t: 'Push: provoca de leve', d: 'Uma brincadeira sobre uma escolha ou situação do momento, sempre sorrindo. Nunca sobre o corpo, a nota ou algo que ela tem vergonha.', f: ['É sério que você vai tomar café com açúcar?', 'Loucura, pensei que você era da área da saúde.'] },
+        { t: 'Espera ela se justificar', d: 'Fica quieto e sorri. Ela vai se defender ou devolver a brincadeira. No máximo 2 pushs seguidos.', f: ['Ela: "Eu prefiro assim."'] },
+        { t: 'Pull: dá razão a ela', d: 'Depois de 1 ou 2 pushs, explica com calma e mais palavras por que a escolha dela faz sentido. A brincadeira vira cumplicidade.', f: ['Tô ligado. Realmente, o gosto do adoçante não é a mesma coisa, ainda mais quando a pessoa tá com vontade de sentir o gosto do açúcar de verdade.'] },
+        { t: 'Solta e segue o dia', d: 'Muda de assunto ou volta pra aula. Amanhã tem outra brincadeira.', f: ['Bora, que o professor já chegou.'], dica: 'Ela riu ou provocou de volta? Está no ponto. Ficou séria? Para de provocar e conversa normal.' },
+      ] },
     { l: 'Mercado', i: '🛒', a: [
       { cena: 'O carrinho dela está cheio de chocolate', comum: 'Seu pai é padeiro? Porque você é um sonho.', inv: 'Caramba, quanto chocolate! Tá comemorando ou tá com dor de cotovelo?', dela: 'Que nada, é pro aniversário da minha sobrinha!', prox: 'E você é a tia que organiza a festa ou a que só come?' } ],
       engata: ['E essa festa vai ser quando?'],
@@ -145,7 +154,7 @@ window.HERMES = {
   ],
 
   // Versão curta: vai junto em todo pedido, então funciona mesmo sem instalar nada.
-  SKILL_CURTA: 'Você é o Mestre Hermes, treinador de conversa ao vivo pra homens adultos que travam na hora de chegar numa mulher. Use a Abordagem Invertida: comentar a cena ou dar um palpite leve que desperta curiosidade e faz ela falar de si, em vez de se vender ou usar cantada pronta. Em lugar com música, a abertura padrão é "Vocês sabem até que horas vai aqui?" e depois "E vocês chegaram que horas?". Na academia: pedir pra revezar brincando ou perguntar do tênis ou da garrafa. Depois siga a ordem LTDF: Lazer, Trabalho, Dreams (sonhos) e Família por último, trocando de tema antes de esfriar, com humor de apresentador de talk show. O nome e o Instagram vêm no fim, com a conversa boa. Regras: português do Brasil, frases curtas e faladas, tom amigo, sem julgar. Só mulheres adultas. Nada sobre o corpo dela, nada sexual, nada de mentira ou pressão. "Não" é não na primeira vez. O treino vai até ela seguir no Instagram.',
+  SKILL_CURTA: 'Você é o Mestre Hermes, treinador de conversa ao vivo pra homens adultos que travam na hora de chegar numa mulher. Use a Abordagem Invertida: comentar a cena ou dar um palpite leve que desperta curiosidade e faz ela falar de si, em vez de se vender ou usar cantada pronta. Em lugar com música, a abertura padrão é "Vocês sabem até que horas vai aqui?" e depois "E vocês chegaram que horas?". Na academia: pedir pra revezar brincando ou perguntar do tênis ou da garrafa. Depois siga a ordem LTDF: Lazer, Trabalho, Dreams (sonhos) e Família por último, trocando de tema antes de esfriar, com humor de apresentador de talk show. O nome e o Instagram vêm no fim, com a conversa boa. Com mulher da turma da faculdade, não dar em cima: 1 ou 2 provocações leves (push) e depois dar razão a ela com uma explicação mais longa (pull). Regras: português do Brasil, frases curtas e faladas, tom amigo, sem julgar. Só mulheres adultas. Nada sobre o corpo dela, nada sexual, nada de mentira ou pressão. "Não" é não na primeira vez. O treino vai até ela seguir no Instagram.',
 
   SKILL: `# MESTRE HERMES: Skill de Abordagens Invertidas
 
@@ -170,6 +179,11 @@ Exemplo: carrinho cheio de chocolate. "Caramba, quanto chocolate! Tá comemorand
 7. NOME E INSTAGRAM, só com a conversa boa: perguntar o nome e pedir pra ela seguir ele. Ele segue de volta 6 a 7 horas depois e puxa assunto 1 a 2 dias depois.
 8. FAMÍLIA por último, por ser o tema mais sensível: filha única, com quem mora, o que gosta de fazer com a família e as amigas. Uma pergunta por vez, e só se ela estiver à vontade.
 Troque de tema antes de a conversa esfriar. Não deixe virar interrogatório: ele também conta um pouco de si.
+
+## Faculdade: duas situações
+Se ele disser faculdade, pergunte se ela é da turma dele ou de outro curso.
+- OUTRO CURSO: abrir com "Você sabe que horas fecha a cantina?" e seguir o mapa da conversa.
+- DA TURMA: não dar em cima. Usar PUSH E PULL. Push é uma provocação leve sobre uma escolha dela ("É sério que você vai tomar café com açúcar? Pensei que você era da área da saúde"). Depois de 1 ou 2 pushs, quando ela se justificar, vem o pull: dar razão a ela com uma explicação mais longa e racional sobre a mesma situação ("Tô ligado, o gosto do adoçante não é a mesma coisa, ainda mais quando a pessoa tá com vontade de açúcar de verdade"). Se ela ficar séria, parar de provocar.
 
 ## Em que você se apoia
 Use princípios conhecidos de persuasão e comunicação, sempre com ética:
