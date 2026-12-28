@@ -147,7 +147,7 @@ th{color:var(--mute);font-weight:600}
 
 <script>
 // Painel do funil. Lê /api/funil com a senha (cabeçalho x-senha). A senha fica só nesta aba (sessionStorage).
-// Gasto da Meta por anúncio (/api/meta). Próxima etapa: vendas líquidas da Greenn.
+// Gasto da Meta por anúncio (/api/meta). Vendas e receita: webhook da Greenn (/api/venda).
 const $=s=>document.querySelector(s);
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const fmt=n=>n.toLocaleString('pt-BR');
@@ -206,6 +206,8 @@ const soma=(ls,ev)=>ls.reduce((t,l)=>t+(l.evento===ev?l.n:0),0);
 const somaM=(ms,c)=>ms.reduce((t,m)=>t+m[c],0);
 // IC que veio de anúncio (tira o tráfego "direto"), para o custo por IC não ficar barato demais.
 const icPago=ls=>ls.reduce((t,l)=>t+(l.evento==='InitiateCheckout'&&l.criativo!=='direto'?l.n:0),0);
+// Vendas pagas pela Greenn (reembolso desconta). A receita é a líquida, já sem a taxa. A Meta não recebe a compra.
+const receita=ls=>soma(ls,'VendaCent')/100,doAnuncio=ls=>ls.filter(l=>l.criativo!=='direto');
 const visPago=ls=>ls.reduce((t,l)=>t+(l.evento==='PageView'&&l.criativo!=='direto'?l.n:0),0);
 // Cliques únicos no período inteiro, por anúncio (a Meta não deixa somar os únicos de cada dia).
 const somaUnicos=ms=>[...new Set(ms.map(m=>m.adId))].reduce((t,id)=>t+(unicos[id]||0),0);
@@ -224,7 +226,7 @@ function desenhar(){
     kpi('CPM',im?brl(gs/im*1000):'–',0,'como no Gerenciador');kpi('CTR do link',pct(cl,im),0,fmt(cl)+' cliques');kpi('CPC do link',cl?brl(gs/cl):'–',0,'sem imposto');
     const clu=somaUnicos(ms);kpi('CPC único',clu?brl(gs/clu):'–',0,fmt(clu)+' pessoas · sem imposto')}
   else kpi('Gasto Meta c/ imposto',metaInfo||'–',1);
-  kpi('Vendas líquidas','próxima etapa',1);
+  {const v=soma(ls,'Venda');kpi('Vendas',fmt(v),0,brl(receita(ls))+' líquidos')}
   // Aviso de vídeo sem oferta (o VTurb tocou um vídeo que não está em OFERTAS)
   const vso=soma(ls,'VideoSemOferta'),av=[];
   if(vso)av.push(el('div',`Atenção: ${vso} sessão(ões) com VideoSemOferta. O VTurb tocou um vídeo que não está em OFERTAS.`,'aviso'));
@@ -257,8 +259,8 @@ function desenhar(){
 function funil3d(ls,ms){
   const box=$('#f3d');box.replaceChildren();
   if(!meta){box.append(el('p',`Sem o gasto da Meta (${metaInfo||'indisponível'}): o funil de custo precisa dele.`,'sub'));$('#f3dSub').textContent='';return}
-  const g=gastoDe(ms),cl=somaM(ms,'cliques'),clu=somaUnicos(ms),ic=icPago(ls),co=somaM(ms,'compras'),rec=somaM(ms,'valorCompras'),vis=visPago(ls);
-  $('#f3dSub').textContent=`Gasto ${comImp?'com':'sem'} imposto: ${brl(g)}${comImp?'':' (igual ao Gerenciador)'}. IC = clique no botão de compra, contado pelo nosso contador. Compras e receita: pixel da Meta, até a Greenn entrar no painel.`;
+  const g=gastoDe(ms),cl=somaM(ms,'cliques'),clu=somaUnicos(ms),ic=icPago(ls),co=soma(doAnuncio(ls),'Venda'),rec=receita(doAnuncio(ls)),vis=visPago(ls);
+  $('#f3dSub').textContent=`Gasto ${comImp?'com':'sem'} imposto: ${brl(g)}${comImp?'':' (igual ao Gerenciador)'}. IC = clique no botão de compra, contado pelo nosso contador. Vendas e receita líquida: direto da Greenn, desde que o aviso de venda foi ligado.`;
   const and=[
     {rot:'CPC',num:cl?brl(g/cl):'–',det:`único ${clu?brl(g/clu):'–'} · ${fmt(cl)} cliques`},
     {rot:'CUSTO POR IC',num:ic?brl(g/ic):'–',det:`${fmt(ic)} cliques no botão · ${pct(ic,cl)} dos cliques`},
@@ -305,11 +307,11 @@ function tabelaVsl(ls,ms){
   const t=$('#tVsl');t.replaceChildren();
   const g=gastoDe(ms),pago=x=>x.filter(l=>l.criativo!=='direto'),vidPago=soma(pago(ls),'VideoPronto');
   $('#tVslSub').textContent='De qual vídeo veio cada clique no checkout. "Recebeu o vídeo" começou a ser contado em 28/12/2026. Custo por IC estimado: o gasto dividido conforme quantas pessoas de anúncio receberam cada VSL.';
-  const h=el('tr');['VSL','Recebeu o vídeo','Viu a oferta','IC','Vídeo → IC','Oferta → IC','Custo por IC (estimado)'].forEach(x=>h.append(el('th',x)));t.append(h);
+  const h=el('tr');['VSL','Recebeu o vídeo','Viu a oferta','IC','Vídeo → IC','Oferta → IC','Custo por IC (estimado)','Vendas','Receita líquida'].forEach(x=>h.append(el('th',x)));t.append(h);
   const com=ls.filter(l=>l.preco&&l.preco!=='-'),ks=[...new Set(com.map(l=>l.preco))].sort((a,b)=>soma(com.filter(l=>l.preco===b),'InitiateCheckout')-soma(com.filter(l=>l.preco===a),'InitiateCheckout'));
-  if(!ks.length){const r=el('tr'),c=el('td','Sem dados no período.');c.colSpan=7;r.append(c);t.append(r);return}
+  if(!ks.length){const r=el('tr'),c=el('td','Sem dados no período.');c.colSpan=9;r.append(c);t.append(r);return}
   const linha=(nome,x,custo,filho)=>{const r=el('tr'),vi=soma(x,'VideoPronto'),of=soma(x,'SalesVisible'),ic=soma(x,'InitiateCheckout');
-    [nome,vi?fmt(vi):'–',fmt(of),fmt(ic),vi?pct(ic,vi):'–',pct(ic,of),custo].forEach((v,i)=>{const c=el('td',v);if(filho){c.style.opacity=.7;if(!i)c.style.paddingLeft='28px'}r.append(c)});t.append(r)};
+    [nome,vi?fmt(vi):'–',fmt(of),fmt(ic),vi?pct(ic,vi):'–',pct(ic,of),custo,fmt(soma(x,'Venda')),brl(receita(x))].forEach((v,i)=>{const c=el('td',v);if(filho){c.style.opacity=.7;if(!i)c.style.paddingLeft='28px'}r.append(c)});t.append(r)};
   ks.forEach(k=>{const x=com.filter(l=>l.preco===k),p=pago(x),icp=soma(p,'InitiateCheckout'),vp=soma(p,'VideoPronto');
     linha(VSLS[k]||k,x,meta&&g&&icp&&vp?brl(g*vp/vidPago/icp):'–');
     [...new Set(x.map(l=>l.criativo))].sort().forEach(c=>linha('↳ '+(c==='direto'?'direto (sem anúncio)':c),x.filter(l=>l.criativo===c),'',1))});
@@ -324,8 +326,8 @@ function tabelaCriativos(ls,ms){
   const ads=[...new Set(ms.map(m=>m.anuncio+'\u0000'+m.campanha))].sort();
   const ks=chavesSel(),semAnuncio=meta&&!$('#fCa').value?[...new Set(ls.map(l=>l.criativo))].filter(k=>!meta.some(m=>m.criativo===k)):[...new Set(ls.map(l=>l.criativo))].filter(()=>!meta);
   if(!ads.length&&!semAnuncio.length){const r=el('tr'),c=el('td','Sem dados no período.');c.colSpan=11;r.append(c);t.append(r);return}
-  const linha=(nome,camp,mg,gl)=>{const r=el('tr'),g=gastoDe(mg),cl=somaM(mg,'cliques'),clu=somaUnicos(mg),vis=soma(gl,'PageView'),ic=soma(gl,'InitiateCheckout'),co=somaM(mg,'compras'),rec=somaM(mg,'valorCompras'),tem=mg.length>0;
-    [nome,camp,tem?brl(g):'–',cl?brl(g/cl):'–',clu?brl(g/clu):'–',fmt(vis),fmt(ic),tem&&ic?brl(g/ic):'–',tem?fmt(co):'–',co?brl(g/co):'–',vis&&tem?brl(rec/vis):'–'].forEach(v=>r.append(el('td',v)));t.append(r)};
+  const linha=(nome,camp,mg,gl)=>{const r=el('tr'),g=gastoDe(mg),cl=somaM(mg,'cliques'),clu=somaUnicos(mg),vis=soma(gl,'PageView'),ic=soma(gl,'InitiateCheckout'),co=soma(gl,'Venda'),rec=receita(gl),tem=mg.length>0;
+    [nome,camp,tem?brl(g):'–',cl?brl(g/cl):'–',clu?brl(g/clu):'–',fmt(vis),fmt(ic),tem&&ic?brl(g/ic):'–',fmt(co),tem&&co?brl(g/co):'–',vis&&tem?brl(rec/vis):'–'].forEach(v=>r.append(el('td',v)));t.append(r)};
   ads.forEach(x=>{const [nome,camp]=x.split('\u0000'),mg=ms.filter(m=>m.anuncio===nome&&m.campanha===camp),k=mg[0].criativo;linha(nome,camp,mg,ls.filter(l=>l.criativo===k))});
   semAnuncio.forEach(k=>linha(k==='direto'?'direto (sem anúncio)':k,'–',[],ls.filter(l=>l.criativo===k)));
 }
