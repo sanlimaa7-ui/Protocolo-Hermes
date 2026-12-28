@@ -8,7 +8,7 @@ const TOKEN_REDIS = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_R
 const GUARDA_DIAS = 400;
 
 // Só os eventos que a página dispara. Qualquer outra coisa é ignorada, para ninguém encher o banco de lixo.
-const EVENTOS = /^(PageView|QuizStart|Quiz\d{2}_[a-z0-9_]{1,30}|QuizComplete|ResultView|PlanView|VSLView|SalesVisible|InitiateCheckout|VideoSemOferta)$/;
+const EVENTOS = /^(PageView|QuizStart|Quiz\d{2}_[a-z0-9_]{1,30}|QuizComplete|ResultView|PlanView|VSLView|VideoPronto|SalesVisible|InitiateCheckout|VideoSemOferta)$/;
 
 const limpa = (x, n) => String(x ?? '').replace(/[^\w.-]/g, '').slice(0, n);
 
