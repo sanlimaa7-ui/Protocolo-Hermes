@@ -138,6 +138,7 @@ th{color:var(--mute);font-weight:600}
     <div class="fun" id="funil"></div>
   </section>
 
+  <section class="card"><h2>Por VSL</h2><p class="sub" id="tVslSub"></p><div class="rolar"><table id="tVsl"></table></div></section>
   <section class="card"><h2>Por criativo</h2><p class="sub" id="tCrSub"></p><div class="rolar"><table id="tCr"></table></div></section>
   <section class="card"><h2>Por manchete</h2><div class="rolar"><table id="tV"></table></div></section>
   <section class="card"><h2>Por dia</h2><div class="rolar"><table id="tDia"></table></div></section>
@@ -249,7 +250,7 @@ function desenhar(){
   });
   funil3d(ls,ms);
   // Tabelas
-  tabelaCriativos(ls,ms);tabela('#tV','manchete',ls,x=>'Manchete '+x);tabela('#tDia','dia',ls,x=>x.split('-').reverse().join('/'),ms);
+  tabelaVsl(ls,ms);tabelaCriativos(ls,ms);tabela('#tV','manchete',ls,x=>'Manchete '+x);tabela('#tDia','dia',ls,x=>x.split('-').reverse().join('/'),ms);
 }
 
 // Funil de custo em 3D: CPC → custo por IC → CPA → RPV. Cada andar é um tronco de cone desenhado em SVG.
@@ -295,6 +296,23 @@ function funil3d(ls,ms){
   // Boca do funil, escura, com a borda fina
   svg.append(mk('ellipse',{cx:CX,cy:Y0,rx:W[0]/2,ry:RY(W[0]),fill:'url(#fTampa)',stroke:'#8db8ff','stroke-opacity':.8,'stroke-width':1,'pointer-events':'none'}));
   box.append(svg);
+}
+
+// Por VSL: de qual vídeo (oferta + preço) veio cada clique no checkout. A chave é a de OFERTAS, em index.html.
+// Embaixo de cada VSL, os criativos que trouxeram as pessoas.
+const VSLS={v43:'v43 · desenho · código · R$ 37,90',v41:'v41 · Gabriel · código · R$ 37,90',cod47:'Código · R$ 47,90',app47:'App · R$ 47,90',p37:'v41 antiga · R$ 37,90',p47:'v41 antiga · R$ 47,90',p57:'v41 antiga · R$ 57,90'};
+function tabelaVsl(ls,ms){
+  const t=$('#tVsl');t.replaceChildren();
+  const g=gastoDe(ms),pago=x=>x.filter(l=>l.criativo!=='direto'),vidPago=soma(pago(ls),'VideoPronto');
+  $('#tVslSub').textContent='De qual vídeo veio cada clique no checkout. "Recebeu o vídeo" começou a ser contado em 28/12/2026. Custo por IC estimado: o gasto dividido conforme quantas pessoas de anúncio receberam cada VSL.';
+  const h=el('tr');['VSL','Recebeu o vídeo','Viu a oferta','IC','Vídeo → IC','Oferta → IC','Custo por IC (estimado)'].forEach(x=>h.append(el('th',x)));t.append(h);
+  const com=ls.filter(l=>l.preco&&l.preco!=='-'),ks=[...new Set(com.map(l=>l.preco))].sort((a,b)=>soma(com.filter(l=>l.preco===b),'InitiateCheckout')-soma(com.filter(l=>l.preco===a),'InitiateCheckout'));
+  if(!ks.length){const r=el('tr'),c=el('td','Sem dados no período.');c.colSpan=7;r.append(c);t.append(r);return}
+  const linha=(nome,x,custo,filho)=>{const r=el('tr'),vi=soma(x,'VideoPronto'),of=soma(x,'SalesVisible'),ic=soma(x,'InitiateCheckout');
+    [nome,vi?fmt(vi):'–',fmt(of),fmt(ic),vi?pct(ic,vi):'–',pct(ic,of),custo].forEach((v,i)=>{const c=el('td',v);if(filho){c.style.opacity=.7;if(!i)c.style.paddingLeft='28px'}r.append(c)});t.append(r)};
+  ks.forEach(k=>{const x=com.filter(l=>l.preco===k),p=pago(x),icp=soma(p,'InitiateCheckout'),vp=soma(p,'VideoPronto');
+    linha(VSLS[k]||k,x,meta&&g&&icp&&vp?brl(g*vp/vidPago/icp):'–');
+    [...new Set(x.map(l=>l.criativo))].sort().forEach(c=>linha('↳ '+(c==='direto'?'direto (sem anúncio)':c),x.filter(l=>l.criativo===c),'',1))});
 }
 
 // Por criativo: uma linha por anúncio, com o nome exato da Meta. Visitas e IC vêm do utm_term do anúncio.

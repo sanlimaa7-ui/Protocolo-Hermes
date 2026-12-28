@@ -28,6 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .not{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}.not button{min-height:44px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px}.not [aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
 input,textarea{width:100%;min-height:50px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}textarea{min-height:84px;resize:vertical}label{display:grid;gap:6px;font-weight:600}
 .vs{display:grid;gap:8px}.vs p{padding:12px 14px;border-radius:12px;background:var(--card)}.vs b{display:block;font-size:13px;color:var(--mute);font-weight:600}.vs .i{background:var(--on)}.vs .i b{color:var(--acc2)}
+details.c{display:block}summary{font-weight:700;min-height:28px;cursor:pointer}details>*+*{margin-top:12px}ul{list-style:none;padding:0;display:grid;gap:8px}li{background:var(--on);border-radius:12px;padding:12px 14px}.dc{border-left:0;color:var(--am)}
 .selo{align-self:flex-start;font-size:13px;font-weight:600;color:#1b1400;background:var(--am);border-radius:8px;padding:4px 10px}
 nav{position:fixed;inset:auto 0 0;background:#121214;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}nav button{background:none;border:0;min-height:62px;color:var(--mute);font-size:13px;font-weight:600;display:grid;place-content:center;justify-items:center;gap:3px}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:#fff}nav [aria-current] svg{stroke:var(--acc)}
@@ -37,9 +38,8 @@ nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main id="app"></main><nav id="nav" hidden><div></div></nav><div id="av" role="status"></div>
-<script src="/treino/dados.js"></script>
 <script>
-const H=window.HERMES,$=s=>document.querySelector(s),app=$('#app'),TESTE=new URLSearchParams(location.search).get('teste')==='1',CH=TESTE?'hermes-treino-teste':'hermes-treino';
+let H;const $=s=>document.querySelector(s),app=$('#app'),TESTE=new URLSearchParams(location.search).get('teste')==='1',CH=TESTE?'hermes-treino-teste':'hermes-treino';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoje=()=>{const d=new Date;return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 let E={nome:'',trava:'',lugares:['','',''],ia:'chatgpt',feitos:{},meta:null,pronto:false};
@@ -123,11 +123,12 @@ let rel;function antibranco(){const F=[[25,'Solta o ar','Puxa pelo nariz, puxa m
       let ac=0,k=0;while(s>=ac+F[k][0])ac+=F[k++][0];if($('#ft').textContent!==F[k][1]){$('#ft').textContent=F[k][1];$('#fd').textContent=F[k][2]}$('#so').textContent=60-s;$('#so').style.transform=k===0?`scale(${s%8<3?1.14:.88})`:'none'},200)})})}
 
 let gl=0;function telaGab(){const G=H.GABARITO[gl];
-  tela(`<h1>Gabarito das Abordagens Invertidas</h1>${H.PROVISORIO?'<span class="selo">Exemplos provisórios</span>':''}<p class="m">Escolhe onde você está. A frase serve de modelo: troca pelo que você está vendo.</p>
+  tela(`<h1>Gabarito das Abordagens Invertidas</h1><p class="m">Escolhe onde você está. Abre com a primeira frase e segue o mapa.</p>
   <div class="op">${H.GABARITO.map((g,i)=>`<button aria-pressed="${i===gl}" data-g="${i}">${g.i} ${esc(g.l)}</button>`).join('')}</div>
-  <div class="c f"><b>Monta uma só pra essa cena</b><label class="p">O que você está vendo?<input id="cn" maxlength="140" placeholder="Ex.: ela está escolhendo vinho"></label><button class="b" id="mt">Montar com a minha IA</button></div>
-  ${G.a.map(a=>`<div class="c"><b>${esc(a.cena)}</b>${vs(a.comum,a.inv)}<p><span class="m p">Ela pode dizer</span><br>${esc(a.dela)}</p><p><span class="m p">Puxa o fio</span><br>${esc(a.prox)}</p></div>`).join('')}`,()=>{
-    on('[data-g]',e=>{gl=+e.dataset.g;telaGab()});on('#mt',()=>{const c=$('#cn').value.trim();if(!c)return avisa('Conta em uma linha o que você está vendo.');abreIA(pedido(`Estou vendo esta cena: ${c}. Monte 3 abordagens invertidas (fácil, média e ousada). Em cada uma: a frase, uma resposta provável dela e como puxar o fio.`,G.l))})})}
+  ${G.prov?'<span class="selo">Exemplo provisório</span>':''}${G.aviso?`<p class="c f">${esc(G.aviso)}</p>`:''}<h2>1. Abre a conversa</h2>${G.a.map(a=>`<div class="c"><b>${esc(a.cena)}</b>${vs(a.comum,a.inv)}<p><span class="m p">Ela pode dizer</span><br>${esc(a.dela)}</p><p><span class="m p">Você continua</span><br>${esc(a.prox)}</p></div>`).join('')}
+  <h2>2. Segue o mapa</h2>${G.mapa?'':'<p class="m p">Troca de tema antes de a conversa esfriar. Conta um pouco de você também.</p>'}${(G.mapa||H.ROTEIRO).map((r,i)=>`<details class="c" ${i?'':'open'}><summary>${esc(r.t)}</summary><p class="m">${esc(r.d)}</p><ul>${(r.f||G[r.k]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${r.dica?`<p class="dc"><b>Dica:</b> ${esc(r.dica)}</p>`:''}</details>`).join('')}
+  <div class="c f"><b>A cena é diferente?</b><label class="p">O que você está vendo?<input id="cn" maxlength="140" placeholder="Ex.: ela está escolhendo vinho"></label><button class="b" id="mt">Montar com a minha IA</button></div>`,()=>{
+    on('[data-g]',e=>{gl=+e.dataset.g;telaGab()});on('#mt',()=>{const c=$('#cn').value.trim();if(!c)return avisa('Conta em uma linha o que você está vendo.');abreIA(pedido(`Estou vendo esta cena: ${c}. ${G.mapa?'Ela é da minha turma, então não quero dar em cima. Monte 3 brincadeiras com push e pull: a provocação leve, a resposta provável dela e o pull dando razão a ela.':'Monte 3 abordagens invertidas (fácil, média e ousada). Em cada uma: a frase, uma resposta provável dela e como puxar o fio.'}`,G.l))})})}
 
 let ri=0,rp=0;function telaRadar(){const R=H.RADAR;
   if(ri>=R.length)return tela(`<h1>Radar calibrado</h1><div class="c f"><h2>${rp} de ${R.length} certas</h2><p>2 verdes: vai. Nenhum vermelho: vai leve e observa. 1 vermelho: sai bem.</p></div><button class="b" id="d">Jogar de novo</button><button class="b s" id="ia">Analisar uma cena minha</button>`,()=>{on('#d',()=>{ri=rp=0;telaRadar()});on('#ia',()=>abreIA(pedido(H.LICOES[8].ia)))});
@@ -143,6 +144,26 @@ function telaMestre(){
 
 function ver(a){aba=a;clearInterval(rel);({hoje:telaHoje,gabarito:telaGab,radar:telaRadar,mestre:telaMestre})[a]()}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-aba]');b&&ver(b.dataset.aba)});
-E.pronto?ver('hoje'):inicio();
+// ---- acesso: o conteúdo vem do servidor só para quem comprou e fica guardado no aparelho, para abrir sem internet
+const CC='hermes-treino-conteudo';
+const comeca=()=>E.pronto?ver('hoje'):inicio();
+const guarda=d=>{H=d;try{localStorage.setItem(CC,JSON.stringify(d))}catch{}};
+function entrada(){
+  tela(`<h1>Treino Hermes</h1><p class="m">Entra com o e-mail que você usou na compra. É só na primeira vez em cada aparelho.</p>
+  <form class="c" id="fe"><label>E-mail da compra<input id="em" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required></label><button class="b" id="en">Entrar no meu treino</button><p id="er" role="alert" hidden></p></form>
+  <p class="m p">Acabou de pagar? O acesso abre assim que o pagamento for aprovado.</p>`,()=>{
+    $('#nav').hidden=true;
+    $('#fe').addEventListener('submit',async e=>{e.preventDefault();const b=$('#en'),er=$('#er');b.disabled=true;b.textContent='Entrando…';er.hidden=true;let m='Sem conexão agora. Tenta de novo em um minuto.';
+      try{const r=await fetch('/api/treino',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#em').value})});
+        if(r.ok){guarda(await r.json());return comeca()}
+        if(r.status===429)m='Muitas tentativas. Espera uma hora e tenta de novo.';else if(r.status<500)m='Não achei uma compra com esse e-mail. Confere se é o mesmo do comprovante e, se pagou agora, espera uns minutos.'}catch{}
+      er.textContent=m;er.hidden=false;b.disabled=false;b.textContent='Entrar no meu treino'})})}
+(async()=>{let g=null;try{g=JSON.parse(localStorage.getItem(CC))}catch{}
+  if(g){H=g;comeca()}
+  try{const r=await fetch('/api/treino');
+    if(r.ok){const d=await r.json();const novo=!g;guarda(d);if(novo)comeca()}
+    else if(r.status===401){localStorage.removeItem(CC);clearInterval(rel);entrada()}
+    else if(!g)entrada()
+  }catch{if(!g)entrada()}})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/treino/sw.js',{scope:'/treino'}).catch(()=>{});
 </script></body></html>

@@ -389,8 +389,9 @@ function vsl(){
  tick();
 }
 // O player avisa qual vídeo foi sorteado e em que segundo está.
+// VideoPronto (só no nosso contador, não vai ao pixel) = quantas pessoas receberam cada VSL: é a base da tabela "Por VSL" do painel.
 document.addEventListener('player:ready',e=>{if(player)return;const d=e.detail||{},id=d.config&&d.config.id,k=Object.keys(OFERTAS).find(x=>OFERTAS[x].video&&OFERTAS[x].video===id);
- player=d.player||e.target;if(k)S.of=k;else{console.warn('Vídeo sem preço cadastrado em OFERTAS:',id);px('VideoSemOferta',1,{video:String(id)})}
+ player=d.player||e.target;if(k){S.of=k;conta('VideoPronto',k)}else{console.warn('Vídeo sem preço cadastrado em OFERTAS:',id);px('VideoSemOferta',1,{video:String(id)})}
  player.addEventListener('video:timeupdate',t=>{if(t.detail&&t.detail.time>=of().delay)reveal()})});
 let tmr;
 function reveal(){const el=document.getElementById('sales');if(!el||!el.hidden)return;clearTimeout(tmr);el.hidden=false;document.getElementById('wait').hidden=true;px('SalesVisible',1,ofPx());drawSales()}
