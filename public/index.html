@@ -134,9 +134,11 @@ const EMBED={id:'ab-6b2fd1862904049f58d23a19',src:'https://scripts.converteai.ne
 const OFERTAS={
  v43:{preco:'37,90',video:'6b2fc32575881cf9a0a3f4f5',checkout:'https://payfast.greenn.com.br/216736/offer/NDzdBf?ch_id=146900',delay:275},
  v41:{preco:'37,90',video:'6b2fd17c8a46a659d74d5e58',checkout:'https://payfast.greenn.com.br/216736/offer/NDzdBf?ch_id=146900',delay:431},
- // Oferta do app Treino Hermes (roteiro v45). DESLIGADA: sem video, o VTurb nunca cai nela; só aparece no #rascunho.
- // Para ligar: 1) video = ID da VSL v45 no VTurb; 2) checkout = link da oferta do app na Greenn (com ?ch_id=146900); 3) delay = segundo real do "por apenas" (291 é estimativa).
- app:{preco:'37,90',video:'',checkout:'',delay:291,oferta:'app'}
+ // Próximo teste (decisão do San, 28/12): OFERTA código × app, os dois a R$ 47,90. DESLIGADO: sem video, o VTurb nunca cai neles; só aparecem no #rascunho.
+ // Para ligar: 1) video = ID de cada VSL no VTurb (código = vsl-v43c-47,90.mp4; app = VSL v46); 2) checkout do app = oferta dele na Greenn (com ?ch_id=146900);
+ // 3) delay do app = segundo real do "por apenas" (291 é estimativa); 4) trocar o EMBED pelo teste novo, OFERTA_PADRAO por cod47 e tirar v43/v41.
+ cod47:{preco:'47,90',video:'',checkout:'https://payfast.greenn.com.br/216736/offer/6Rkd01?ch_id=146900',delay:275},
+ app47:{preco:'47,90',video:'',checkout:'',delay:291,oferta:'app'}
 };
 // Checkouts de reserva, para um teste de preço futuro: 47,90 = 6Rkd01, 57,90 = RUCeCp (mesmo endereço, mesmo ?ch_id=146900).
 const OFERTA_PADRAO='v43'; // usada só enquanto não há vídeo, ou se o player for bloqueado no navegador da pessoa

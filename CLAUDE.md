@@ -12,7 +12,7 @@ Ele é o mapa da operação. Quando algo mudar (link de checkout, versão da VSL
 | O quê | Onde |
 |---|---|
 | Site do funil (quiz + resultado + VSL + vendas) | `public/index.html`, publicado em https://protocolohermes.vercel.app |
-| Página da oferta do app | `public/index.html`, chave `app` em `OFERTAS` + textos em `APP`. Desligada até ter `video`, `checkout` e `delay` reais. Ver: `/#rascunho` → Pular o atraso → botão `app` |
+| Página da oferta do app | `public/index.html`, chave `app47` em `OFERTAS` (e `cod47`, o código a R$ 47,90) + textos em `APP`. Desligada até ter `video`, `checkout` e `delay` reais. Ver: `/#rascunho` → Pular o atraso → botão `app47` |
 | Deploy | Automático: todo push no `main` do GitHub sobe na Vercel. Cada branch/PR ganha um preview |
 | Script de avatar da Higgsfield | `scripts/higgsfield-avatar.mjs` (seção abaixo) |
 | Script de locução da ElevenLabs | `scripts/elevenlabs-tts.mjs` (seção abaixo) |
