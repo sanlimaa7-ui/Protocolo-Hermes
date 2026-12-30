@@ -41,7 +41,7 @@ if (process.argv[1]?.endsWith('treino-teste.mjs')) {
   T('outro tipo de aviso é ignorado', (await (await venda('a@a.com', 1, 'paid', 'tk', { type: 'lead' })).json()).feito === 'ignorado');
   await venda(' Ana@A.com ', 1, 'paid');
   const r = await entra('ana@a.COM '), c1 = ck(r);
-  T('pagou: entra, mesmo com maiúscula e espaço', r.status === 200 && (await r.json()).LICOES.length === 15);
+  T('pagou: entra, mesmo com maiúscula e espaço', r.status === 200 && ((d) => d.LICOES.length === 7 && d.EXTRAS.length === 8)(await r.json()));
   T('cookie protegido', /HttpOnly; Secure; SameSite=Lax/.test(r.headers.get('set-cookie')));
   T('abre de novo com o cookie', (await abre(c1)).status === 200 && (await abre(`outro=1; ${c1}`)).status === 200);
   T('cookie adulterado: 401', (await abre(c1.slice(0, -1) + (c1.endsWith('0') ? '1' : '0'))).status === 401 && (await abre('hermes_treino=abc')).status === 401);

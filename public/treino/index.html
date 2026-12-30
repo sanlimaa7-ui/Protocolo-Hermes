@@ -39,7 +39,7 @@ nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,
 </style></head><body>
 <main id="app"></main><nav id="nav" hidden><div></div></nav><div id="av" role="status"></div>
 <script>
-let H;const $=s=>document.querySelector(s),app=$('#app'),TESTE=new URLSearchParams(location.search).get('teste')==='1',CH=TESTE?'hermes-treino-teste':'hermes-treino';
+let H;const $=s=>document.querySelector(s),app=$('#app'),TESTE=new URLSearchParams(location.search).get('teste')==='1',CH=TESTE?'hermes-treino-7-teste':'hermes-treino-7';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoje=()=>{const d=new Date;return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 let E={nome:'',trava:'',lugares:['','',''],ia:'chatgpt',feitos:{},meta:null,pronto:false};
@@ -48,7 +48,7 @@ const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(E))}catch{avisa('Seu
 let tav;function avisa(t){const a=$('#av');a.textContent=t;a.classList.add('on');clearTimeout(tav);tav=setTimeout(()=>a.classList.remove('on'),3200)}
 const lugares=()=>E.lugares.filter(Boolean),nFeitos=()=>Object.keys(E.feitos).length;
 // Próximo dia = primeiro ainda não feito. Abre no dia seguinte ao último concluído (no modo teste, abre tudo).
-const atual=()=>{for(let i=0;i<15;i++)if(!E.feitos[i])return i;return 15};
+const atual=()=>{for(let i=0;i<H.LICOES.length;i++)if(!E.feitos[i])return i;return H.LICOES.length};
 const fezHoje=()=>Object.values(E.feitos).some(f=>f.dia===hoje());
 const aberto=i=>TESTE||!!E.feitos[i]||(i===atual()&&!fezHoje());
 function sequencia(){const s=new Set(Object.values(E.feitos).map(f=>f.dia)),d=new Date;let n=0;const k=()=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(!s.has(k()))d.setDate(d.getDate()-1);while(s.has(k())){n++;d.setDate(d.getDate()-1)}return n}
@@ -56,7 +56,7 @@ function sequencia(){const s=new Set(Object.values(E.feitos).map(f=>f.dia)),d=ne
 // ---- IA: abre a IA da pessoa com o pedido pronto (Skill curta + situação dela). Sem servidor e sem custo.
 const IAS={chatgpt:['ChatGPT',t=>'https://chatgpt.com/?q='+encodeURIComponent(t)],claude:['Claude',t=>'https://claude.ai/new?q='+encodeURIComponent(t)],gemini:['Gemini',()=>'https://gemini.google.com/app']};
 async function copia(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
-function pedido(p,lugar){const ctx=[E.nome&&'Meu nome é '+E.nome+'.',E.trava&&'O que mais me trava: '+E.trava.toLowerCase()+'.',lugar?'Lugar: '+lugar+'.':lugares().length&&'Lugares que eu frequento: '+lugares().join(', ')+'.','Já concluí '+nFeitos()+' de 15 dias do treino.'].filter(Boolean).join(' ');return H.SKILL_CURTA+'\n\nSobre mim: '+ctx+'\n\nMeu pedido: '+p}
+function pedido(p,lugar){const ctx=[E.nome&&'Meu nome é '+E.nome+'.',E.trava&&'O que mais me trava: '+E.trava.toLowerCase()+'.',lugar?'Lugar: '+lugar+'.':lugares().length&&'Lugares que eu frequento: '+lugares().join(', ')+'.','Já concluí '+nFeitos()+' de '+H.LICOES.length+' dias do treino.'].filter(Boolean).join(' ');return H.SKILL_CURTA+'\n\nSobre mim: '+ctx+'\n\nMeu pedido: '+p}
 function abreIA(t){const [nome,url]=IAS[E.ia]||IAS.chatgpt;const c=copia(t);window.open(url(t),'_blank','noopener');c.then(ok=>avisa(ok?'Pedido copiado. Se o '+nome+' abrir vazio, é só colar.':'Abrindo o '+nome+'…'))}
 
 // ---- telas
@@ -70,7 +70,7 @@ const notas=k=>`<div class="not" role="group" aria-label="Nota de 0 a 10" data-n
 
 function inicio(){
   let trava='';
-  tela(`<h1>Seu treino de 15 dias</h1><p class="m">Uma lição curta e uma missão, em 8 minutos por dia. Responde 3 coisas e o app monta o seu plano.</p>
+  tela(`<h1>Seu treino de 7 dias</h1><p class="m">Uma lição curta e uma missão, em 8 minutos por dia. Responde 3 coisas e o app monta o seu plano.</p>
   <label>Como você quer ser chamado?<input id="nm" autocomplete="given-name" maxlength="30"></label>
   <div class="c"><b>O que mais te trava?</b><div class="op">${['Medo de rejeição','Dá branco na hora','Não sei como começar','Não sei se ela quer conversa'].map(t=>`<button aria-pressed="false" data-t="${t}">${t}</button>`).join('')}</div></div>
   <div class="c"><b>3 lugares em que você já vai toda semana</b>${['Ex.: academia','Ex.: mercado','Ex.: café perto do trabalho'].map((t,i)=>`<input class="lg" aria-label="Lugar ${i+1}" placeholder="${t}" maxlength="40">`).join('')}</div>
@@ -79,26 +79,27 @@ function inicio(){
     on('#ir',()=>{if(!trava)return avisa('Escolhe o que mais te trava.');E.nome=$('#nm').value.trim();E.trava=trava;E.lugares=[...app.querySelectorAll('.lg')].map(x=>x.value.trim());if(!lugares().length)return avisa('Coloca pelo menos 1 lugar.');E.pronto=true;salva();ver('hoje')})})}
 
 function telaHoje(){
-  const a=atual(),n=nFeitos(),s=sequencia(),L=H.LICOES[a],espera=a<15&&!aberto(a),m=E.meta&&E.meta.d===a?E.meta:null;
-  const topo=a===15?`<div class="c f"><h2>15 de 15. Você fez.</h2><p>Repete os dias 12 a 15 toda semana. O medo volta a crescer quando você volta a fugir.</p></div>`
+  const a=atual(),n=nFeitos(),s=sequencia(),L=H.LICOES[a],espera=a<H.LICOES.length&&!aberto(a),m=E.meta&&E.meta.d===a?E.meta:null;
+  const topo=a===H.LICOES.length?`<div class="c f"><h2>7 de 7. Você fez.</h2><p>Repete os dias 5 a 7 toda semana, e as aulas extras já estão abertas aqui embaixo. O medo volta a crescer quando você volta a fugir.</p></div>`
    :espera?`<div class="c f"><h2>Missão de hoje cumprida</h2><p>Amanhã abre o dia ${a+1}: ${esc(L.t)}. Descansa, o seu cérebro aprende no intervalo também.</p></div>`
    :m?`<div class="c f"><span class="p m">Sua meta · dia ${a+1}</span><h2 class="ms">${esc(L.missao)}</h2><p>${esc(m.q)}${m.l?' · '+esc(m.l):''}</p><button class="b" data-fiz="${a}">Fiz a missão</button><button class="b s" data-d="${a}">Rever a lição</button></div>`
    :`<div class="c f"><span class="p m">Dia ${a+1} · ${L.fase} · ${L.min} min</span><h2>${esc(L.t)}</h2><p>${esc(L.missao)}</p><button class="b" data-d="${a}">Começar a lição</button></div>`;
   const md=Object.entries(E.feitos).filter(([,f])=>f.antes!=null);
   tela(`<div class="r"><h1>${E.nome?'Oi, '+esc(E.nome):'Seu treino'}</h1><span class="m p">${s>0?s+(s>1?' dias seguidos':' dia seguido'):''}</span></div>${topo}
   <button class="b s" id="sos">Vou falar com ela agora: 60 segundos</button>
-  <div class="c"><div class="r"><h2>Seu plano</h2><span class="m p">${n} de 15</span></div><div class="bar"><i style="width:${n/15*100}%"></i></div>
-  <div class="dias">${H.LICOES.map((l,i)=>`<button data-d="${i}" class="${E.feitos[i]?'ok':i===a&&!espera?'hj':''}" ${aberto(i)?'':'disabled'} aria-label="Dia ${i+1}: ${esc(l.t)}${E.feitos[i]?', feito':''}">${E.feitos[i]?'✓':i+1}</button>`).join('')}</div><p class="m p">Dias 1 a 5: aquecer. 6 a 10: conversar. 11 a 15: chegar.</p></div>
+  <div class="c"><div class="r"><h2>Seu plano</h2><span class="m p">${n} de ${H.LICOES.length}</span></div><div class="bar"><i style="width:${n/H.LICOES.length*100}%"></i></div>
+  <div class="dias">${H.LICOES.map((l,i)=>`<button data-d="${i}" class="${E.feitos[i]?'ok':i===a&&!espera?'hj':''}" ${aberto(i)?'':'disabled'} aria-label="Dia ${i+1}: ${esc(l.t)}${E.feitos[i]?', feito':''}">${E.feitos[i]?'✓':i+1}</button>`).join('')}</div><p class="m p">Dias 1 a 3: aquecer. 4: conversar. 5 a 7: chegar. Travou num dia? Repete antes de avançar.</p></div>
+  <div class="c"><h2>Aulas extras</h2>${a===H.LICOES.length||TESTE?H.EXTRAS.map((l,i)=>`<button class="b s" data-x="${i}">${esc(l.t)}</button>`).join(''):`<p class="m p">${H.EXTRAS.length} aulas abrem quando você terminar o dia ${H.LICOES.length}.</p>`}</div>
   ${md.length?`<div class="c"><h2>Seu medo, dia a dia</h2><div class="gr" role="img" aria-label="Nota do medo antes de cada missão: ${md.map(([i,f])=>'dia '+(+i+1)+', '+f.antes).join('; ')}">${H.LICOES.map((_,i)=>{const f=E.feitos[i];return f&&f.antes!=null?`<i style="height:${Math.max(4,f.antes*10)}%"></i>`:'<i class="v"></i>'}).join('')}</div><p class="m p">Nota antes de cada missão, de 0 a 10.</p></div>`:''}
   <button class="lk" id="zera">Recomeçar do zero</button>`,()=>{
-    on('[data-d]',e=>licao(+e.dataset.d));on('[data-fiz]',e=>fiz(+e.dataset.fiz));on('#sos',antibranco);
+    on('[data-d]',e=>licao(+e.dataset.d));on('[data-x]',e=>licao(+e.dataset.x,1));on('[data-fiz]',e=>fiz(+e.dataset.fiz));on('#sos',antibranco);
     on('#zera',()=>{if(confirm('Apagar todo o seu progresso neste aparelho?')){localStorage.removeItem(CH);location.reload()}})})}
 
-function licao(i){const L=H.LICOES[i],lg=lugares();let q='Hoje',l=lg[0]||'';
-  tela(`<button class="lk" id="v" style="align-self:flex-start">Voltar</button><span class="m p">Dia ${i+1} · ${L.fase} · ${L.min} min</span><h1>${esc(L.t)}</h1>${L.licao.map(p=>`<p>${esc(p)}</p>`).join('')}${vs(L.comum,L.invertida)}
+function licao(i,extra){const L=(extra?H.EXTRAS:H.LICOES)[i],lg=lugares();let q='Hoje',l=lg[0]||'';
+  tela(`<button class="lk" id="v" style="align-self:flex-start">Voltar</button><span class="m p">${extra?'':`Dia ${i+1} · `}${L.fase} · ${L.min} min</span><h1>${esc(L.t)}</h1>${L.licao.map(p=>`<p>${esc(p)}</p>`).join('')}${vs(L.comum,L.invertida)}
   <div class="c f"><span class="p m">Sua missão</span><h2 class="ms">${esc(L.missao)}</h2></div>
   <div class="c"><b>O Mestre deixa pronto pra você</b><p class="m p">Abre a sua IA com o pedido já escrito, com o seu lugar e o que te trava.</p><button class="b s" id="ia">Preparar com a minha IA</button></div>
-  ${E.feitos[i]?'<p class="m">Você já fez esta missão. Pode repetir quando quiser.</p>':`<div class="c"><b>Quando você vai fazer?</b><div class="op" id="q">${['Hoje','Ainda hoje à noite','Amanhã cedo'].map((t,k)=>`<button aria-pressed="${!k}" data-q="${t}">${t}</button>`).join('')}</div>${lg.length?`<b>Onde?</b><div class="op">${lg.map((t,k)=>`<button aria-pressed="${!k}" data-l="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<button class="b" id="meta">Colocar como minha meta</button></div>`}`,()=>{
+  ${extra?'<p class="m">Aula extra: faz quando quiser, sem ordem.</p>':E.feitos[i]?'<p class="m">Você já fez esta missão. Pode repetir quando quiser.</p>':`<div class="c"><b>Quando você vai fazer?</b><div class="op" id="q">${['Hoje','Ainda hoje à noite','Amanhã cedo'].map((t,k)=>`<button aria-pressed="${!k}" data-q="${t}">${t}</button>`).join('')}</div>${lg.length?`<b>Onde?</b><div class="op">${lg.map((t,k)=>`<button aria-pressed="${!k}" data-l="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<button class="b" id="meta">Colocar como minha meta</button></div>`}`,()=>{
     const marca=(s,f)=>on(s,e=>{f(e);app.querySelectorAll(s).forEach(x=>x.setAttribute('aria-pressed',x===e))});
     marca('[data-q]',e=>q=e.dataset.q);marca('[data-l]',e=>l=e.dataset.l);
     on('#v',()=>ver('hoje'));on('#ia',()=>abreIA(pedido(L.ia,l)));on('#meta',()=>{E.meta={d:i,q,l};salva();ver('hoje');avisa('Meta marcada. Um passo pequeno já conta.')})})}
