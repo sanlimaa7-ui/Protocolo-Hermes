@@ -1,5 +1,5 @@
 // Rede primeiro, cópia guardada se estiver sem internet: o app abre na rua e sempre atualiza quando há rede.
-const C='hermes-treino-4',A=['/treino','/treino/manifest.webmanifest','/treino/icone-192.png'];
+const C='hermes-treino-5',A=['/treino','/treino/manifest.webmanifest','/treino/icone-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hermes-treino-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith('/treino'))return;
